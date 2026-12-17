@@ -17,7 +17,7 @@ const walk = (dir) =>
   });
 
 const ajv = new Ajv2020({ allErrors: true, strict: true, allowUnionTypes: true });
-for (const f of ["common", "project", "map", "runtime-state"]) {
+for (const f of ["project", "map", "runtime-state"]) {
   ajv.addSchema(read(join(root, "schemas", `${f}.schema.json`)));
 }
 const validators = {

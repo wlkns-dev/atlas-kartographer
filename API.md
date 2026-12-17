@@ -210,6 +210,29 @@ zoomAt(camera, viewport, screenPoint, factor, limits?) · panBy(camera, delta) �
 
 **Semantik:** Ränder zählen als innen (Außenring und Lochränder). Die Toleranz `epsilon` ist absolut in Welteinheiten (Standard 1e-9). Nicht geschlossene Ringe werden in Prädikaten implizit geschlossen und erst von `checkGeometry` gemeldet. `geometryIntersects*` bedeutet „irgendein Teil liegt im Bereich“, `geometryWithinPolygon` bedeutet „vollständig im Bereich“. Ungültige Kamera- oder Bildparameter werfen `ATLAS_ARGUMENT_INVALID`, nicht invertierbare Platzierungen `ATLAS_REGION_PLACEMENT_SINGULAR`.
 
+## Modell, Validierung, Serialisierung (implementiert in ATLAS-004)
+
+```ts
+// Typen: ProjectDefinition, MapDefinition, Region, Layer, MapObject, Area, Style, StyleRef, Link, Lifecycle,
+//        ProjectState { project, maps }, RuntimeState, MapRuntimeState, ObjectOverride
+type DocumentKind = "project" | "map" | "runtimeState";
+
+readDocument(kind, textOrJson, { file? }) → { ok: true, value, migratedFrom?, diagnostics: [] } | { ok: false, diagnostics }
+validateDocument(kind, value) → Diagnostic[]                 // nur Struktur
+validateProject(state: ProjectState, { assetExists? }) → Diagnostic[]   // Struktur + Semantik aller Karten
+validateMap(map, { project?, maps?, file?, assetExists? }) → Diagnostic[]
+validateRuntimeState(state, projectState) → Diagnostic[]
+hasErrors(diagnostics) · countBySeverity(diagnostics)
+
+serializeDocument(kind, value) → string                      // kanonisch, Git-freundlich
+canonicalize(kind, value) · printJson(value)
+migrateDocument(kind, json, registry?, target?) → { value, from, to }
+generateJsonSchemas() → { "project.schema.json": …, "map.schema.json": …, "runtime-state.schema.json": … }
+```
+
+`Diagnostic = { severity, code, message, path (JSON Pointer), file?, map?, id?, hint? }`. Hinweise (`hint`) schlagen bei Tippfehlern den nächstliegenden bekannten Namen vor („Did you mean 'settlement'?“).
+Semantische Prüfungen: eindeutige IDs (Karten projektweit, alles andere pro Karte), bekannte Typen, Ebenen, Regionen, Stile, Links und Elternkarten, erlaubte Geometrietypen je Objekttyp, Geometriefehler (`checkGeometry`), invertierbare Platzierungen, vorhandene Assets (optional über `assetExists`), Objekte außerhalb der Kartengrenzen (Warnung). Laufzeitzustände: bekannte Karten, keine ID-Kollision mit statischen Objekten, verwaiste Overrides (Warnung).
+
 ## Zufall, Logging, Fehler
 
 ```ts
@@ -219,6 +242,8 @@ interface Logger { debug; info; warn; error }             // (msg: string, ctx?:
 class AtlasError extends Error { code: AtlasErrorCode; details?: object }
 ```
 
-## Fehlercode-Katalog (initial)
+## Fehlercode-Katalog
 
 `ATLAS_ARGUMENT_INVALID`, `ATLAS_SCHEMA_INVALID`, `ATLAS_SCHEMA_VERSION_UNSUPPORTED`, `ATLAS_ID_INVALID`, `ATLAS_ID_DUPLICATE`, `ATLAS_REF_UNKNOWN`, `ATLAS_MAP_UNKNOWN`, `ATLAS_OBJECT_UNKNOWN`, `ATLAS_OBJECT_STATIC_IMMUTABLE`, `ATLAS_GEOMETRY_INVALID`, `ATLAS_GEOMETRY_TYPE_NOT_ALLOWED`, `ATLAS_REGION_PLACEMENT_SINGULAR`, `ATLAS_PLACEMENT_EXHAUSTED`, `ATLAS_REVISION_CONFLICT`, `ATLAS_ASSET_MISSING`, `ATLAS_ASSET_PATH_INVALID`, `ATLAS_PATH_OUTSIDE_PROJECT`, `ATLAS_WRITE_WOULD_OVERWRITE`, `ATLAS_INTERNAL`.
+
+Nur als Diagnose (nie geworfen): `ATLAS_OBJECT_OUT_OF_BOUNDS` (Warnung), `ATLAS_MAP_UNREFERENCED` (Warnung), `ATLAS_REF_ORPHANED` (Warnung).

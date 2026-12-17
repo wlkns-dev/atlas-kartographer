@@ -71,7 +71,7 @@ Icons sind Asset-Pfade (SVG/PNG) oder, zur Laufzeit, vom Konsumenten übergebene
 | Code | Ebene | Regel |
 |---|---|---|
 | `ATLAS_SCHEMA_INVALID` | error | Verstoß gegen das JSON-Schema |
-| `ATLAS_ID_DUPLICATE` | error | doppelte ID gleicher Art |
+| `ATLAS_ID_DUPLICATE` | error | doppelte ID gleicher Art (Karten projektweit, sonst pro Karte) |
 | `ATLAS_REF_UNKNOWN` | error | unbekannter Typ, unbekannte Ebene, Region oder Karte |
 | `ATLAS_GEOMETRY_TYPE_NOT_ALLOWED` | error | Geometrie passt nicht zum `objectType.geometry` |
 | `ATLAS_GEOMETRY_INVALID` | error | Polygon nicht geschlossen, < 3 Punkte, NaN/Infinity, Selbstüberschneidung (warning) |
@@ -79,5 +79,8 @@ Icons sind Asset-Pfade (SVG/PNG) oder, zur Laufzeit, vom Konsumenten übergebene
 | `ATLAS_ASSET_PATH_INVALID` | error | absoluter Pfad, `..`, Backslash |
 | `ATLAS_REGION_PLACEMENT_SINGULAR` | error | Platzierung nicht invertierbar |
 | `ATLAS_OBJECT_OUT_OF_BOUNDS` | warning | Objekt außerhalb `map.bounds` |
-| `ATLAS_OBJECT_OVERLAP` | info | Punktmarker näher als konfigurierbarer Abstand |
+| `ATLAS_MAP_UNREFERENCED` | warning | Karte geladen, aber nicht im Projekt gelistet |
+| `ATLAS_REF_ORPHANED` | warning | Laufzeit-Override für unbekanntes statisches Objekt oder unbekannte Ebene |
+
+Geplant, noch nicht umgesetzt: `ATLAS_OBJECT_OVERLAP` (info, Punktmarker näher als ein konfigurierbarer Abstand). Er kommt mit der Vorschau-Diagnose (ATLAS-014), falls sich ein Bedarf zeigt.
 | `ATLAS_SCHEMA_VERSION_UNSUPPORTED` | error | zu neue Version, Migration nicht möglich |

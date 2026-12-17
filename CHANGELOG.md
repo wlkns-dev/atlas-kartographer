@@ -4,9 +4,13 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Changed
+- Schemas sind jetzt generiert und eigenständig, `schemas/common.schema.json` entfällt. Beispiel-JSON ist kanonisch formatiert (ADR-0009, Nachtrag).
+
 ### Added
 - ATLAS-001: Projektauftrag gesichert, Analyse von Gold & Gischt, Architektur (ADR-0001 bis ADR-0012), API-, MCP- und CLI-Entwurf, Datenmodell und Koordinatenkonzept, JSON-Schemas (Schema-Version 1, Entwurf), neutrales Beispielprojekt, Integrationsvertrag, Roadmap mit Arbeitspaketen, Teststrategie und Quality Gates, Risiken und offene Entscheidungen.
 - Schema-Prüfung (`npm run check`) und CI-Workflow.
 - ATLAS-002: npm-Workspace mit `atlas-kartographer`, `atlas-kartographer-tools` und `atlas-kartographer-editor` (Platzhalter). TypeScript (strict) mit eigener DOM-freier Prüfung für Core, Runtime und Ops, ESLint mit Regeln für Modulgrenzen und Determinismus, Prettier, Vitest mit v8-Coverage, Architektur- und Konsistenztests, CI über `npm run ci`.
+- ATLAS-004: Datenmodell (Typen), Formatdefinitionen als einzige Quelle für Core-Validator **und** generierte JSON-Schemas (`npm run schemas`), semantische Validierung von Projekt, Karten und Laufzeitzustand mit Diagnosen und Tippfehler-Hinweisen, kanonische Serialisierung (Byte-stabil), Migrationsgerüst, `readDocument`. Vertragstest: Ajv und Core urteilen gleich (inkl. 600 Mutationen).
 - ATLAS-003: Geometrie (Vektoren, Rechtecke, affine Matrizen, Punkt-in-Polygon mit Löchern, Distanzen, Schnitt- und Enthaltenseinstests, Fläche, Schwerpunkt, `checkGeometry`), Bild↔Welt-Platzierung (`rect`, `affine`, `controlPoints` mit Ausgleichsrechnung) und Kamera (Welt↔Bildschirm, Fit, Zoom um Punkt, Verschieben, Begrenzung). Neuer Fehlercode `ATLAS_ARGUMENT_INVALID`.
 - `AtlasError` mit Fehlercode-Katalog, austauschbarer `Logger` (standardmäßig stumm), JSON-Lines-Logger für stderr in den Tools.

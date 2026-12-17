@@ -2,7 +2,7 @@
   "name": "atlas-kartographer-workspace",
   "version": "0.1.0-alpha.0",
   "private": true,
-  "description": "Atlas – standalone, AI-ready 2D map framework for games (workspace root)",
+  "description": "Atlas \u2013 standalone, AI-ready 2D map framework for games (workspace root)",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "check": "node scripts/check-schemas.mjs",
-    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run check && npm run test:coverage && npm run build"
+    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run check && npm run test:coverage && npm run build",
+    "schemas": "npm run build -w atlas-kartographer && node scripts/sync-data.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

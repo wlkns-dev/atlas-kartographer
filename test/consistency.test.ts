@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ATLAS_ERROR_CODES, ATLAS_VERSION } from "atlas-kartographer";
+import { ATLAS_ERROR_CODES, ATLAS_VERSION, DIAGNOSTIC_ONLY_CODES } from "atlas-kartographer";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const json = (p: string) => JSON.parse(readFileSync(root + p, "utf8")) as Record<string, unknown>;
@@ -30,10 +30,10 @@ describe("versions", () => {
 });
 
 describe("documented error catalogue", () => {
-  it("API.md lists exactly the codes defined in core/errors.ts", () => {
+  it("API.md lists exactly the error and diagnostic codes defined in the core", () => {
     const api = readFileSync(root + "API.md", "utf8");
     const section = api.slice(api.indexOf("## Fehlercode-Katalog"));
     const documented = [...section.matchAll(/`(ATLAS_[A-Z_]+)`/g)].map((m) => m[1]);
-    expect(new Set(documented)).toEqual(new Set(ATLAS_ERROR_CODES));
+    expect(new Set(documented)).toEqual(new Set([...ATLAS_ERROR_CODES, ...DIAGNOSTIC_ONLY_CODES]));
   });
 });

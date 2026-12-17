@@ -4,12 +4,41 @@
   "id": "harbor-town",
   "name": "Northhaven Harbor",
   "description": "City-level map with its own coordinate space (panorama 1200 x 360).",
-  "bounds": { "x": 0, "y": 0, "width": 1200, "height": 360 },
-  "parent": { "map": "archipelago", "object": "northhaven" },
-  "regions": [{ "id": "town", "name": "Town", "bounds": { "x": 0, "y": 0, "width": 1200, "height": 360 } }],
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 1200,
+    "height": 360
+  },
+  "parent": {
+    "map": "archipelago",
+    "object": "northhaven"
+  },
+  "regions": [
+    {
+      "id": "town",
+      "name": "Town",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1200,
+        "height": 360
+      }
+    }
+  ],
   "layers": [
-    { "id": "buildings", "name": "Buildings", "order": 0, "visible": true },
-    { "id": "places", "name": "Places", "order": 1, "visible": true }
+    {
+      "id": "buildings",
+      "name": "Buildings",
+      "order": 0,
+      "visible": true
+    },
+    {
+      "id": "places",
+      "name": "Places",
+      "order": 1,
+      "visible": true
+    }
   ],
   "objects": [
     {
@@ -33,13 +62,19 @@
       "id": "quay",
       "type": "building",
       "name": "Quay",
-      "geometry": { "type": "Point", "coordinates": [190, 280] }
+      "geometry": {
+        "type": "Point",
+        "coordinates": [190, 280]
+      }
     },
     {
       "id": "tavern",
       "type": "building",
       "name": "Tavern",
-      "geometry": { "type": "Point", "coordinates": [960, 160] }
+      "geometry": {
+        "type": "Point",
+        "coordinates": [960, 160]
+      }
     }
   ],
   "areas": []

@@ -193,7 +193,6 @@
       "id": "reef",
       "type": "hazard",
       "name": "Reef",
-      "visible": true,
       "geometry": {
         "type": "Polygon",
         "coordinates": [
@@ -205,13 +204,13 @@
             [380, 150]
           ]
         ]
-      }
+      },
+      "visible": true
     },
     {
       "id": "storm-belt",
       "type": "hazard",
       "name": "Storm belt",
-      "visible": true,
       "geometry": {
         "type": "Polygon",
         "coordinates": [
@@ -224,6 +223,7 @@
           ]
         ]
       },
+      "visible": true,
       "metadata": {
         "note": "Overlaps isle-east on purpose."
       }

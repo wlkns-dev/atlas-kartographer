@@ -3,49 +3,583 @@
   "$id": "atlas://schemas/runtime-state.schema.json",
   "title": "Atlas runtime state (dynamic overlay snapshot)",
   "type": "object",
-  "required": ["schemaVersion", "kind", "maps"],
+  "required": [
+    "schemaVersion",
+    "kind",
+    "maps"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
-    "kind": { "const": "atlas-runtime-state" },
+    "schemaVersion": {
+      "$ref": "#/$defs/schemaVersion"
+    },
+    "kind": {
+      "const": "atlas-runtime-state"
+    },
     "maps": {
       "type": "object",
-      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "objects": {
             "type": "array",
-            "items": { "$ref": "common.schema.json#/$defs/mapObject" },
-            "description": "Dynamic objects (origin = dynamic)."
+            "description": "Dynamic objects (origin = dynamic).",
+            "items": {
+              "$ref": "#/$defs/mapObject"
+            }
           },
           "overrides": {
             "type": "object",
-            "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+            "description": "Presentation overrides for static objects. Geometry and type cannot be overridden.",
+            "propertyNames": {
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/objectOverride"
+            }
+          },
+          "layers": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+            },
             "additionalProperties": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "visible": { "type": "boolean" },
-                "interactive": { "type": "boolean" },
-                "state": { "type": ["string", "null"] },
-                "style": { "$ref": "common.schema.json#/$defs/styleRef" }
+                "visible": {
+                  "type": "boolean"
+                }
               }
-            },
-            "description": "Presentation overrides for static objects. Geometry and type cannot be overridden."
-          },
-          "layers": {
-            "type": "object",
-            "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
-            "additionalProperties": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": { "visible": { "type": "boolean" } }
             }
           }
         }
       }
+    }
+  },
+  "$defs": {
+    "assetPath": {
+      "type": "string",
+      "description": "Relative path inside the project directory using '/'. No absolute paths, no '..'.",
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))(?!.*\\\\)[^\\u0000]+$"
+    },
+    "color": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "geometry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Point"
+            },
+            "coordinates": {
+              "$ref": "#/$defs/vec2"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "LineString"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/vec2"
+              },
+              "minItems": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Polygon"
+            },
+            "coordinates": {
+              "type": "array",
+              "description": "First ring is the outer boundary, further rings are holes.",
+              "items": {
+                "$ref": "#/$defs/linearRing"
+              },
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "description": "Stable identifier: lowercase letters, digits, '_' and '-'.",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": {
+          "type": "number"
+        },
+        "expiresAt": {
+          "type": "number"
+        }
+      }
+    },
+    "linearRing": {
+      "type": "array",
+      "description": "Closed ring: first and last position are equal (checked by the validator).",
+      "items": {
+        "$ref": "#/$defs/vec2"
+      },
+      "minItems": 4
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "rel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rel": {
+          "$ref": "#/$defs/stateName"
+        },
+        "map": {
+          "$ref": "#/$defs/id"
+        },
+        "object": {
+          "$ref": "#/$defs/id"
+        },
+        "area": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "mapObject": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "geometry"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/geometry"
+        },
+        "layer": {
+          "$ref": "#/$defs/id"
+        },
+        "region": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "style": {
+          "$ref": "#/$defs/styleRef"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "interactive": {
+          "type": "boolean"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/stateName"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lifecycle": {
+          "$ref": "#/$defs/lifecycle"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Free consumer-defined data. Never interpreted by Atlas."
+    },
+    "objectOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "visible": {
+          "type": "boolean"
+        },
+        "interactive": {
+          "type": "boolean"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/stateName"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "style": {
+          "$ref": "#/$defs/styleRef"
+        }
+      }
+    },
+    "opacity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "stateName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "marker": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shape": {
+              "enum": [
+                "circle",
+                "square",
+                "diamond",
+                "pin",
+                "icon"
+              ]
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fill": {
+              "$ref": "#/$defs/color"
+            },
+            "stroke": {
+              "$ref": "#/$defs/color"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0
+            },
+            "icon": {
+              "$ref": "#/$defs/assetPath"
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            }
+          }
+        },
+        "line": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stroke": {
+              "$ref": "#/$defs/color"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dash": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            },
+            "cap": {
+              "enum": [
+                "butt",
+                "round",
+                "square"
+              ]
+            },
+            "join": {
+              "enum": [
+                "miter",
+                "round",
+                "bevel"
+              ]
+            }
+          }
+        },
+        "fill": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            }
+          }
+        },
+        "label": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "show": {
+              "enum": [
+                "always",
+                "hover",
+                "never"
+              ]
+            },
+            "font": {
+              "type": "string"
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "halo": {
+              "$ref": "#/$defs/color"
+            },
+            "offset": {
+              "$ref": "#/$defs/vec2"
+            }
+          }
+        },
+        "states": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/styleProps"
+          }
+        }
+      }
+    },
+    "styleProps": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "marker": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shape": {
+              "enum": [
+                "circle",
+                "square",
+                "diamond",
+                "pin",
+                "icon"
+              ]
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fill": {
+              "$ref": "#/$defs/color"
+            },
+            "stroke": {
+              "$ref": "#/$defs/color"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0
+            },
+            "icon": {
+              "$ref": "#/$defs/assetPath"
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            }
+          }
+        },
+        "line": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stroke": {
+              "$ref": "#/$defs/color"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dash": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            },
+            "cap": {
+              "enum": [
+                "butt",
+                "round",
+                "square"
+              ]
+            },
+            "join": {
+              "enum": [
+                "miter",
+                "round",
+                "bevel"
+              ]
+            }
+          }
+        },
+        "fill": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            }
+          }
+        },
+        "label": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "show": {
+              "enum": [
+                "always",
+                "hover",
+                "never"
+              ]
+            },
+            "font": {
+              "type": "string"
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "halo": {
+              "$ref": "#/$defs/color"
+            },
+            "offset": {
+              "$ref": "#/$defs/vec2"
+            }
+          }
+        }
+      }
+    },
+    "styleRef": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "$ref": "#/$defs/style"
+        }
+      ]
+    },
+    "vec2": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
     }
   }
 }

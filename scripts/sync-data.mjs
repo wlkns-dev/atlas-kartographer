@@ -1,0 +1,45 @@
+/**
+ * @module scripts/sync-data
+ * Regenerates schemas/*.schema.json from the core format definitions and
+ * rewrites example documents in canonical form. Requires a prior build of
+ * atlas-kartographer (`npm run schemas` does both).
+ * Tests (test/contract.test.ts) fail if the committed files are out of date.
+ * @since 0.1.0
+ */
+import { readFileSync, readdirSync, statSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { generateJsonSchemas, printJson, serializeDocument } from "../packages/atlas/dist/esm/index.js";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const walk = (dir) =>
+  readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+const kindOf = (file) =>
+  file.endsWith(".project.json")
+    ? "project"
+    : file.endsWith(".map.json")
+      ? "map"
+      : file.endsWith(".state.json")
+        ? "runtimeState"
+        : null;
+
+for (const [file, schema] of Object.entries(generateJsonSchemas())) {
+  writeFileSync(join(root, "schemas", file), printJson(schema));
+  console.log(`schema   ${file}`);
+}
+const legacy = join(root, "schemas", "common.schema.json");
+if (existsSync(legacy)) rmSync(legacy);
+
+for (const file of walk(join(root, "examples"))) {
+  const kind = kindOf(file);
+  if (!kind) continue;
+  const text = readFileSync(file, "utf8");
+  const canonical = serializeDocument(kind, JSON.parse(text));
+  if (canonical !== text) {
+    writeFileSync(file, canonical);
+    console.log(`rewrote  ${relative(root, file)}`);
+  }
+}

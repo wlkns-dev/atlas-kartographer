@@ -13,3 +13,9 @@
 - **Export:** das Projekt kanonisch, wahlweise als **ein gebündeltes JSON** (`atlas.bundle.json`, Karten eingebettet, Assets optional als Data-URI) für Spiele ohne Dateisystemzugriff wie Gold & Gischt.
 
 **Konsequenzen.** Schemas liegen unter `schemas/` und werden versioniert veröffentlicht. Der Core-Validator und die JSON-Schemas werden per Vertragstest gegeneinander geprüft: Dieselben Beispiele müssen in beiden gültig bzw. ungültig sein.
+
+**Nachtrag 2026-12-17 (ATLAS-004).**
+- **ID-Gültigkeitsbereich:** Karten-IDs sind projektweit eindeutig. Regionen-, Ebenen-, Objekt- und Gebiets-IDs sind **pro Karte** eindeutig. Mit projektweiter Eindeutigkeit dürfte nur eine Karte eine Ebene `places` haben. Verweise auf andere Karten nennen daher immer `map` (siehe `links`).
+- **Eine Quelle für Formate:** Die Formate sind einmal im Core definiert (`core/model/formats.ts`). Daraus entstehen Validator und JSON-Schemas. `schemas/*.schema.json` wird mit `npm run schemas` generiert und ist eigenständig (eigene `$defs`). `common.schema.json` entfällt. Ein Vertragstest vergleicht Generat und Repository und prüft mit Ajv, dass beide Implementierungen gleich urteilen.
+- **Keine Rundung:** Zahlen werden in kürzester exakter Darstellung geschrieben und nicht auf 6 Nachkommastellen gerundet. Rundung wäre verlustbehaftet, z. B. bei kleinen Koordinatenräumen. Reine Zahlenlisten (Koordinaten, Matrizen) stehen auf einer Zeile.
+- **Metadaten** werden mit alphabetisch sortierten Schlüsseln geschrieben.

@@ -71,7 +71,7 @@ Der `hint` sagt dem Agenten, wie er den Fehler korrigiert, z. B. „Known types:
 | `atlas://maps/{map}/objects` | Objekte der Karte |
 | `atlas://maps/{map}/areas` | Gebiete |
 | `atlas://types` | Objekt- und Gebietstypen, Stile |
-| `atlas://schemas/{name}` | JSON-Schemas (`project`, `map`, `runtime-state`, `common`, `operations`) |
+| `atlas://schemas/{name}` | JSON-Schemas (`project`, `map`, `runtime-state`, `operations`) |
 | `atlas://validation` | aktueller Validierungsbericht |
 | `atlas://previews/{file}` | zuletzt erzeugte Vorschaubilder |
 | `atlas://guide` | kompakte Agentenanleitung (Skill) |

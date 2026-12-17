@@ -3,143 +3,812 @@
   "$id": "atlas://schemas/map.schema.json",
   "title": "Atlas map definition (maps/<id>.map.json)",
   "type": "object",
-  "required": ["schemaVersion", "id", "name", "bounds", "regions", "layers", "objects", "areas"],
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "bounds",
+    "regions",
+    "layers",
+    "objects",
+    "areas"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
-    "id": { "$ref": "common.schema.json#/$defs/id" },
-    "name": { "type": "string", "minLength": 1 },
-    "description": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "$ref": "#/$defs/schemaVersion"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
     "bounds": {
-      "$ref": "common.schema.json#/$defs/rect",
+      "$ref": "#/$defs/rect",
       "description": "Informative world bounds: initial view, fit, default placement area."
     },
     "parent": {
       "type": "object",
-      "required": ["map"],
+      "required": [
+        "map"
+      ],
       "additionalProperties": false,
       "properties": {
-        "map": { "$ref": "common.schema.json#/$defs/id" },
-        "object": { "$ref": "common.schema.json#/$defs/id" }
+        "map": {
+          "$ref": "#/$defs/id"
+        },
+        "object": {
+          "$ref": "#/$defs/id"
+        }
       }
     },
     "regions": {
       "type": "array",
-      "items": { "$ref": "#/$defs/region" }
+      "items": {
+        "$ref": "#/$defs/region"
+      }
     },
     "layers": {
       "type": "array",
-      "minItems": 1,
       "items": {
-        "type": "object",
-        "required": ["id", "name", "order"],
-        "additionalProperties": false,
-        "properties": {
-          "id": { "$ref": "common.schema.json#/$defs/id" },
-          "name": { "type": "string" },
-          "order": { "type": "integer" },
-          "visible": { "type": "boolean" },
-          "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
-        }
-      }
+        "$ref": "#/$defs/layer"
+      },
+      "minItems": 1
     },
     "objects": {
       "type": "array",
-      "items": { "$ref": "common.schema.json#/$defs/mapObject" }
+      "items": {
+        "$ref": "#/$defs/mapObject"
+      }
     },
     "areas": {
       "type": "array",
       "items": {
-        "type": "object",
-        "required": ["id", "type", "name", "geometry"],
-        "additionalProperties": false,
-        "properties": {
-          "id": { "$ref": "common.schema.json#/$defs/id" },
-          "type": { "$ref": "common.schema.json#/$defs/id" },
-          "name": { "type": "string" },
-          "geometry": { "$ref": "common.schema.json#/$defs/polygon" },
-          "visible": { "type": "boolean" },
-          "style": { "$ref": "common.schema.json#/$defs/styleRef" },
-          "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
+        "$ref": "#/$defs/area"
+      }
+    },
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    }
+  },
+  "$defs": {
+    "area": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "geometry"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/polygon"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "style": {
+          "$ref": "#/$defs/styleRef"
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
         }
       }
     },
-    "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
-  },
-  "$defs": {
-    "region": {
-      "type": "object",
-      "required": ["id", "name", "bounds"],
-      "additionalProperties": false,
-      "properties": {
-        "id": { "$ref": "common.schema.json#/$defs/id" },
-        "name": { "type": "string" },
-        "bounds": { "$ref": "common.schema.json#/$defs/rect" },
-        "background": {
-          "type": "object",
-          "required": ["asset", "width", "height", "placement"],
-          "additionalProperties": false,
-          "properties": {
-            "asset": { "$ref": "common.schema.json#/$defs/assetPath" },
-            "width": { "type": "integer", "minimum": 1, "description": "Image width in pixels." },
-            "height": { "type": "integer", "minimum": 1, "description": "Image height in pixels." },
-            "opacity": { "$ref": "common.schema.json#/$defs/opacity" },
-            "placement": { "$ref": "#/$defs/placement" }
-          }
-        },
-        "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
-      }
+    "assetPath": {
+      "type": "string",
+      "description": "Relative path inside the project directory using '/'. No absolute paths, no '..'.",
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))(?!.*\\\\)[^\\u0000]+$"
     },
-    "placement": {
-      "description": "Maps normalized image coordinates (u,v in [0,1]) to world coordinates.",
+    "color": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "geometry": {
       "oneOf": [
         {
           "type": "object",
-          "required": ["type", "bounds"],
+          "required": [
+            "type",
+            "coordinates"
+          ],
           "additionalProperties": false,
           "properties": {
-            "type": { "const": "rect" },
-            "bounds": { "$ref": "common.schema.json#/$defs/rect" }
-          }
-        },
-        {
-          "type": "object",
-          "required": ["type", "matrix"],
-          "additionalProperties": false,
-          "properties": {
-            "type": { "const": "affine" },
-            "matrix": {
-              "type": "array",
-              "items": { "type": "number" },
-              "minItems": 6,
-              "maxItems": 6,
-              "description": "[a, b, c, d, e, f]: x = a*u + c*v + e, y = b*u + d*v + f"
+            "type": {
+              "const": "Point"
+            },
+            "coordinates": {
+              "$ref": "#/$defs/vec2"
             }
           }
         },
         {
           "type": "object",
-          "required": ["type", "points"],
+          "required": [
+            "type",
+            "coordinates"
+          ],
           "additionalProperties": false,
           "properties": {
-            "type": { "const": "controlPoints" },
-            "points": {
+            "type": {
+              "const": "LineString"
+            },
+            "coordinates": {
               "type": "array",
-              "minItems": 3,
               "items": {
-                "type": "object",
-                "required": ["image", "world"],
-                "additionalProperties": false,
-                "properties": {
-                  "image": { "$ref": "common.schema.json#/$defs/vec2" },
-                  "world": { "$ref": "common.schema.json#/$defs/vec2" }
-                }
-              }
+                "$ref": "#/$defs/vec2"
+              },
+              "minItems": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Polygon"
+            },
+            "coordinates": {
+              "type": "array",
+              "description": "First ring is the outer boundary, further rings are holes.",
+              "items": {
+                "$ref": "#/$defs/linearRing"
+              },
+              "minItems": 1
             }
           }
         }
       ]
+    },
+    "id": {
+      "type": "string",
+      "description": "Stable identifier: lowercase letters, digits, '_' and '-'.",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,127}$"
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "order"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": {
+          "type": "number"
+        },
+        "expiresAt": {
+          "type": "number"
+        }
+      }
+    },
+    "linearRing": {
+      "type": "array",
+      "description": "Closed ring: first and last position are equal (checked by the validator).",
+      "items": {
+        "$ref": "#/$defs/vec2"
+      },
+      "minItems": 4
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "rel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rel": {
+          "$ref": "#/$defs/stateName"
+        },
+        "map": {
+          "$ref": "#/$defs/id"
+        },
+        "object": {
+          "$ref": "#/$defs/id"
+        },
+        "area": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "mapObject": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "geometry"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "geometry": {
+          "$ref": "#/$defs/geometry"
+        },
+        "layer": {
+          "$ref": "#/$defs/id"
+        },
+        "region": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "style": {
+          "$ref": "#/$defs/styleRef"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "interactive": {
+          "type": "boolean"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/stateName"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lifecycle": {
+          "$ref": "#/$defs/lifecycle"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Free consumer-defined data. Never interpreted by Atlas."
+    },
+    "opacity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "placement": {
+      "description": "Maps normalized image coordinates (u, v in [0, 1]) to world coordinates.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "bounds"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "rect"
+            },
+            "bounds": {
+              "$ref": "#/$defs/rect"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "matrix"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "affine"
+            },
+            "matrix": {
+              "type": "array",
+              "description": "[a, b, c, d, e, f]: x = a*u + c*v + e, y = b*u + d*v + f",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 6,
+              "maxItems": 6
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "controlPoints"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "image",
+                  "world"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "image": {
+                    "$ref": "#/$defs/vec2"
+                  },
+                  "world": {
+                    "$ref": "#/$defs/vec2"
+                  }
+                }
+              },
+              "minItems": 3
+            }
+          }
+        }
+      ]
+    },
+    "polygon": {
+      "type": "object",
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "Polygon"
+        },
+        "coordinates": {
+          "type": "array",
+          "description": "First ring is the outer boundary, further rings are holes.",
+          "items": {
+            "$ref": "#/$defs/linearRing"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "rect": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "bounds"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "bounds": {
+          "$ref": "#/$defs/rect"
+        },
+        "background": {
+          "type": "object",
+          "required": [
+            "asset",
+            "width",
+            "height",
+            "placement"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "asset": {
+              "$ref": "#/$defs/assetPath"
+            },
+            "width": {
+              "type": "integer",
+              "description": "Image width in pixels.",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "description": "Image height in pixels.",
+              "minimum": 1
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            },
+            "placement": {
+              "$ref": "#/$defs/placement"
+            }
+          }
+        },
+        "metadata": {
+          "$ref": "#/$defs/metadata"
+        }
+      }
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "stateName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "marker": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shape": {
+              "enum": [
+                "circle",
+                "square",
+                "diamond",
+                "pin",
+                "icon"
+              ]
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fill": {
+              "$ref": "#/$defs/color"
+            },
+            "stroke": {
+              "$ref": "#/$defs/color"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0
+            },
+            "icon": {
+              "$ref": "#/$defs/assetPath"
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            }
+          }
+        },
+        "line": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stroke": {
+              "$ref": "#/$defs/color"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dash": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            },
+            "cap": {
+              "enum": [
+                "butt",
+                "round",
+                "square"
+              ]
+            },
+            "join": {
+              "enum": [
+                "miter",
+                "round",
+                "bevel"
+              ]
+            }
+          }
+        },
+        "fill": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            }
+          }
+        },
+        "label": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "show": {
+              "enum": [
+                "always",
+                "hover",
+                "never"
+              ]
+            },
+            "font": {
+              "type": "string"
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "halo": {
+              "$ref": "#/$defs/color"
+            },
+            "offset": {
+              "$ref": "#/$defs/vec2"
+            }
+          }
+        },
+        "states": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/styleProps"
+          }
+        }
+      }
+    },
+    "styleProps": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "marker": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shape": {
+              "enum": [
+                "circle",
+                "square",
+                "diamond",
+                "pin",
+                "icon"
+              ]
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fill": {
+              "$ref": "#/$defs/color"
+            },
+            "stroke": {
+              "$ref": "#/$defs/color"
+            },
+            "strokeWidth": {
+              "type": "number",
+              "minimum": 0
+            },
+            "icon": {
+              "$ref": "#/$defs/assetPath"
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            }
+          }
+        },
+        "line": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stroke": {
+              "$ref": "#/$defs/color"
+            },
+            "width": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dash": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            },
+            "cap": {
+              "enum": [
+                "butt",
+                "round",
+                "square"
+              ]
+            },
+            "join": {
+              "enum": [
+                "miter",
+                "round",
+                "bevel"
+              ]
+            }
+          }
+        },
+        "fill": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "opacity": {
+              "$ref": "#/$defs/opacity"
+            }
+          }
+        },
+        "label": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "show": {
+              "enum": [
+                "always",
+                "hover",
+                "never"
+              ]
+            },
+            "font": {
+              "type": "string"
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "weight": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "color": {
+              "$ref": "#/$defs/color"
+            },
+            "halo": {
+              "$ref": "#/$defs/color"
+            },
+            "offset": {
+              "$ref": "#/$defs/vec2"
+            }
+          }
+        }
+      }
+    },
+    "styleRef": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "$ref": "#/$defs/style"
+        }
+      ]
+    },
+    "vec2": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
     }
   }
 }
