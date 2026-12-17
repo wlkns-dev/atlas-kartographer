@@ -8,6 +8,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 - Schemas sind jetzt generiert und eigenständig, `schemas/common.schema.json` entfällt. Beispiel-JSON ist kanonisch formatiert (ADR-0009, Nachtrag).
 
 ### Added
+- ATLAS-005: Operationen als einziger Schreibweg: `applyOperations` (atomar, rein, Dry-Run, Validierung danach mit Zuordnung zur auslösenden Operation, optimistisches Sperren über `expectedRevision`), Änderungsliste, inverse Operationen für Undo, inhaltsbasierte Revision (`computeRevision`), `validateOperation`/`validateOperationBatch`, generiertes `schemas/operations.schema.json` und Beispiel-Batch `*.ops.json`. Neuer Fehlercode `ATLAS_VALIDATION_FAILED`.
 - ATLAS-001: Projektauftrag gesichert, Analyse von Gold & Gischt, Architektur (ADR-0001 bis ADR-0012), API-, MCP- und CLI-Entwurf, Datenmodell und Koordinatenkonzept, JSON-Schemas (Schema-Version 1, Entwurf), neutrales Beispielprojekt, Integrationsvertrag, Roadmap mit Arbeitspaketen, Teststrategie und Quality Gates, Risiken und offene Entscheidungen.
 - Schema-Prüfung (`npm run check`) und CI-Workflow.
 - ATLAS-002: npm-Workspace mit `atlas-kartographer`, `atlas-kartographer-tools` und `atlas-kartographer-editor` (Platzhalter). TypeScript (strict) mit eigener DOM-freier Prüfung für Core, Runtime und Ops, ESLint mit Regeln für Modulgrenzen und Determinismus, Prettier, Vitest mit v8-Coverage, Architektur- und Konsistenztests, CI über `npm run ci`.

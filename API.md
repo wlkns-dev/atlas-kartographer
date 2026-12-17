@@ -128,19 +128,44 @@ expire(now: number): string[]                          // entfernt Objekte mit e
 `object:created | object:updated | object:removed | object:expired | layer:visibility | map:registered | map:unregistered | runtime:restored`.
 Payload `{ map, id?, object?, previous? }`. Die Ereignisse werden **synchron** nach der Änderung ausgelöst. Wirft ein Listener, wird der Fehler geloggt und die Weitergabe an die übrigen Listener nicht abgebrochen.
 
-## Operationen (Definitionen bearbeiten, Tools und Editor)
+## Operationen (implementiert in ATLAS-005)
+
+Einziger Schreibweg für Definitionen (ADR-0007). Rein: Die Eingabe wird nie verändert, der neue Zustand ist ein neues Objekt.
 
 ```ts
-applyOperations(state: ProjectState, ops: Operation[], o?: { dryRun?: boolean; validate?: 'errors'|'none' }): OperationResult
-// Operation: project.update | type.upsert | type.remove | style.upsert
-//          | map.create | map.update | map.remove
-//          | region.create | region.update | region.remove
-//          | layer.create | layer.update | layer.remove
-//          | object.create | object.update | object.remove
-//          | area.create | area.update | area.remove
-OperationResult = { ok: true; state; changes: Change[]; inverse: Operation[]; diagnostics; revision }
-                | { ok: false; error: AtlasErrorJson; failedIndex: number; diagnostics }
+applyOperations(state: ProjectState, ops: Operation[], o?: {
+  dryRun?: boolean;                 // nur zurückgegeben; Persistenz entscheidet der Aufrufer
+  validate?: 'errors' | 'none';     // Standard 'errors'
+  expectedRevision?: string;        // optimistisches Sperren → ATLAS_REVISION_CONFLICT
+}): OperationResult
+
+// Operation (Feld `op`):
+//   project.update {set}
+//   objectType.upsert {value} | objectType.remove {id}
+//   areaType.upsert {value}   | areaType.remove {id}
+//   style.upsert {id, value}  | style.remove {id}
+//   map.create {value, file?} | map.update {map, set} | map.remove {map}
+//   region.create {map, value, extendBounds?} | region.update {map, id, set} | region.remove {map, id}
+//   layer.* | object.* | area.*  (create {map, value} | update {map, id, set} | remove {map, id})
+// Patch `set`: Schlüssel setzen, `null` entfernt den Schlüssel, `id` ist nicht änderbar.
+
+OperationResult =
+  | { ok: true; dryRun; state; changes: Change[]; inverse: Operation[]; diagnostics; revision; previousRevision }
+  | { ok: false; dryRun; error: AtlasErrorJson; failedIndex?: number; diagnostics }
+
+computeRevision(state): string          // "r-" + 14 Hex-Zeichen, inhaltsbasiert ($schema, Reihenfolge egal)
+validateOperation(value, path?): Diagnostic[]
+validateOperationBatch(value): Diagnostic[]   // Dokument { operations: [...] }, Datei *.ops.json
+generateOperationsSchema(), OPERATIONS_SCHEMA_FILE
 ```
+
+Regeln:
+- **Atomar:** Schlägt eine Operation fehl, wird nichts übernommen. `failedIndex` nennt die Operation.
+- **Validierung danach:** Neue Fehler im Ergebnis lehnen den Batch ab (`ATLAS_VALIDATION_FAILED`, die neuen Fehler stehen in `diagnostics`). Bereits vorhandene Fehler blockieren nicht, damit kaputte Projekte schrittweise reparierbar sind. `failedIndex` zeigt auf die Operation, die die betroffene Entität, sonst das Projekt, sonst die Karte zuletzt berührt hat.
+- **Undo:** `inverse` auf `state` angewendet stellt den vorherigen Inhalt her (gleiche Revision).
+- **Leere Änderungen** (Patch ohne Wirkung, identisches Upsert) erzeugen keine `changes` und kein `inverse`.
+- `map.create` ergänzt leere Listen, eine Ebene `default` und den Eintrag in `project.maps` (Standarddatei `maps/<id>.map.json`).
+- `region.create` erweitert `map.bounds` auf die Regionsgrenzen, außer bei `extendBounds: false`.
 
 ## Validierung, Import und Export
 
@@ -244,6 +269,6 @@ class AtlasError extends Error { code: AtlasErrorCode; details?: object }
 
 ## Fehlercode-Katalog
 
-`ATLAS_ARGUMENT_INVALID`, `ATLAS_SCHEMA_INVALID`, `ATLAS_SCHEMA_VERSION_UNSUPPORTED`, `ATLAS_ID_INVALID`, `ATLAS_ID_DUPLICATE`, `ATLAS_REF_UNKNOWN`, `ATLAS_MAP_UNKNOWN`, `ATLAS_OBJECT_UNKNOWN`, `ATLAS_OBJECT_STATIC_IMMUTABLE`, `ATLAS_GEOMETRY_INVALID`, `ATLAS_GEOMETRY_TYPE_NOT_ALLOWED`, `ATLAS_REGION_PLACEMENT_SINGULAR`, `ATLAS_PLACEMENT_EXHAUSTED`, `ATLAS_REVISION_CONFLICT`, `ATLAS_ASSET_MISSING`, `ATLAS_ASSET_PATH_INVALID`, `ATLAS_PATH_OUTSIDE_PROJECT`, `ATLAS_WRITE_WOULD_OVERWRITE`, `ATLAS_INTERNAL`.
+`ATLAS_ARGUMENT_INVALID`, `ATLAS_SCHEMA_INVALID`, `ATLAS_SCHEMA_VERSION_UNSUPPORTED`, `ATLAS_ID_INVALID`, `ATLAS_ID_DUPLICATE`, `ATLAS_REF_UNKNOWN`, `ATLAS_MAP_UNKNOWN`, `ATLAS_OBJECT_UNKNOWN`, `ATLAS_OBJECT_STATIC_IMMUTABLE`, `ATLAS_GEOMETRY_INVALID`, `ATLAS_GEOMETRY_TYPE_NOT_ALLOWED`, `ATLAS_REGION_PLACEMENT_SINGULAR`, `ATLAS_PLACEMENT_EXHAUSTED`, `ATLAS_REVISION_CONFLICT`, `ATLAS_VALIDATION_FAILED`, `ATLAS_ASSET_MISSING`, `ATLAS_ASSET_PATH_INVALID`, `ATLAS_PATH_OUTSIDE_PROJECT`, `ATLAS_WRITE_WOULD_OVERWRITE`, `ATLAS_INTERNAL`.
 
 Nur als Diagnose (nie geworfen): `ATLAS_OBJECT_OUT_OF_BOUNDS` (Warnung), `ATLAS_MAP_UNREFERENCED` (Warnung), `ATLAS_REF_ORPHANED` (Warnung).

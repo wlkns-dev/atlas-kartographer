@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../schemas/operations.schema.json",
+  "operations": [
+    {
+      "op": "object.create",
+      "map": "archipelago",
+      "value": {
+        "id": "west-light",
+        "type": "waypoint",
+        "name": "West Light",
+        "geometry": { "type": "Point", "coordinates": [120, 80] },
+        "region": "west"
+      }
+    },
+    {
+      "op": "object.update",
+      "map": "archipelago",
+      "id": "eastport",
+      "set": { "name": "Eastport Harbour" }
+    }
+  ]
+}

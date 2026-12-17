@@ -37,4 +37,4 @@ Die Coverage wird per `vitest --coverage` (v8) erfasst. Den Bericht hängt die C
 ## CI
 
 GitHub Actions auf `push` und `pull_request`: `npm ci` → Format/Lint → Typecheck → Unit/Vertrag → Build → Größenbudget → Playwright (ab v0.2). Node 20 und 22, Ubuntu. Windows-Lauf ab v0.4 für Pfadlogik (CLI/MCP).
-Aktueller Stand (ATLAS-002): Die CI führt `npm run ci` auf Node 20 und 22 aus (Format, Lint, Typecheck inkl. DOM-freiem Core, Schema-Prüfung, Vitest mit Coverage, Build) und lädt den Coverage-Bericht als Artefakt hoch. Coverage-Schwellen pro Verzeichnis sind aktiv: `core/geometry` und `core/coords` je 95 %, `core/model` 90 %. Weitere Bereiche kommen mit ihren Modulen hinzu.
+Aktueller Stand (ATLAS-002): Die CI führt `npm run ci` auf Node 20 und 22 aus (Format, Lint, Typecheck inkl. DOM-freiem Core, Schema-Prüfung, Vitest mit Coverage, Build) und lädt den Coverage-Bericht als Artefakt hoch. Coverage-Schwellen pro Verzeichnis sind aktiv: `core/geometry` und `core/coords` je 95 %, `core/model` 90 %, `ops` 90 %. Weitere Bereiche kommen mit ihren Modulen hinzu.

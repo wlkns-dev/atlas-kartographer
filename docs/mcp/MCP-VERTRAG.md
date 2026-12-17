@@ -57,7 +57,7 @@ Der `hint` sagt dem Agenten, wie er den Fehler korrigiert, z. B. „Known types:
 
 ## Batch-Semantik (`atlas_batch`)
 
-- Eingabe: `operations: Operation[]` (max. 500), Schema `schemas/operations.schema.json` (wird in ATLAS-012 ergänzt).
+- Eingabe: `operations: Operation[]` (max. 500), Schema `schemas/operations.schema.json` (seit ATLAS-005).
 - **Alles oder nichts**: Die Operationen werden nacheinander auf einer Kopie ausgeführt. Danach wird validiert. Bei einem Fehler wird nichts geschrieben, und das Ergebnis nennt den Index der fehlerhaften Operation.
 - Spätere Operationen sehen die Wirkung früherer, z. B. Objekt anlegen und danach verschieben.
 - `validation: "errors" | "none"`: Standardmäßig bricht ein neuer Validierungsfehler die Transaktion ab. Bereits vorher bestehende Fehler blockieren nicht. Sie werden aber gemeldet.

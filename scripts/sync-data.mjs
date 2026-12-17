@@ -9,7 +9,13 @@
 import { readFileSync, readdirSync, statSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateJsonSchemas, printJson, serializeDocument } from "../packages/atlas/dist/esm/index.js";
+import {
+  generateJsonSchemas,
+  generateOperationsSchema,
+  OPERATIONS_SCHEMA_FILE,
+  printJson,
+  serializeDocument,
+} from "../packages/atlas/dist/esm/index.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const walk = (dir) =>
@@ -26,7 +32,8 @@ const kindOf = (file) =>
         ? "runtimeState"
         : null;
 
-for (const [file, schema] of Object.entries(generateJsonSchemas())) {
+const schemas = { ...generateJsonSchemas(), [OPERATIONS_SCHEMA_FILE.file]: generateOperationsSchema() };
+for (const [file, schema] of Object.entries(schemas)) {
   writeFileSync(join(root, "schemas", file), printJson(schema));
   console.log(`schema   ${file}`);
 }

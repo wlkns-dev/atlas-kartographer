@@ -9,7 +9,15 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
-import { generateJsonSchemas, printJson, validateDocument, type DocumentKind } from "atlas-kartographer";
+import {
+  generateJsonSchemas,
+  generateOperationsSchema,
+  OPERATIONS_SCHEMA_FILE,
+  printJson,
+  validateDocument,
+  validateOperationBatch,
+  type DocumentKind,
+} from "atlas-kartographer";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const walk = (dir: string): string[] =>
@@ -32,7 +40,7 @@ const schemaIdOf: Record<DocumentKind, string> = {
 };
 
 const ajv = new Ajv2020({ allErrors: true, strict: true, allowUnionTypes: true });
-const generated = generateJsonSchemas();
+const generated = { ...generateJsonSchemas(), [OPERATIONS_SCHEMA_FILE.file]: generateOperationsSchema() };
 for (const schema of Object.values(generated)) ajv.addSchema(schema);
 const ajvValid = (kind: DocumentKind, value: unknown) => ajv.getSchema(schemaIdOf[kind])!(value) as boolean;
 const coreValid = (kind: DocumentKind, value: unknown) => validateDocument(kind, value).length === 0;
@@ -136,5 +144,41 @@ describe("core validator and Ajv agree", () => {
     disagreements = disagreements.slice(0, 10);
     expect(disagreements).toEqual([]);
     expect(invalidSeen).toBeGreaterThan(300); // the mutations actually exercise failures
+  });
+});
+
+describe("operation batches: core validator and Ajv agree", () => {
+  const files = [
+    ...walk(join(root, "examples")).map((f) => ({ f, expectValid: true })),
+    ...walk(join(root, "schemas/fixtures/invalid")).map((f) => ({ f, expectValid: false })),
+  ].filter(({ f }) => f.endsWith(".ops.json"));
+  const ajvOps = ajv.getSchema(OPERATIONS_SCHEMA_FILE.id)!;
+
+  it("has example and fixture batches", () => {
+    expect(files.some((x) => x.expectValid)).toBe(true);
+    expect(files.some((x) => !x.expectValid)).toBe(true);
+  });
+
+  it.each(files.map((d) => [relative(root, d.f), d]))("%s", (_name, { f, expectValid }) => {
+    const value = JSON.parse(readFileSync(f, "utf8"));
+    expect(ajvOps(value)).toBe(expectValid);
+    expect(validateOperationBatch(value).length === 0).toBe(expectValid);
+  });
+
+  it("on hand-picked invalid operations", () => {
+    const cases: unknown[] = [
+      { operations: [{ op: "map.remove" }] },
+      { operations: [{ op: "object.update", map: "m", id: "a", set: { bogus: 1 } }] },
+      { operations: [{ op: "object.update", map: "m", id: "a", set: { id: "b" } }] },
+      { operations: [{ op: "layer.create", map: "m", value: { id: "Bad Id", name: "x", order: 0 } }] },
+      { operations: [{ op: "project.update", set: { maps: [] } }] },
+      { operations: [{ op: "region.create", map: "m", value: { id: "r" }, extendBounds: "yes" }] },
+      { operations: "nope" },
+      { operations: [], extra: true },
+    ];
+    for (const value of cases) {
+      expect(ajvOps(value), JSON.stringify(value)).toBe(false);
+      expect(validateOperationBatch(value).length, JSON.stringify(value)).toBeGreaterThan(0);
+    }
   });
 });
