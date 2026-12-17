@@ -1,9 +1,9 @@
 # STATE
 
-**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-005 abgeschlossen
+**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-006 abgeschlossen
 
 ## Tatsächlicher Projektstand
-Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003) sowie **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004) und **Operationen** (ATLAS-005). Zufall, Runtime, Renderer, CLI, MCP und Editor fehlen noch.
+Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) sowie **reproduzierbarer Zufall und Selbsttests** (ATLAS-006). Runtime, Renderer, CLI, MCP und Editor fehlen noch.
 
 | Bereich | Stand |
 |---|---|
@@ -13,7 +13,8 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 | Geometrie und Koordinaten | ✅ ATLAS-003 |
 | Modell, Validierung, Serialisierung | ✅ ATLAS-004 |
 | Operationen | ✅ ATLAS-005 |
-| Zufall, Selbsttest | ⏳ ATLAS-006 (nächster Schritt) |
+| Zufall, Selbsttest | ✅ ATLAS-006 |
+| Neutrales Beispiel + Bundle | ⏳ ATLAS-007 (nächster Schritt) |
 | Renderer, Runtime, Tools, Editor | ⏳ ab ATLAS-008 |
 
 ## Abgeschlossen
@@ -45,32 +46,40 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
   - `computeRevision`: inhaltsbasiert (kanonisch, `$schema` ignoriert)
   - `operations.schema.json` generiert, Beispiel `examples/neutral-archipelago/operations/add-lighthouse.ops.json`, Negativfall, Vertragstest Ajv ⇔ Core
   - Gefundener und behobener Fehler: Eine entfernte und per Undo wiederhergestellte Karte hatte eine andere Revision, weil `$schema` mitgehasht wurde
+- **ATLAS-006** (`core/random.ts`, `core/selftest*.ts`, `ops/selftest.ts`, `selftest.ts`):
+  - `createSeededRandom`: sfc32 exakt nach PractRand (Seeding, 12 verworfene Ausgaben), Seeds als sichere Ganzzahl oder String (FNV-1a über UTF-8), Zustand als vier uint32 speicher- und wiederherstellbar
+  - Referenzwerte unabhängig in Python berechnet, FNV-1a gegen veröffentlichte Testvektoren geprüft
+  - `randomInt`/`randomFloat`/`randomPick` mit genau einem Zug (Grundlage der Platzierung)
+  - Selbsttests für random, geometry, coords, model, ops und `selfTest()` für alle. Deterministisch, ohne Zeitmessung, wirft nie
+  - Präzisierungen als Nachträge zu ADR-0010 (Seeding) und ADR-0011 (Form der Selbsttests)
 
 ## Offene Aufgaben
 - OD-03 Lizenz (Projektinhaber). Bis dahin keine LICENSE-Datei und keine Veröffentlichung auf npm
 - OD-05 Wer baut den Adapter in Gold & Gischt (für v0.8)
 - Referenzbilder liefern (`references/README.md`), spätestens für v0.7
-- Arbeitspakete ATLAS-006 ff.
+- Arbeitspakete ATLAS-007 ff.
+- CLI-Kommando `atlas selftest` (entsteht mit dem CLI)
 
 ## Bekannte Probleme / Einschränkungen
 - TypeScript ist auf 6.0 gepinnt, weil typescript-eslint TS 7 noch nicht unterstützt (Nachtrag ADR-0002).
 - Der Pfad „Dokument wurde migriert“ (`migratedFrom`) in `readDocument` ist erst mit Schema-Version 2 testbar. Der Migrationsmechanismus selbst ist mit eingeschleusten Schritten getestet.
 - `ATLAS_OBJECT_OVERLAP` (Info-Diagnose) ist dokumentiert, aber bewusst noch nicht umgesetzt.
 - Die resvg-Eignung ist ungeprüft (Spike ATLAS-014).
-- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → 002 → 003 → 004 → 005) und noch nicht nach `develop` gemergt.
+- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 006) und noch nicht nach `develop` gemergt.
 
 ## Architekturentscheidungen
 ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (TypeScript-Version), ADR-0009 (ID-Bereich pro Karte, generierte Schemas, keine Rundung).
 
-## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-005)
+## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-006)
 - Format, Lint, Typecheck (inkl. DOM-frei), Schema-Prüfung und Build: ✅
-- Vitest: 242 Tests ✅, darunter:
+- Vitest: 282 Tests ✅, darunter:
   - Eigenschaftstests der Koordinaten (feste Seeds)
   - Vertragstest Core ⇔ Ajv: Beispiele, Negativfälle, 600 Mutationen, Operations-Batches, keine Abweichung
   - Generierte Schemas entsprechen den eingecheckten
   - Undo-Rundreise für jede Operationsart (gleiche Revision)
-- Coverage gesamt: Statements 99,2 %, Branches 94,1 %
+  - Zufall gegen unabhängige Referenzwerte, `selfTest()` vollständig grün
+- Coverage gesamt: Statements 99,0 %, Branches 94,3 %
 - Schwellen (aktiv): `core/geometry` 95 %, `core/coords` 95 %, `core/model` 90 % (ist 91,9 % Branches), `ops` 90 % (ist 92,3 % Branches)
 
 ## Nächster empfohlener Schritt
-**ATLAS-006 Zufall und Selbsttest**: injizierbarer, reproduzierbarer Zufallsgenerator (sfc32 mit Seed, ADR-0010) und `selfTest`. Logger und `AtlasError` sind bereits vorgezogen. Danach ATLAS-007 (neutrales Beispiel vollständig und Bundle).
+**ATLAS-007 Neutrales Beispiel vollständig und Bundle**: `neutral-archipelago` mit eigenen, generierten Bildern (SVG/PNG) vervollständigen und `createBundle` (Projekt + Karten + Assets als ein ladbares Paket) umsetzen. Damit ist Version 0.1 (Foundation + Ops) inhaltlich komplett.

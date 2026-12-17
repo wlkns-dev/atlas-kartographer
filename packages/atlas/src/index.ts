@@ -8,3 +8,4 @@
 export * from "./core/index.js";
 export * from "./runtime/index.js";
 export * from "./ops/index.js";
+export { selfTest } from "./selftest.js";

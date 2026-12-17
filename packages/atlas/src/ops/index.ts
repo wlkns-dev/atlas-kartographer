@@ -7,6 +7,7 @@
 
 export * from "./types.js";
 export { applyOperations } from "./apply.js";
+export { opsSelfTest } from "./selftest.js";
 export { computeRevision } from "./revision.js";
 export { validateOperation, validateOperationBatch } from "./validate.js";
 export { generateOperationsSchema, OPERATIONS_SCHEMA_FILE } from "./formats.js";

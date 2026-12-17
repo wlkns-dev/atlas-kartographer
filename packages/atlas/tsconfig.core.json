@@ -5,5 +5,5 @@
     "lib": ["ES2022"],
     "noEmit": true
   },
-  "include": ["src/core", "src/runtime", "src/ops"]
+  "include": ["src/core", "src/runtime", "src/ops", "src/selftest.ts"]
 }

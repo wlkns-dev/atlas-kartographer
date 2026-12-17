@@ -261,8 +261,18 @@ Semantische Prüfungen: eindeutige IDs (Karten projektweit, alles andere pro Kar
 ## Zufall, Logging, Fehler
 
 ```ts
-createSeededRandom(seed: number | string): SeededRandom   // next(), getState(), setState()
 interface RandomSource { next(): number }                 // [0, 1)
+createSeededRandom(seed: number | string): SeededRandom   // sfc32; next(), nextUint32(), getState(), setState()
+// seed: nicht-negative sichere Ganzzahl oder String (FNV-1a über UTF-8); Details: ADR-0010, Nachtrag
+type RandomState = [a, b, c, counter]                     // vier uint32, JSON-fähig
+randomInt(src, min, max)      // beide Grenzen inklusiv, ein Zug
+randomFloat(src, min, max)    // [min, max), ein Zug
+randomPick(src, items)        // ein Zug
+fnv1a32(text): number
+
+selfTest(): SelfTestReport    // alle Module; auch einzeln: randomSelfTest, geometrySelfTest, coordsSelfTest, modelSelfTest, opsSelfTest
+SelfTestReport = { ok: boolean; checks: { module; name; ok; message? }[] }
+runSelfTest(module, { name: () => boolean | string | void }), mergeSelfTestReports(reports)
 interface Logger { debug; info; warn; error }             // (msg: string, ctx?: object) => void
 class AtlasError extends Error { code: AtlasErrorCode; details?: object }
 ```

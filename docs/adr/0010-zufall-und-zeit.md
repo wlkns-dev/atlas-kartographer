@@ -11,3 +11,11 @@
 - Die Platzierung ist begrenzt (`maxAttempts`, Standard 1000) und schlägt mit `ATLAS_PLACEMENT_EXHAUSTED` und einer Statistik der verletzten Bedingungen fehl.
 
 **Konsequenzen.** Reproduzierbarkeit ist testbar (Golden-Tests mit festen Seeds). Das Spiel behält die volle Kontrolle über Zufall und Zeit.
+
+**Nachtrag 2026-12-17 (ATLAS-006).** Präzisierung der Erzeugung, damit andere Sprachen (z. B. GDScript) sie exakt nachbauen können:
+- sfc32 genau wie in PractRand: `t = a + b + counter; counter++; a = b ^ (b >>> 9); b = c + (c << 3); c = rotl(c, 21) + t`, alles modulo 2^32.
+- Seeding wie PractRand: `a = 0`, `b` = untere 32 Bit, `c` = obere 32 Bit des Seeds, `counter = 1`, danach werden 12 Ausgaben verworfen.
+- Seeds sind nicht-negative sichere Ganzzahlen (bis 2^53 − 1), also mehr als 32 Bit. Zeichenketten werden mit FNV-1a (32 Bit) über ihre UTF-8-Bytes gehasht.
+- `next()` = 32-Bit-Ausgabe / 2^32. Der Zustand ist `[a, b, c, counter]` (vier vorzeichenlose 32-Bit-Zahlen, JSON-fähig).
+- Hilfsfunktionen mit genau **einem** Zug: `randomInt` (beide Grenzen inklusiv), `randomFloat`, `randomPick`.
+- Die Referenzwerte wurden mit einer unabhängigen Implementierung berechnet und sind im Selbsttest und in den Tests festgeschrieben.
