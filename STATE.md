@@ -1,9 +1,9 @@
 # STATE
 
-**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-011 abgeschlossen (Version 0.3 begonnen)
+**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-012 abgeschlossen (Version 0.3 inhaltlich vollständig)
 
 ## Tatsächlicher Projektstand
-Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Version 0.2 (Renderer) ist mit **Szenenaufbau** (ATLAS-008), interaktiver **MapView** (ATLAS-009) und **Browser-Build mit Offline-Demo** (ATLAS-010) inhaltlich vollständig. Version 0.3 hat mit der **Atlas-Instanz und dem Laufzeit-Overlay** (ATLAS-011) begonnen; Abfragen und Platzierung (ATLAS-012) fehlen noch. Die PNG-Vorschau folgt laut Roadmap in 0.4 (ATLAS-014). CLI, MCP und Editor fehlen noch.
+Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Version 0.2 (Renderer) ist mit **Szenenaufbau** (ATLAS-008), interaktiver **MapView** (ATLAS-009) und **Browser-Build mit Offline-Demo** (ATLAS-010) inhaltlich vollständig. Version 0.3 ist mit der **Atlas-Instanz und dem Laufzeit-Overlay** (ATLAS-011) sowie **Abfragen und Platzierung** (ATLAS-012) inhaltlich vollständig. Die PNG-Vorschau folgt laut Roadmap in 0.4 (ATLAS-014). CLI, MCP und Editor fehlen noch.
 
 | Bereich | Stand |
 |---|---|
@@ -19,7 +19,8 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 | MapView (Interaktion) | ✅ ATLAS-009 |
 | Distribution und Demo | ✅ ATLAS-010 |
 | Runtime (Overlay, Objekt-API) | ✅ ATLAS-011 |
-| Abfragen und Platzierung | ⏳ ATLAS-012 (nächster Schritt) |
+| Abfragen und Platzierung | ✅ ATLAS-012 |
+| Projektdateien, PNG-Vorschau, CLI | ⏳ ATLAS-013 bis 015 (Version 0.4) |
 | Tools, Editor | ⏳ später |
 
 ## Abgeschlossen
@@ -89,13 +90,18 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
   - `snapshot` (kanonisch, minimal), `restore` (atomar, Text oder Objekt, verwaiste Overrides als Warnung), `clear`, `expire`
   - `connectAtlas(view, atlas)` hält eine MapView synchron; im Browser mit Beispiel-Laufzeitstand geprüft
   - Nachtrag zu ADR-0008
+- **ATLAS-012** (`packages/atlas/src/runtime/query.ts`):
+  - `objects.query`: Typ, wirksame Ebene, Region (Feld oder Grenzen), Herkunft, wirksame Sichtbarkeit, Text, räumlich über Kreis, Gebiet, Gebietstyp, Rechteck oder Polygon (`intersects`/`contains`), Sortierung nach ID oder Abstand, Limit
+  - `positions.validate` (alle Bedingungen mit Details), `random` und `randomMany` (Rejection Sampling im eingeschränkten Ziehbereich, zwei Züge pro Kandidat, `rejectedBy` je erster verletzter Bedingung, gegenseitiger Mindestabstand, Abbruch nach erster erschöpfter Position)
+  - Standardzufall ist `atlas.random`; Prädikate erhalten die MapHandle
+  - Tests: Filter- und Randfälle, jede gezogene Position besteht `validate`, Determinismus, genau zwei Züge pro Kandidat, Golden-Datei `__golden__/placement.json`. Kein Raster-Index nötig
 
 ## Offene Aufgaben
 - OD-03 Lizenz (Projektinhaber). Bis dahin keine LICENSE-Datei und keine Veröffentlichung auf npm
 - OD-05 Wer baut den Adapter in Gold & Gischt (für v0.8)
 - Referenzbilder liefern (`references/README.md`), spätestens für v0.7
 - Freigabe der Versionen 0.1 und 0.2: Ein Release (Versionsnummer, Tag, Branch `main`, OD-07) ist Sache des Projektinhabers
-- Arbeitspakete ATLAS-012 ff.
+- Arbeitspakete ATLAS-013 ff.
 - CLI-Kommando `atlas selftest` (entsteht mit dem CLI)
 
 ## Bekannte Probleme / Einschränkungen
@@ -103,14 +109,14 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 - Der Pfad „Dokument wurde migriert“ (`migratedFrom`) in `readDocument` ist erst mit Schema-Version 2 testbar. Der Migrationsmechanismus selbst ist mit eingeschleusten Schritten getestet.
 - `ATLAS_OBJECT_OVERLAP` (Info-Diagnose) ist dokumentiert, aber bewusst noch nicht umgesetzt.
 - Die resvg-Eignung ist ungeprüft (Spike ATLAS-014).
-- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 011) und noch nicht nach `develop` gemergt.
+- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 012) und noch nicht nach `develop` gemergt.
 
 ## Architekturentscheidungen
 ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (TypeScript-Version), ADR-0009 (ID-Bereich pro Karte, generierte Schemas, keine Rundung).
 
-## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-011)
+## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-012)
 - Format, Lint, Typecheck (inkl. DOM-frei), Schema-Prüfung und Build: ✅
-- Vitest: 415 Tests ✅ (davon 14 im Browser), darunter:
+- Vitest: 434 Tests ✅ (davon 14 im Browser), darunter:
   - Eigenschaftstests der Koordinaten (feste Seeds)
   - Vertragstest Core ⇔ Ajv: Beispiele, Negativfälle, 600 Mutationen, Operations-Batches, keine Abweichung
   - Generierte Schemas entsprechen den eingecheckten
@@ -121,8 +127,9 @@ ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (T
   - MapView in Chromium: Hover, Klick, Ziehen, Rad, Pinch, Tastatur, API, Größenänderung
   - Browser-Build: Budget, Einbettbarkeit, globales `Atlas`; eigenständige Demo im Browser
   - Runtime: Overlay-Regeln, Ereignisse, Snapshot-Rundreise mit dem Beispiel-Laufzeitstand, atomares `restore`, `expire`; MapView folgt dem Overlay im Browser
-- Coverage gesamt: Statements 99,1 %, Branches 94,7 %
-- Schwellen (aktiv): `core/geometry` 95 %, `core/coords` 95 %, `core/model` 90 % (ist 91,9 % Branches), `ops` 90 % (ist 92,3 % Branches), `renderer/scene` 90 % (ist über 90 % Branches), `renderer/view` 90 % (ist 100 %), `runtime` 90 % (ist 96,3 % Branches in `atlas.ts`)
+  - Abfragen und Platzierung: Golden-Datei, Determinismus, Gültigkeit aller gezogenen Positionen
+- Coverage gesamt: Statements 99,2 %, Branches 95,1 %
+- Schwellen (aktiv): `core/geometry` 95 %, `core/coords` 95 %, `core/model` 90 % (ist 91,9 % Branches), `ops` 90 % (ist 92,3 % Branches), `renderer/scene` 90 % (ist über 90 % Branches), `renderer/view` 90 % (ist 100 %), `runtime` 90 % (ist 95,6 % Branches in `atlas.ts`, 97,6 % in `query.ts`)
 
 ## Nächster empfohlener Schritt
-**ATLAS-012 Abfragen und Platzierung** (Version 0.3): `objects.query` (Typen, Ebenen, Regionen, Herkunft, Kreis/Gebiet/Rechteck/Polygon, Text, Sortierung, Limit) und `positions.validate`/`random`/`randomMany` mit Rejection Sampling, deterministisch über `atlas.random` (ADR-0010), mit Golden-Tests. Davor bitte die offenen Freigaben prüfen (Release 0.1/0.2, Lizenz).
+**ATLAS-013 Projektdateien** (Beginn Version 0.4): Projekt als Verzeichnis laden und speichern (Node, Tools-Paket) mit atomischem Schreiben, Sandbox (Pfadschutz), Journal und Asset-Import. Danach PNG-Vorschau (ATLAS-014) und CLI (ATLAS-015). Davor bitte die offenen Freigaben prüfen (Release 0.1 bis 0.3, Lizenz).

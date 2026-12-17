@@ -62,7 +62,7 @@ interface MapHandle {
     get(id): MapObject | undefined;                    // zusammengeführte Sicht
     list(f?: { origin?: 'static' | 'dynamic' | 'any' }): MapObject[];
     origin(id): 'static' | 'dynamic' | undefined;
-    query(q: ObjectQuery): MapObject[];                // ATLAS-012
+    query(q?: ObjectQuery): MapObject[];               // ATLAS-012
     create(input: ObjectInput): MapObject;             // dynamisch (Overlay); ohne id: `<type>-<n>`
     upsert(input: ObjectInput): MapObject;             // dynamisch, ersetzt gleiche ID
     update(id, patch: ObjectPatch): MapObject;         // dynamisch: alles, statisch: nur Darstellungszustand
@@ -85,7 +85,7 @@ interface MapHandle {
     pixelToWorld(regionId, px: Vec2): Vec2;            // Bildpixel des Regionsbildes
     worldToPixel(regionId, p: Vec2): Vec2;
   };
-  positions: {                                         // ATLAS-012
+  positions: {                                         // ATLAS-012, Zufall: options.random oder atlas.random
     validate(p: Vec2, c: PlacementConstraints): PositionCheck;
     random(c: PlacementConstraints, o?: { random?: RandomSource; maxAttempts?: number }): PlacementResult;
     randomMany(n, c, o?): PlacementResult[];           // berücksichtigt gegenseitigen Mindestabstand
@@ -93,7 +93,7 @@ interface MapHandle {
 }
 ```
 
-### ObjectQuery
+### ObjectQuery (implementiert in ATLAS-012)
 
 ```ts
 { types?: string[]; layers?: string[]; regions?: string[];
@@ -107,7 +107,14 @@ interface MapHandle {
 ```
 Linien und Polygone zählen als „innerhalb“, wenn **irgendein Teil** den Bereich schneidet. Wahlweise gilt `mode: 'intersects' | 'contains'`.
 
-### PlacementConstraints
+Festlegungen:
+- Abgefragt wird die zusammengeführte Sicht (Definition + Overlay). Ergebnis nach `id` sortiert, bei `distance` nach Abstand zum Kreismittelpunkt, Gleichstand nach `id`.
+- `layers` prüft die wirksame Ebene (`layer`, sonst `defaultLayer` des Typs). `visible` heißt: Objekt sichtbar **und** seine Ebene sichtbar.
+- `regions` prüft `object.region`, wenn gesetzt, sonst ob die Geometrie die Regionsgrenzen berührt.
+- Rand zählt als innen. `polygon` darf offen oder geschlossen angegeben werden.
+- Ungültige Eingaben → `ATLAS_ARGUMENT_INVALID`, unbekannte Gebiete, Gebietstypen oder Regionen → `ATLAS_REF_UNKNOWN`.
+
+### PlacementConstraints (implementiert in ATLAS-012)
 
 ```ts
 { bounds?: Rect;                                       // Standard: map.bounds
@@ -124,6 +131,15 @@ PlacementResult = { ok: true; position: Vec2; attempts: number }
                 | { ok: false; error: 'ATLAS_PLACEMENT_EXHAUSTED'; attempts: number; rejectedBy: Record<string, number> }
 ```
 Algorithmus: Rejection Sampling im Schnitt aus Bounds, Regionen und den Bounding-Boxen von `inAreas`/`maxDistanceTo`. Zwei Zufallszüge pro Kandidat, deterministisch (ADR-0010).
+
+Festlegungen:
+- Prüfreihenfolge (zugleich Schlüssel von `rejectedBy` und `checks`): `bounds`, `regions`, `inAreas`, `inAreaTypes`, `notInAreas`, `notInAreaTypes`, `minDistanceTo`, `maxDistanceTo`, `minDistanceToObjects`, `minSpacing`, `predicate` (`PLACEMENT_CONSTRAINTS`). Gezählt wird pro Kandidat die erste verletzte Bedingung.
+- `bounds` wird immer auf die Kartengrenzen beschnitten; auch `inAreaTypes` begrenzt den Ziehbereich. Ist er leer: `{ ok: false, attempts: 0, rejectedBy: { samplingArea: 1 } }`.
+- `validate` prüft alle Bedingungen ohne Abbruch; `detail` nennt z. B. das getroffene Gebiet, den Restabstand oder das zu nahe Objekt.
+- `minDistanceToObjects` misst zur Geometrie (Linien, Polygone mit Innenfläche = 0) aller passenden Objekte der zusammengeführten Sicht, unabhängig von der Sichtbarkeit.
+- Optionen: `{ random?, maxAttempts? = 1000 }`. `randomMany(n, c, { minSpacing? })`: Mindestabstand der neuen Positionen untereinander, Standard `minDistanceToObjects.distance` oder 0. Bricht nach der ersten erschöpften Position ab; diese ist dann der letzte Eintrag.
+- `predicate(p, map)` erhält die MapHandle; nur `true` gilt als erfüllt.
+- Die reinen Funktionen `queryObjects`, `validatePosition`, `randomPosition`, `randomPositions` (über einem `QueryContext`) sind für Tools und MCP exportiert. Ein Raster-Index ist noch nicht nötig (Messung bei Bedarf).
 
 ## Laufzeit (`atlas.runtime`)
 

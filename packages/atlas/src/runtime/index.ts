@@ -7,4 +7,22 @@
  */
 
 export * from "./atlas.js";
+export {
+  PLACEMENT_CONSTRAINTS,
+  DEFAULT_MAX_ATTEMPTS,
+  queryObjects,
+  validatePosition,
+  randomPosition,
+  randomPositions,
+  type ObjectQuery,
+  type QueryWithin,
+  type OriginFilter,
+  type DistanceConstraint,
+  type PlacementConstraintName,
+  type PositionCheck,
+  type PlacementResult,
+  type PlacementOptions,
+  type PlaceManyOptions,
+  type QueryContext,
+} from "./query.js";
 export { runtimeSelfTest } from "./selftest.js";

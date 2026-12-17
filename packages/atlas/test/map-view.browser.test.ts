@@ -329,7 +329,7 @@ describe("offline demo (self-contained, library inlined)", () => {
         map: document.querySelector("#map svg")?.getAttribute("data-atlas-map"),
       }));
     expect(await read()).toEqual({
-      selftest: "self-test ok (20 checks)",
+      selftest: "self-test ok (21 checks)",
       error: "",
       waypoints: 1,
       undo: true,

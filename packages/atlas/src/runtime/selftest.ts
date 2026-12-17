@@ -53,6 +53,17 @@ export function runtimeSelfTest(): SelfTestReport {
         return (e as { code?: string }).code === "ATLAS_OBJECT_STATIC_IMMUTABLE";
       }
     },
+    "placement is deterministic and valid": () => {
+      const c = { minDistanceToObjects: { distance: 2 } };
+      const a = setup().map("m").positions.randomMany(3, c);
+      const m = setup().map("m");
+      const b = m.positions.randomMany(3, c);
+      return (
+        JSON.stringify(a) === JSON.stringify(b) &&
+        a.every((r) => r.ok && m.positions.validate(r.position, c).valid) &&
+        m.objects.query({ within: { circle: { center: [0, 0], radius: 2 } } }).length === 1
+      );
+    },
     "expire removes due objects only": () => {
       const a = setup();
       const m = a.map("m");

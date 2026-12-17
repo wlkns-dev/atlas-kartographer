@@ -36,6 +36,24 @@ import type {
   RuntimeState,
 } from "../core/model/types.js";
 import { runtimeSelfTest } from "./selftest.js";
+import {
+  queryObjects,
+  randomPosition,
+  randomPositions,
+  validatePosition,
+  type ObjectQuery,
+  type PlaceManyOptions,
+  type PlacementConstraints as CorePlacementConstraints,
+  type PlacementOptions,
+  type PlacementResult,
+  type PositionCheck,
+  type QueryContext,
+} from "./query.js";
+
+/** Placement constraints of the API; `predicate` also receives the map handle. */
+export type PlacementConstraints = Omit<CorePlacementConstraints, "predicate"> & {
+  readonly predicate?: (p: Vec2, map: MapHandle) => boolean;
+};
 
 // ---------------------------------------------------------------------------
 // public types
@@ -116,6 +134,8 @@ export interface MapHandle {
   objects: {
     get(id: string): MapObject | undefined;
     list(filter?: ObjectListFilter): readonly MapObject[];
+    /** Filtered, sorted (id or distance) merged objects. */
+    query(q?: ObjectQuery): MapObject[];
     origin(id: string): ObjectOrigin | undefined;
     create(input: ObjectInput): MapObject;
     upsert(input: ObjectInput): MapObject;
@@ -138,6 +158,12 @@ export interface MapHandle {
     worldToImage(regionId: string, p: Vec2): Vec2;
     pixelToWorld(regionId: string, px: Vec2): Vec2;
     worldToPixel(regionId: string, p: Vec2): Vec2;
+  };
+  positions: {
+    validate(p: Vec2, c?: PlacementConstraints): PositionCheck;
+    /** Uses `options.random` or the atlas random source. */
+    random(c?: PlacementConstraints, options?: PlacementOptions): PlacementResult;
+    randomMany(n: number, c?: PlacementConstraints, options?: PlaceManyOptions): PlacementResult[];
   };
 }
 
@@ -494,10 +520,22 @@ export function createAtlas(options: AtlasOptions = {}): Atlas {
     return (a: Area) => !types || types.has(a.type);
   };
 
+  const queryContext = (e: Entry): QueryContext => ({
+    map: viewOf(e),
+    objectTypes: project.objectTypes ?? [],
+    areaTypes: projectLoaded ? (project.areaTypes ?? []).map((t) => t.id) : undefined,
+    isDynamic: (id) => e.overlay.dynamic.has(id),
+  });
+
   const handle = (mapId: string): MapHandle => {
     entry(mapId);
     const live = () => entry(mapId);
-    return {
+    const constraints = (c: PlacementConstraints = {}): CorePlacementConstraints => {
+      if (!c || typeof c !== "object" || typeof c.predicate !== "function") return c as CorePlacementConstraints;
+      const fn = c.predicate;
+      return { ...c, predicate: (p) => fn(p, self) };
+    };
+    const self: MapHandle = {
       id: mapId,
       definition: () => live().def,
       view: () => viewOf(live()),
@@ -534,6 +572,7 @@ export function createAtlas(options: AtlasOptions = {}): Atlas {
           const objects = viewOf(e).objects;
           return origin === "static" ? objects.slice(0, e.def.objects.length) : objects;
         },
+        query: (q) => queryObjects(queryContext(live()), q),
         origin(id) {
           const e = live();
           return e.staticIds.has(id) ? "static" : e.overlay.dynamic.has(id) ? "dynamic" : undefined;
@@ -590,7 +629,13 @@ export function createAtlas(options: AtlasOptions = {}): Atlas {
         pixelToWorld: (r, px) => transformOf(live(), r).pixelToWorld(px),
         worldToPixel: (r, p) => transformOf(live(), r).worldToPixel(p),
       },
+      positions: {
+        validate: (p, c) => validatePosition(queryContext(live()), p, constraints(c)),
+        random: (c, o) => randomPosition(queryContext(live()), constraints(c), random, o),
+        randomMany: (n, c, o) => randomPositions(queryContext(live()), n, constraints(c), random, o),
+      },
     };
+    return self;
   };
 
   // -- runtime ------------------------------------------------------------
