@@ -1,6 +1,6 @@
 # ADR-0002 · Technologie-Stack
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Kontext.** Der Brief schlägt TypeScript, SVG, Node.js, das offizielle MCP SDK, Vitest und Playwright vor. Die Prüfkriterien sind Gold-&-Gischt-Kompatibilität, Offline-Build, Headless-Betrieb und wenige Abhängigkeiten.
 

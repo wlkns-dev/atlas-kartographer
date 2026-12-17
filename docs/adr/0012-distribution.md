@@ -1,6 +1,6 @@
 # ADR-0012 · Distribution: ESM-Paket und IIFE-Browser-Build
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Kontext.** Gold & Gischt hat keinen Bundler und baut per Python-Skript eine einzige HTML-Datei, die per `file://` offline läuft.
 

@@ -2,7 +2,7 @@
 
 Basis: Brief §24. Die Gates stehen in `docs/testing/QUALITY-GATES.md`.
 
-## Vorgeschlagene Anpassung der Reihenfolge (zur Freigabe, OD-02)
+## Angepasste Reihenfolge (OD-02, freigegeben am 2026-12-17)
 
 | Brief | Vorschlag | Begründung |
 |---|---|---|
@@ -14,7 +14,7 @@ Basis: Brief §24. Die Gates stehen in `docs/testing/QUALITY-GATES.md`.
 | 0.6 AI Readiness | 0.6 AI Readiness (unverändert) | |
 | 0.7–1.0 | unverändert | |
 
-Wird der Vorschlag nicht angenommen, gilt die Reihenfolge des Briefs. Die Arbeitspakete bleiben gleich, nur ihre Versionszuordnung ändert sich.
+Diese Reihenfolge ersetzt die des Briefs (§24 erlaubt die begründete Anpassung).
 
 ## Arbeitspakete
 

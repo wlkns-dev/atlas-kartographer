@@ -1,6 +1,6 @@
 # ADR-0007 · Operationen als einzige Schreibschnittstelle
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Kontext.** Editor (Undo/Redo), CLI, MCP (Dry-Run, Batch, Änderungsnachweis) und Spiele verändern Karten. Fachlogik darf nicht mehrfach implementiert werden. Fehlgeschlagene Operationen dürfen keinen halbfertigen Zustand hinterlassen.
 

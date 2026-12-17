@@ -1,6 +1,6 @@
 # ADR-0010 · Zufall und Zeit werden injiziert
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Entscheidung.**
 - Atlas ruft **nie** `Math.random()`, `Date.now()` oder Timer in Core und Runtime auf. Ein Lint-Verbot setzt das durch.

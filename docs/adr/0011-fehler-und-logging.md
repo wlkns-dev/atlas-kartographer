@@ -1,6 +1,6 @@
 # ADR-0011 · Fehlercodes und austauschbares Logging
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Entscheidung.**
 - **Fehler:** `AtlasError extends Error` mit `code` (stabil, `ATLAS_<BEREICH>_<GRUND>`), `message` (englisch, menschenlesbar), `details` (strukturiert, z. B. `{ path, id, expected }`). Fehlercodes gehören zur öffentlichen API und sind in `API.md` katalogisiert.

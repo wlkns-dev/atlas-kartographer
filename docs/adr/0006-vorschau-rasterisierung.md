@@ -1,6 +1,6 @@
 # ADR-0006 · Vorschau-Rasterisierung mit resvg
 
-**Status:** Vorgeschlagen (Spike in ATLAS-014)
+**Status:** Angenommen (2026-12-17), Spike in ATLAS-014 bestätigt die Werkzeugwahl
 
 **Kontext.** CLI und MCP sollen PNG-Vorschauen ohne geöffneten Editor erzeugen. Die Optionen sind:
 - **Playwright/Chromium**: originalgetreu für HTML und CSS, aber ca. 150 MB Download, langsamer Start und abhängig von der Systemumgebung.

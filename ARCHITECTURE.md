@@ -1,6 +1,6 @@
 # Atlas – Architektur
 
-Status: **Entwurf zur Freigabe (ATLAS-001)**. Details siehe ADRs in `docs/adr/`.
+Status: **freigegeben am 2026-12-17**. Details siehe ADRs in `docs/adr/`.
 
 ## Leitbild
 

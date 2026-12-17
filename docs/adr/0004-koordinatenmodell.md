@@ -1,6 +1,6 @@
 # ADR-0004 · Karte = Koordinatenraum, Regionen platzieren Bilder
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Kontext.** Weltkoordinaten sollen unabhängig vom Bild und erweiterbar sein. Ein Bildtausch darf spielmechanische Koordinaten nicht ändern. Mehrere Bilder können eine Karte bilden. Hierarchien (Welt → Stadt) dürfen eigene Räume haben. Gold & Gischt rechnet Reisetage aus den Rohkoordinaten 0–100, deren Darstellung nicht-uniform gestreckt ist.
 

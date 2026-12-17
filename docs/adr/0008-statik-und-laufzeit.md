@@ -1,6 +1,6 @@
 # ADR-0008 · Statische Definition und Laufzeit-Overlay getrennt
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Kontext.** Dynamische Objekte dürfen die statische Kartendefinition nicht unbeabsichtigt verändern. Der Editor-Testmodus darf keine Testobjekte übernehmen. Laufzeitzustände müssen serialisierbar sein, die Spielstandverwaltung bleibt beim Spiel.
 

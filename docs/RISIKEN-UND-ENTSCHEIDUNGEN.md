@@ -1,6 +1,21 @@
 # Risiken und offene Entscheidungen
 
-## Offene Entscheidungen (Freigabe durch Projektinhaber)
+## Entscheidungen
+
+Freigabe am 2026-12-17: Architektur und Integrationsvertrag sind freigegeben. Die Empfehlungen gelten als angenommen, wo sie unten so markiert sind.
+
+| ID | Status |
+|---|---|
+| OD-01 | **angenommen**: engine-neutrales Datenformat, keine Godot-Laufzeit |
+| OD-02 | **angenommen**: neue Reihenfolge (Runtime und Automation vor Editor) |
+| OD-03 | **offen**: Lizenz bleibt Entscheidung des Projektinhabers. Bis dahin gibt es keine LICENSE-Datei und keine Veröffentlichung |
+| OD-04 | **angenommen**: Paketnamen. Veröffentlichung auf npm erst nach Klärung von OD-03 |
+| OD-05 | **offen**: Wer baut den Adapter im Spiel? (benötigt für v0.8) |
+| OD-06 | **angenommen** |
+| OD-07 | **angenommen** |
+| OD-08 | **angenommen** |
+
+### Ursprüngliche Vorlage
 
 | ID | Frage | Empfehlung | Auswirkung |
 |---|---|---|---|

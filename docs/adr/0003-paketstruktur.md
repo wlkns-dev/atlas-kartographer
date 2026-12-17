@@ -1,6 +1,6 @@
 # ADR-0003 · Drei Pakete statt sechs
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Kontext.** Der Brief nennt sechs logische Module (Core, Runtime, Renderer, Editor, CLI, MCP) und verlangt „die einfachste sinnvolle Paketstruktur mit klaren Modulgrenzen“.
 

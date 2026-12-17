@@ -1,6 +1,6 @@
 # ADR-0005 · Renderer: reine SVG-Szene plus DOM-Interaktionsschicht
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Kontext.** Die Vorschau muss „die tatsächliche Renderer-Darstellung verwenden“ und headless funktionieren. Spiele brauchen Interaktion (Maus, Touch, Tastatur) und dürfen ihre Gestaltung selbst bestimmen.
 

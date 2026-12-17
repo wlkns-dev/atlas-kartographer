@@ -1,6 +1,6 @@
 # ADR-0009 · Datenformat und Projektlayout
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Entscheidung.**
 - **Projektverzeichnis:** `atlas.project.json` (Projekt, Objekttypen, Gebietstypen, Stile, Kartenliste) und eine Datei pro Karte unter `maps/<id>.map.json`. Assets liegen unter `assets/`. Alle Pfade sind relativ zum Projektverzeichnis und verwenden `/` als Trennzeichen.

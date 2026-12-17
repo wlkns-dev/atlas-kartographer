@@ -1,6 +1,6 @@
 # Atlas – Öffentliche API (Entwurf v0)
 
-Status: **Entwurf zur Freigabe (ATLAS-001)**. Es ist noch nichts implementiert. Die Signaturen sind der Vertrag, gegen den ab v0.1 Vertragstests geschrieben werden.
+Status: **freigegebener Entwurf (2026-12-17)**. Die Implementierung erfolgt schrittweise, und der Stand je Funktion steht in STATE.md. Die Signaturen sind der Vertrag, gegen den ab v0.1 Vertragstests geschrieben werden.
 Grundlagen: ADR-0003 bis ADR-0011. Datenformate: `docs/design/DATENMODELL.md`, `schemas/`.
 
 ## Einstiegspunkte

@@ -1,6 +1,6 @@
 # Integrationsvertrag Gold & Gischt (Entwurf)
 
-Status: **zur Freigabe**. Grundlage: `GOLD-GISCHT-ANALYSE.md`.
+Status: **freigegeben am 2026-12-17**. Grundlage: `GOLD-GISCHT-ANALYSE.md`.
 
 ## 1. Verantwortlichkeiten
 

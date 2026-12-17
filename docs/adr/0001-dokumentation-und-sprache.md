@@ -1,6 +1,6 @@
 # ADR-0001 · Dokumentation auf Deutsch, Code auf Englisch
 
-**Status:** Vorgeschlagen
+**Status:** Angenommen (2026-12-17)
 
 **Kontext.** Der Auftrag und der erste Konsument (Gold & Gischt) sind deutschsprachig. Atlas soll aber wiederverwendbar sein und über npm und MCP auch von fremden Agenten und Projekten genutzt werden.
 
