@@ -6,9 +6,12 @@
  * Tests (test/contract.test.ts) fail if the committed files are out of date.
  * @since 0.1.0
  */
-import { readFileSync, readdirSync, statSync, writeFileSync, rmSync, existsSync } from "node:fs";
-import { join, relative } from "node:path";
+import { readFileSync, readdirSync, statSync, writeFileSync, rmSync, existsSync, mkdirSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import * as atlas from "../packages/atlas/dist/esm/index.js";
+import { generateExampleAssets } from "./lib/example-assets.mjs";
+import { exampleBundleText, loadExampleState } from "./lib/example-bundle.mjs";
 import {
   generateJsonSchemas,
   generateOperationsSchema,
@@ -30,7 +33,9 @@ const kindOf = (file) =>
       ? "map"
       : file.endsWith(".state.json")
         ? "runtimeState"
-        : null;
+        : file.endsWith(".bundle.json")
+          ? "bundle"
+          : null;
 
 const schemas = { ...generateJsonSchemas(), [OPERATIONS_SCHEMA_FILE.file]: generateOperationsSchema() };
 for (const [file, schema] of Object.entries(schemas)) {
@@ -50,3 +55,17 @@ for (const file of walk(join(root, "examples"))) {
     console.log(`rewrote  ${relative(root, file)}`);
   }
 }
+
+// Example images are derived from the map data; the bundle embeds them.
+const example = join(root, "examples", "neutral-archipelago");
+const writeIfChanged = (file, bytes) => {
+  const old = existsSync(file) ? readFileSync(file) : null;
+  if (old && Buffer.compare(old, Buffer.from(bytes)) === 0) return;
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, bytes);
+  console.log(`wrote    ${relative(root, file)}`);
+};
+for (const [path, bytes] of Object.entries(generateExampleAssets(loadExampleState(example), atlas))) {
+  writeIfChanged(join(example, path), bytes);
+}
+writeIfChanged(join(example, "exports", "neutral-archipelago.bundle.json"), exampleBundleText(example, atlas));

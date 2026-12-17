@@ -19,3 +19,11 @@
 - **Eine Quelle für Formate:** Die Formate sind einmal im Core definiert (`core/model/formats.ts`). Daraus entstehen Validator und JSON-Schemas. `schemas/*.schema.json` wird mit `npm run schemas` generiert und ist eigenständig (eigene `$defs`). `common.schema.json` entfällt. Ein Vertragstest vergleicht Generat und Repository und prüft mit Ajv, dass beide Implementierungen gleich urteilen.
 - **Keine Rundung:** Zahlen werden in kürzester exakter Darstellung geschrieben und nicht auf 6 Nachkommastellen gerundet. Rundung wäre verlustbehaftet, z. B. bei kleinen Koordinatenräumen. Reine Zahlenlisten (Koordinaten, Matrizen) stehen auf einer Zeile.
 - **Metadaten** werden mit alphabetisch sortierten Schlüsseln geschrieben.
+
+**Nachtrag 2026-12-17 (ATLAS-007): Bundle.**
+- Ein Bundle ist ein eigener Dokumenttyp (`*.bundle.json`, Schema `bundle.schema.json`) mit `schemaVersion`, `format: "atlas-bundle"`, `project`, `maps` und optional `assets`.
+- `$schema` der eingebetteten Dokumente entfällt, weil es dateirelativ ist. `project.maps[].file` bleibt erhalten, damit ein Bundle wieder in ein Projektverzeichnis entpackt werden kann.
+- `assets` bildet den projektrelativen Pfad auf eine base64-Data-URI ab. Erlaubt sind nur Bildtypen (svg, png, webp, jpeg, gif). Eingebettet werden genau die referenzierten Assets. Fehlt eines, schlägt der Export mit `ATLAS_ASSET_MISSING` fehl, statt ein unvollständiges Bundle zu schreiben.
+- Ein Projekt mit Validierungsfehlern wird standardmäßig nicht gebündelt.
+- Beim Lesen lassen nur kaputtes JSON und Strukturfehler das Lesen scheitern. Semantische Befunde, etwa ein referenziertes, aber nicht eingebettetes Asset, kommen als Diagnosen zurück, der Konsument entscheidet.
+- Der Core liest keine Dateien: Die Bytes der Assets liefert der Aufrufer über eine Funktion (Tools: Dateisystem, Editor: Upload).

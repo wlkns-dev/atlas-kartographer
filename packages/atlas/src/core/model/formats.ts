@@ -231,12 +231,40 @@ export const RUNTIME_STATE_SHAPE: Shape = obj({
   ),
 });
 
-export type DocumentKind = "project" | "map" | "runtimeState";
+/** Media types that may be embedded in bundles, by file extension. */
+export const ASSET_MEDIA_TYPES: Readonly<Record<string, string>> = {
+  svg: "image/svg+xml",
+  png: "image/png",
+  webp: "image/webp",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+};
+
+export const DATA_URI_PATTERN = "^data:image/(svg\\+xml|png|webp|jpeg|gif);base64,[A-Za-z0-9+/]*={0,2}$";
+
+/** Single-file export: project, all maps and optionally embedded assets (ADR-0009). */
+export const BUNDLE_SHAPE: Shape = obj(
+  {
+    $schema: str(),
+    schemaVersion: req(ref("schemaVersion")),
+    format: req(lit("atlas-bundle")),
+    project: req(PROJECT_SHAPE),
+    maps: req(arr(MAP_SHAPE)),
+    assets: record(ASSET_PATH_PATTERN, str({ pattern: DATA_URI_PATTERN }), {
+      description: "Embedded assets: project-relative path → base64 data URI.",
+    }),
+  },
+  { description: "Atlas bundle: project, maps and embedded assets in one file." },
+);
+
+export type DocumentKind = "project" | "map" | "runtimeState" | "bundle";
 
 export const DOCUMENT_SHAPES: Readonly<Record<DocumentKind, Shape>> = {
   project: PROJECT_SHAPE,
   map: MAP_SHAPE,
   runtimeState: RUNTIME_STATE_SHAPE,
+  bundle: BUNDLE_SHAPE,
 };
 
 /** Published schema files (id, file name, title). */
@@ -255,5 +283,10 @@ export const SCHEMA_FILES: Readonly<Record<DocumentKind, { id: string; file: str
     id: "atlas://schemas/runtime-state.schema.json",
     file: "runtime-state.schema.json",
     title: "Atlas runtime state (dynamic overlay snapshot)",
+  },
+  bundle: {
+    id: "atlas://schemas/bundle.schema.json",
+    file: "bundle.schema.json",
+    title: "Atlas bundle (*.bundle.json: project, maps and embedded assets)",
   },
 };

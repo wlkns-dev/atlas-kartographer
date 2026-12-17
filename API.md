@@ -174,8 +174,23 @@ validateProject(state: ProjectState, o?: { assets?: AssetResolver }): Diagnostic
 validateRuntimeState(state, atlas): Diagnostic[]
 serialize(def): string                                 // kanonisches JSON (ADR-0009)
 migrate(json: unknown): { value; from: number; to: number; diagnostics }
-createBundle(state, o?: { embedAssets?: AssetResolver }): AtlasBundle
 ```
+
+### Bundle (implementiert in ATLAS-007)
+
+```ts
+createBundle(state, o?: { embedAssets?: (path) => Uint8Array | undefined; validate?: boolean }): AtlasBundle
+// wirft ATLAS_VALIDATION_FAILED (Projekt hat Fehler) und ATLAS_ASSET_MISSING (details.missing: alle fehlenden Pfade)
+readBundle(text | value, o?: { file? }):
+  | { ok: true; bundle; state: ProjectState; assets: Record<path, dataUri>; diagnostics }
+  | { ok: false; diagnostics }                       // nur bei kaputtem JSON oder falscher Struktur, wirft nie
+collectAssetPaths(state): string[]                   // Hintergründe und Icons, sortiert
+toDataUri(path, bytes) · fromDataUri(uri) · encodeBase64 · decodeBase64 · mediaTypeOf(path)
+
+AtlasBundle = { $schema?; schemaVersion: 1; format: "atlas-bundle";
+                project; maps: MapDefinition[]; assets?: Record<path, "data:image/...;base64,..."> }
+```
+Kanonisch schreiben mit `serializeDocument("bundle", bundle)`. Schema: `schemas/bundle.schema.json`. Unterstützte Bildtypen: svg, png, webp, jpg/jpeg, gif.
 
 ## Renderer
 

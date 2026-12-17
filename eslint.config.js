@@ -26,7 +26,13 @@ export default tseslint.config(
       "packages/tools/src/**/*.ts",
     ],
     languageOptions: {
-      globals: { console: "readonly", process: "readonly", URL: "readonly" },
+      globals: {
+        console: "readonly",
+        process: "readonly",
+        URL: "readonly",
+        Buffer: "readonly",
+        TextEncoder: "readonly",
+      },
     },
   },
   {

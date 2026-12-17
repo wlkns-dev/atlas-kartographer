@@ -9,6 +9,7 @@ import { isAtlasError } from "../errors.js";
 import type { Diagnostic } from "./diagnostics.js";
 import type { DocumentKind } from "./formats.js";
 import { migrateDocument, type MigrationRegistry } from "./migrate.js";
+import type { AtlasBundle } from "./bundle.js";
 import type { MapDefinition, ProjectDefinition, RuntimeState } from "./types.js";
 import { validateDocument } from "./validate.js";
 
@@ -16,6 +17,7 @@ export interface DocumentTypes {
   project: ProjectDefinition;
   map: MapDefinition;
   runtimeState: RuntimeState;
+  bundle: AtlasBundle;
 }
 
 export type ReadResult<K extends DocumentKind> =

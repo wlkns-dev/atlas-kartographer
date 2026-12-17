@@ -121,17 +121,17 @@ describe("map rules", () => {
     });
     expect(brief(ds)).toEqual([
       "error:ATLAS_GEOMETRY_TYPE_NOT_ALLOWED:archipelago:/objects/0/geometry/type",
-      "error:ATLAS_REF_UNKNOWN:archipelago:/objects/2",
+      "error:ATLAS_REF_UNKNOWN:archipelago:/objects/3",
     ]);
   });
 
   it("reports geometry problems and out-of-bounds geometry", () => {
     const ds = withMutation((s) => {
       s.maps[0].areas[0].geometry.coordinates[0].pop(); // ring no longer closed
-      s.maps[0].objects[3].geometry.coordinates = [5000, 5000];
+      s.maps[0].objects[4].geometry.coordinates = [5000, 5000];
     });
     expect(brief(ds)).toEqual([
-      "warning:ATLAS_OBJECT_OUT_OF_BOUNDS:archipelago:/objects/3/geometry",
+      "warning:ATLAS_OBJECT_OUT_OF_BOUNDS:archipelago:/objects/4/geometry",
       "error:ATLAS_GEOMETRY_INVALID:archipelago:/areas/0/geometry/coordinates/0",
     ]);
     expect(countBySeverity(ds)).toEqual({ error: 1, warning: 1, info: 0 });
@@ -139,7 +139,7 @@ describe("map rules", () => {
 
   it("reports duplicate ids per map but allows the same id in different maps", () => {
     const dup = withMutation((s) => s.maps[0].objects.push(mutable(s.maps[0].objects[0])));
-    expect(brief(dup)).toEqual(["error:ATLAS_ID_DUPLICATE:archipelago:/objects/4"]);
+    expect(brief(dup)).toEqual(["error:ATLAS_ID_DUPLICATE:archipelago:/objects/5"]);
     // Layer 'places' exists in both maps: allowed.
     expect(withMutation(() => {})).toEqual([]);
   });

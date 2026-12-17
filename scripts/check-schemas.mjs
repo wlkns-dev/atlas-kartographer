@@ -17,13 +17,14 @@ const walk = (dir) =>
   });
 
 const ajv = new Ajv2020({ allErrors: true, strict: true, allowUnionTypes: true });
-for (const f of ["project", "map", "runtime-state", "operations"]) {
+for (const f of ["project", "map", "runtime-state", "bundle", "operations"]) {
   ajv.addSchema(read(join(root, "schemas", `${f}.schema.json`)));
 }
 const validators = {
   project: ajv.getSchema("atlas://schemas/project.schema.json"),
   map: ajv.getSchema("atlas://schemas/map.schema.json"),
   state: ajv.getSchema("atlas://schemas/runtime-state.schema.json"),
+  bundle: ajv.getSchema("atlas://schemas/bundle.schema.json"),
   operations: ajv.getSchema("atlas://schemas/operations.schema.json"),
 };
 const kindOf = (file) =>
@@ -33,9 +34,11 @@ const kindOf = (file) =>
       ? "map"
       : file.endsWith(".state.json")
         ? "state"
-        : file.endsWith(".ops.json")
-          ? "operations"
-          : null;
+        : file.endsWith(".bundle.json")
+          ? "bundle"
+          : file.endsWith(".ops.json")
+            ? "operations"
+            : null;
 
 let failures = 0;
 const report = (ok, file, msg = "") => {

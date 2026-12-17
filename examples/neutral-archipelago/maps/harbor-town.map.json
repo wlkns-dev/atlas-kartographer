@@ -23,6 +23,20 @@
         "y": 0,
         "width": 1200,
         "height": 360
+      },
+      "background": {
+        "asset": "assets/harbor-town.svg",
+        "width": 1200,
+        "height": 360,
+        "placement": {
+          "type": "rect",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1200,
+            "height": 360
+          }
+        }
       }
     }
   ],

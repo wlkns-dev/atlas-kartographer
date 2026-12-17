@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "format": "atlas-bundle",
+  "project": { "schemaVersion": 1, "id": "p", "name": "P", "maps": [] },
+  "maps": [],
+  "assets": { "assets/a.svg": "data:text/html;base64,PGI+" }
+}

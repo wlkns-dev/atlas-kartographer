@@ -12,6 +12,8 @@ export {
   ID_PATTERN,
   STATE_PATTERN,
   ASSET_PATH_PATTERN,
+  ASSET_MEDIA_TYPES,
+  DATA_URI_PATTERN,
   type DocumentKind,
 } from "./formats.js";
 export { validateShape, editDistance, type Shape, type ShapeIssue, type JsonSchema } from "./shape.js";
@@ -20,3 +22,4 @@ export * from "./serialize.js";
 export * from "./migrate.js";
 export * from "./document.js";
 export * from "./schemas.js";
+export * from "./bundle.js";

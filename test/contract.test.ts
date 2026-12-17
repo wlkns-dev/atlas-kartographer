@@ -32,11 +32,14 @@ const kindOf = (f: string): DocumentKind | null =>
       ? "map"
       : f.endsWith(".state.json")
         ? "runtimeState"
-        : null;
+        : f.endsWith(".bundle.json")
+          ? "bundle"
+          : null;
 const schemaIdOf: Record<DocumentKind, string> = {
   project: "atlas://schemas/project.schema.json",
   map: "atlas://schemas/map.schema.json",
   runtimeState: "atlas://schemas/runtime-state.schema.json",
+  bundle: "atlas://schemas/bundle.schema.json",
 };
 
 const ajv = new Ajv2020({ allErrors: true, strict: true, allowUnionTypes: true });

@@ -105,6 +105,17 @@
       }
     },
     {
+      "id": "reef-buoy",
+      "type": "waypoint",
+      "name": "Reef Buoy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [365, 310]
+      },
+      "layer": "places",
+      "region": "west"
+    },
+    {
       "id": "route-north-east",
       "type": "path",
       "name": "Northhaven – Eastport",
