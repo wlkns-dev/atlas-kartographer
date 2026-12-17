@@ -18,3 +18,11 @@ Marker und Beschriftungen werden in **Bildschirmgröße** gezeichnet: Sie skalie
 - Alle Koordinaten werden in Bildschirmpixel umgerechnet, nur Regionsbilder erhalten eine `transform`-Matrix (Bildpixel → Bildschirm). So bleiben Linienbreiten und Markergrößen ohne `vector-effect` konstant, was auch Rasterisierer ohne dessen Unterstützung korrekt darstellen.
 - Beschriftungen erhalten einen Halo als zweites `<text>` mit Kontur statt `paint-order`, aus demselben Grund.
 - Der Szenenaufbau (`renderer/scene`) wird wie Core ohne DOM-Lib geprüft.
+
+**Nachtrag 2026-12-17 (ATLAS-009).**
+- `createMapView` erhält wie `buildScene` den `ProjectState`; neue Definitionen kommen über `view.setState` (später über Modellereignisse der Runtime).
+- Barrierefreiheit: Die Karte ist ein Element mit `role="application"`, `aria-roledescription="map"` und eigenem Tab-Stopp. Jedes interaktive Objekt ist per Tab erreichbar (`tabindex="0"`, Reihenfolge = Zeichenreihenfolge). Der zunächst erwogene „roving tabindex“ wurde verworfen, weil er ohne zusätzliche Tasten nicht zwischen Objekten wechseln kann.
+- Zustände sind geschichtet statt exklusiv: gespeicherter Zustand, Spielzustände, `hover`, `focus`, `selected`. So verdeckt z. B. ein Hover nicht den Spielzustand „current“. Dafür nimmt die Szene pro Objekt eine Liste von Zuständen an.
+- Zustandsänderungen ersetzen nur betroffene Knoten. Vor der Wiederherstellung des Fokus muss `tabindex` gesetzt sein, sonst nimmt ein `<g>` keinen Fokus an (in den Browsertests gefunden).
+- Standardmäßig bleibt die Ansicht auf der Karte (`constrain: "bounds"`) und der kleinste Zoom zeigt die ganze Karte.
+- Browsertests laufen mit Playwright gegen Chromium. Der Renderer wird dafür mit esbuild im Speicher gebündelt.

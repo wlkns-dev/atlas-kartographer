@@ -165,14 +165,14 @@ function item(it: SceneItem, id: (k: string, x: string) => string): string {
     class: [
       `atlas-${it.kind}`,
       `atlas-type-${cssClass(it.type)}`,
-      it.state !== undefined ? `atlas-state-${cssClass(it.state)}` : undefined,
+      ...(it.states ?? []).map((s) => `atlas-state-${cssClass(s)}`),
     ]
       .filter(Boolean)
       .join(" "),
     "data-atlas-kind": it.kind,
     "data-atlas-id": it.id,
     "data-atlas-type": it.type,
-    "data-atlas-state": it.state,
+    "data-atlas-state": it.states?.join(" "),
     role: it.interactive ? "button" : undefined,
     "aria-label": it.interactive ? it.name : undefined,
   };

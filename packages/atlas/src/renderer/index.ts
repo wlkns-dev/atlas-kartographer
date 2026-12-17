@@ -7,3 +7,4 @@
  */
 
 export * from "./scene/index.js";
+export * from "./view/index.js";

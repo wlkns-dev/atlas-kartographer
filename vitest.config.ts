@@ -20,7 +20,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["packages/*/src/**/*.ts"],
-      exclude: ["**/index.ts"],
+      // map-view.ts runs in Chromium (map-view.browser.test.ts), where v8 coverage of Node does not reach.
+      exclude: ["**/index.ts", "packages/atlas/src/renderer/view/map-view.ts"],
       reporter: ["text-summary", "json-summary", "html"],
       reportsDirectory: "coverage",
       // Critical areas (docs/testing/TESTSTRATEGIE.md). Thresholds are added per
@@ -31,6 +32,7 @@ export default defineConfig({
         "packages/atlas/src/core/model/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
         "packages/atlas/src/ops/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
         "packages/atlas/src/renderer/scene/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
+        "packages/atlas/src/renderer/view/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
       },
     },
   },

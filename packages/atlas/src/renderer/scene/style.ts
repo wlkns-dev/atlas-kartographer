@@ -101,17 +101,19 @@ export function lookupStyle(ref: StyleRef | undefined, project: ProjectDefinitio
 
 /**
  * Resolves the effective style. `layers` are ordered from general to
- * specific (e.g. [typeStyle, objectStyle]); state overlays of all layers
- * are applied afterwards in the same order.
+ * specific (e.g. [typeStyle, objectStyle]). Then, for each active state in
+ * order (e.g. ["current", "hover"]), the state overlays of all layers are
+ * applied in the same order.
  */
 export function resolveStyle(
   base: ResolvedStyle,
   layers: readonly (Style | undefined)[],
-  state: string | undefined,
+  states: string | readonly string[] | undefined,
 ): ResolvedStyle {
   let out: ResolvedStyle = base;
   for (const s of layers) if (s) out = mergeProps(out, s);
-  if (state !== undefined) for (const s of layers) if (s?.states?.[state]) out = mergeProps(out, s.states[state]);
+  const list = states === undefined ? [] : typeof states === "string" ? [states] : states;
+  for (const st of list) for (const s of layers) if (s?.states?.[st]) out = mergeProps(out, s.states[st]);
   return out;
 }
 

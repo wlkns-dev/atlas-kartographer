@@ -18,6 +18,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      # Browser tests (MapView) need Chromium matching the pinned Playwright version.
+      - run: npx playwright install --with-deps chromium
       - run: npm run ci
       - uses: actions/upload-artifact@v4
         if: matrix.node == 22

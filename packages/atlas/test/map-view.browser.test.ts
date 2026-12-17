@@ -1,0 +1,267 @@
+/**
+ * MapView in a real browser (pre-installed Chromium via Playwright).
+ * Archipelago (1000 × 600) in an 800 × 480 container: zoom 0.8 at fit,
+ * screen = (world - [500, 300]) · 0.8 + [400, 240].
+ */
+import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it } from "vitest";
+import { launchBrowser, rendererBundle, type Browser, type Page } from "./helpers/browser.js";
+import { loadExample } from "./helpers/examples.js";
+import type * as Renderer from "atlas-kartographer/renderer";
+import type { MapView } from "atlas-kartographer/renderer";
+
+let browser: Browser;
+let page: Page;
+let code: string;
+
+beforeAll(async () => {
+  [browser, code] = await Promise.all([launchBrowser(), rendererBundle()]);
+}, 60_000);
+afterAll(async () => browser?.close());
+
+beforeEach(async () => {
+  page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+  await page.setContent(
+    `<html><body style="margin:0"><div id="map" style="width:800px;height:480px"></div><button id="after">after</button></body></html>`,
+  );
+  await page.addScriptTag({ content: code });
+});
+afterEach(async () => page?.close());
+
+type W = Window & {
+  AtlasRenderer: typeof Renderer;
+  view: MapView;
+  events: [string, unknown][];
+};
+
+async function mount(options: Record<string, unknown> = {}) {
+  const state = loadExample().state;
+  await page.evaluate(
+    ({ state, options }) => {
+      const w = window as unknown as W;
+      w.events = [];
+      w.view = w.AtlasRenderer.createMapView(document.getElementById("map")!, state, {
+        map: "archipelago",
+        ...options,
+      } as never);
+      for (const ev of ["hover", "focus", "select", "activate", "camera"] as const) {
+        w.view.on(ev, (e) => w.events.push([ev, e]));
+      }
+    },
+    { state, options },
+  );
+}
+const events = (type?: string) =>
+  page.evaluate((t) => (window as unknown as W).events.filter(([k]) => !t || k === t).map(([, e]) => e), type);
+const camera = () => page.evaluate(() => (window as unknown as W).view.getCamera());
+const attr = (id: string, name: string) =>
+  page.evaluate(
+    ({ id, name }) => document.querySelector(`[data-atlas-id="${id}"][data-atlas-kind]`)?.getAttribute(name) ?? null,
+    { id, name },
+  );
+const close = (a: number, b: number, eps = 1e-6) => expect(Math.abs(a - b)).toBeLessThan(eps);
+
+describe("MapView in the browser", () => {
+  it("mounts an accessible, focusable scene fitted to the container", async () => {
+    await mount();
+    const info = await page.evaluate(() => {
+      const svg = document.querySelector("#map > svg")!;
+      return {
+        width: svg.getAttribute("width"),
+        role: svg.getAttribute("role"),
+        label: svg.getAttribute("aria-label"),
+        tabindex: svg.getAttribute("tabindex"),
+        objects: [...svg.querySelectorAll('[data-atlas-kind="object"]')].map((e) => e.getAttribute("tabindex")),
+      };
+    });
+    expect(info).toMatchObject({ width: "800", role: "application", label: "Archipelago", tabindex: "0" });
+    expect(info.objects.every((t) => t === "0")).toBe(true);
+    expect(await camera()).toEqual({ center: [500, 300], zoom: 0.8 });
+  });
+
+  it("hovers objects and updates only the affected nodes", async () => {
+    await mount();
+    await page.evaluate(() => {
+      (document.querySelector('[data-atlas-id="northhaven"]') as unknown as { marker: boolean }).marker = true;
+    });
+    await page.mouse.move(608, 200); // eastport
+    expect(await events("hover")).toEqual([{ id: "eastport" }]);
+    expect(await attr("eastport", "class")).toContain("atlas-state-hover");
+    expect(
+      await page.evaluate(
+        () => (document.querySelector('[data-atlas-id="northhaven"]') as unknown as { marker?: boolean }).marker,
+      ),
+    ).toBe(true);
+    await page.mouse.move(400, 470); // open sea
+    expect(await events("hover")).toEqual([{ id: "eastport" }, { id: null }]);
+    expect(await attr("eastport", "class")).not.toContain("atlas-state-hover");
+  });
+
+  it("selects and activates on click, clears on empty click", async () => {
+    await mount();
+    await page.mouse.click(608, 200);
+    expect(await events("select")).toEqual([{ id: "eastport", previous: null }]);
+    expect(await events("activate")).toEqual([{ id: "eastport", via: "pointer" }]);
+    expect(await attr("eastport", "data-atlas-state")).toContain("selected");
+    await page.mouse.click(400, 470);
+    expect(await events("select")).toEqual([
+      { id: "eastport", previous: null },
+      { id: null, previous: "eastport" },
+    ]);
+  });
+
+  it("pans by dragging without selecting", async () => {
+    await mount();
+    await page.evaluate(() => (window as unknown as W).view.zoomTo(1.6));
+    const before = await camera();
+    await page.mouse.move(608, 200);
+    await page.mouse.down();
+    await page.mouse.move(508, 200, { steps: 5 });
+    await page.mouse.up();
+    const after = await camera();
+    close(after.center[0] - before.center[0], 100 / 1.6);
+    close(after.center[1], before.center[1]);
+    expect(await events("select")).toEqual([]);
+    expect(await events("activate")).toEqual([]);
+  });
+
+  it("zooms with the wheel around the pointer", async () => {
+    await mount();
+    await page.mouse.move(608, 200);
+    await page.mouse.wheel(0, -300);
+    const cam = await camera();
+    close(cam.zoom, 1.6);
+    const world = await page.evaluate(() => (window as unknown as W).view.screenToWorld([608, 200]));
+    close(world[0], 760);
+    close(world[1], 250);
+  });
+
+  it("pinch-zooms with two touch pointers", async () => {
+    await mount();
+    await page.evaluate(() => {
+      const svg = document.querySelector("#map > svg")!;
+      const fire = (type: string, id: number, x: number, y: number) =>
+        svg.dispatchEvent(
+          new PointerEvent(type, { pointerId: id, pointerType: "touch", clientX: x, clientY: y, bubbles: true }),
+        );
+      fire("pointerdown", 1, 300, 240);
+      fire("pointerdown", 2, 500, 240);
+      fire("pointermove", 2, 600, 240);
+      fire("pointerup", 2, 600, 240);
+      fire("pointerup", 1, 300, 240);
+    });
+    const cam = await camera();
+    close(cam.zoom, 1.2);
+    const world = await page.evaluate(() => (window as unknown as W).view.screenToWorld([450, 240]));
+    close(world[0], 500);
+    close(world[1], 300);
+    expect(await events("select")).toEqual([]);
+  });
+
+  it("supports keyboard: tab to objects, enter, escape, arrows, zoom, reset", async () => {
+    await mount();
+    await page.keyboard.press("Tab"); // map
+    await page.keyboard.press("+");
+    close((await camera()).zoom, 1);
+    await page.keyboard.press("ArrowRight");
+    close((await camera()).center[0], 500 + 64);
+    await page.keyboard.press("0");
+    expect(await camera()).toEqual({ center: [500, 300], zoom: 0.8 });
+
+    await page.keyboard.press("Tab"); // first object in draw order
+    expect(await events("focus")).toEqual([{ id: "route-north-east" }]);
+    await page.keyboard.press("Enter");
+    expect(await events("activate")).toEqual([{ id: "route-north-east", via: "keyboard" }]);
+    // focus survives the partial re-render
+    expect(await page.evaluate(() => document.activeElement?.getAttribute("data-atlas-id"))).toBe("route-north-east");
+    expect(await attr("route-north-east", "data-atlas-state")).toBe("focus selected");
+    await page.keyboard.press("Escape");
+    expect(await page.evaluate(() => (window as unknown as W).view.getSelection())).toBeNull();
+    await page.keyboard.press("Tab");
+    expect((await events("focus")).at(-1)).toEqual({ id: "eastport" });
+    // leaving the map clears the focus state
+    await page.evaluate(() => document.getElementById("after")!.focus());
+    expect((await events("focus")).at(-1)).toEqual({ id: null });
+  });
+
+  it("applies consumer states before interaction states", async () => {
+    await mount();
+    await page.evaluate(() => (window as unknown as W).view.setObjectStates("eastport", ["current"]));
+    expect(await attr("eastport", "data-atlas-state")).toBe("current");
+    await page.mouse.move(608, 200);
+    expect(await attr("eastport", "data-atlas-state")).toBe("current hover");
+    await page.evaluate(() => (window as unknown as W).view.setObjectStates("eastport", null));
+    expect(await attr("eastport", "data-atlas-state")).toBe("hover");
+  });
+
+  it("updates data, map, camera targets and hit tests through the API", async () => {
+    await mount();
+    await page.evaluate(() => (window as unknown as W).view.select("eastport"));
+    const renamed = loadExample().state as unknown as { maps: { objects: { id: string; name: string }[] }[] };
+    renamed.maps[0]!.objects.find((o) => o.id === "northhaven")!.name = "New Haven";
+    renamed.maps[0]!.objects = renamed.maps[0]!.objects.filter((o) => o.id !== "eastport");
+    await page.evaluate((s) => (window as unknown as W).view.setState(s as never), renamed);
+    expect(await attr("northhaven", "aria-label")).toBe("New Haven");
+    expect((await events("select")).at(-1)).toEqual({ id: null, previous: "eastport" });
+
+    expect(await page.evaluate(() => (window as unknown as W).view.hitTest([144, 112]))).toBe("northhaven");
+    expect(await page.evaluate(() => (window as unknown as W).view.hitTest([400, 470]))).toBeNull();
+
+    // Fitting the west region alone would need zoom < minimum: the whole map stays in view.
+    await page.evaluate(() => (window as unknown as W).view.fit({ region: "west" }));
+    expect(await camera()).toEqual({ center: [500, 300], zoom: 0.8 });
+    await page.evaluate(() => (window as unknown as W).view.fit({ areas: ["isle-south"] }));
+    close((await camera()).center[0], 320);
+    close((await camera()).center[1], 470);
+    await page.evaluate(() => (window as unknown as W).view.centerOn([300, 300], 2));
+    expect(await camera()).toEqual({ center: [300, 300], zoom: 2 });
+
+    await page.evaluate(() => (window as unknown as W).view.setMap("harbor-town"));
+    expect(await page.evaluate(() => document.querySelector("#map > svg")!.getAttribute("data-atlas-map"))).toBe(
+      "harbor-town",
+    );
+    expect(
+      await page.evaluate(() => {
+        try {
+          (window as unknown as W).view.setMap("nope");
+        } catch (e) {
+          return (e as { code: string }).code;
+        }
+      }),
+    ).toBe("ATLAS_MAP_UNKNOWN");
+    expect(await page.evaluate(() => document.querySelector("#map > svg")!.getAttribute("data-atlas-map"))).toBe(
+      "harbor-town",
+    );
+  });
+
+  it("keeps the view on the map unless unconstrained", async () => {
+    await mount();
+    await page.evaluate(() => (window as unknown as W).view.setCamera({ center: [-5000, 0], zoom: 0.1 }));
+    expect(await camera()).toEqual({ center: [500, 300], zoom: 0.8 });
+    await page.evaluate(() => (window as unknown as W).view.destroy());
+    await mount({ constrain: "none" });
+    await page.evaluate(() => (window as unknown as W).view.setCamera({ center: [-5000, 0], zoom: 0.5 }));
+    expect(await camera()).toEqual({ center: [-5000, 0], zoom: 0.5 });
+  });
+
+  it("follows container resizes", async () => {
+    await mount();
+    await page.evaluate(() => {
+      document.getElementById("map")!.style.width = "400px";
+    });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    expect(await page.evaluate(() => document.querySelector("#map > svg")!.getAttribute("width"))).toBe("400");
+  });
+
+  it("can disable interaction and be destroyed", async () => {
+    await mount({ interaction: { pan: false, zoom: false, keyboard: false, select: false } });
+    expect(await page.evaluate(() => document.querySelector("#map > svg")!.hasAttribute("tabindex"))).toBe(false);
+    await page.mouse.move(608, 200);
+    await page.mouse.wheel(0, -300);
+    await page.mouse.click(608, 200);
+    expect((await camera()).zoom).toBe(0.8);
+    expect(await events("select")).toEqual([]);
+    expect(await events("activate")).toEqual([{ id: "eastport", via: "pointer" }]);
+    await page.evaluate(() => (window as unknown as W).view.destroy());
+    expect(await page.evaluate(() => document.getElementById("map")!.children.length)).toBe(0);
+  });
+});

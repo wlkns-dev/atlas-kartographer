@@ -32,8 +32,11 @@ export interface SceneOptions {
   readonly grid?: number;
   /** Debug: print ids next to objects and areas. */
   readonly showIds?: boolean;
-  /** Interaction or presentation state per object/area id (e.g. "hover", "selected"); wins over `object.state`. */
-  readonly states?: Readonly<Record<string, string>>;
+  /**
+   * Additional states per object/area id (e.g. "hover", "selected"), applied
+   * after the stored `object.state` in the given order.
+   */
+  readonly states?: Readonly<Record<string, string | readonly string[]>>;
   /** Outline objects and areas that have diagnostics (only entries with `id`, for this map). */
   readonly diagnostics?: readonly Diagnostic[];
   /** Asset hrefs. Default: the project-relative path itself. */
@@ -72,7 +75,10 @@ export interface SceneItem {
   readonly type: string;
   /** Layer id (objects only). */
   readonly layer?: string;
+  /** Primary (last applied) state. */
   readonly state?: string;
+  /** All active states in application order. */
+  readonly states?: readonly string[];
   readonly interactive: boolean;
   readonly shape: ScreenShape;
   readonly style: ResolvedStyle;
@@ -160,7 +166,10 @@ export function buildSceneModel(input: SceneInput): SceneModel {
     typeStyle: ReturnType<typeof lookupStyle>,
     layer: string | undefined,
   ): SceneItem | undefined => {
-    const st = o.states?.[def.id] ?? ("state" in def && def.state !== null ? def.state : undefined);
+    const stored = "state" in def && typeof def.state === "string" ? [def.state] : [];
+    const extra = o.states?.[def.id];
+    const list = [...new Set([...stored, ...(extra === undefined ? [] : typeof extra === "string" ? [extra] : extra)])];
+    const st = list.length ? list : undefined;
     const style = withIconHref(resolveStyle(base, [typeStyle, lookupStyle(def.style, project)], st), assets);
     const shape = toScreenShape(def.geometry, pt);
     const bbox = shapeBounds(shape, style);
@@ -168,7 +177,7 @@ export function buildSceneModel(input: SceneInput): SceneModel {
     const labelText = "label" in def ? (def.label === null ? undefined : (def.label ?? def.name)) : def.name;
     const showLabel =
       labelText !== undefined &&
-      (style.label.show === "always" || (style.label.show === "hover" && st !== undefined && HOVER_LIKE.has(st)));
+      (style.label.show === "always" || (style.label.show === "hover" && list.some((x) => HOVER_LIKE.has(x))));
     const diag = severity.get(def.id);
     return {
       kind,
@@ -176,7 +185,7 @@ export function buildSceneModel(input: SceneInput): SceneModel {
       name: def.name,
       type: def.type,
       ...(layer !== undefined ? { layer } : {}),
-      ...(st !== undefined ? { state: st } : {}),
+      ...(list.length ? { state: list[list.length - 1]!, states: list } : {}),
       interactive: kind === "object" && (def as MapObject).interactive !== false,
       shape,
       style,

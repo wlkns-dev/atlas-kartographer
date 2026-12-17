@@ -217,21 +217,36 @@ Regeln der Szene:
 - Hinweis: Ein SVG, das der Browser per `<img>` lädt, lädt keine externen Bilder nach. Für solche Fälle Data-URIs verwenden (siehe Bundle).
 
 ```ts
-// MapView (ATLAS-009, Entwurf)
-
-const view = createMapView(container: HTMLElement, atlas, {
-  map: string; style?: StyleSheet; camera?: Partial<Camera>;
-  minZoom?; maxZoom?; constrain?: 'bounds' | 'none';
-  interaction?: { pan?: boolean; zoom?: boolean; keyboard?: boolean; select?: boolean };
-  assets?: AssetResolver;                              // Pfad → URL/Data-URI
+// MapView (implementiert in ATLAS-009), nur Browser
+const view = createMapView(container: HTMLElement, state: ProjectState, {
+  map: string;
+  camera?: Camera;                                     // Standard: ganze Karte
+  minZoom?; maxZoom?;                                  // Standard: ganze Karte … 16-fach
+  constrain?: 'bounds' | 'none';                       // Standard 'bounds': Ansicht bleibt auf der Karte
+  interaction?: { pan?; zoom?; keyboard?; select? };   // alle Standard true
+  theme?: SceneTheme; assets?: (path) => href | undefined;
+  scene?: { layers?; showAreas?; showBackgrounds?; grid?; showIds?; diagnostics? };
+  idPrefix?: string;
 });
 view.on('hover' | 'focus' | 'select' | 'activate' | 'camera', listener): Unsubscribe
-view.setMap(id) · view.setStyle(s) · view.select(id | null) · view.getSelection()
-view.centerOn(p, zoom?) · view.zoomTo(z, anchor?) · view.fit(target?: 'map'|Rect|{region}|{objects}) · view.reset()
-view.getCamera() · view.screenToWorld(p) · view.worldToScreen(p)
-view.refresh() · view.destroy()
+//   hover {id|null} · focus {id|null} · select {id|null, previous} · activate {id, via: 'pointer'|'keyboard'} · camera {camera}
+view.getCamera() · view.setCamera(c) · view.centerOn(p, zoom?) · view.zoomTo(z, anchor?) · view.reset()
+view.fit(target?: 'map' | Rect | { region } | { objects: id[] } | { areas: id[] }, { padding? = 24 })
+view.screenToWorld(p) · view.worldToScreen(p) · view.hitTest(p, tolerance?)
+view.select(id | null) · view.getSelection()
+view.setObjectStates(id, ['current'] | null)           // Spielzustände, vor den Interaktionszuständen
+view.setState(projectState) · view.setMap(id) · view.setTheme(t) · view.setSceneOptions(o)
+view.getModel() · view.refresh() · view.destroy()
 ```
-Der View hört auf Modellereignisse und aktualisiert nur betroffene Knoten. Interaktionsereignisse lösen keine Aktionen aus, der Konsument entscheidet.
+Bedienung:
+- **Maus/Stift:** Ziehen verschiebt (ab 4 px, dann keine Auswahl), Klick wählt aus und löst `activate` aus, Klick ins Leere hebt die Auswahl auf, Rad zoomt um den Zeiger.
+- **Touch:** Ein Finger verschiebt, zwei Finger zoomen und verschieben (Pinch).
+- **Tastatur:** Tab erreicht die Karte und dann jedes interaktive Objekt (Reihenfolge = Zeichenreihenfolge). Enter/Leertaste aktivieren, Escape hebt die Auswahl auf, Pfeiltasten verschieben, `+`/`-` zoomen, `0` setzt zurück.
+- **Zustände:** Auf ein Objekt wirken nacheinander der gespeicherte Zustand, die Spielzustände (`setObjectStates`), dann `hover`, `focus`, `selected`. Jeder Zustand kann im Stil ein Overlay haben.
+- **Aktualisierung:** Kamera-, Daten- und Optionsänderungen zeichnen die Szene neu. Zustandsänderungen ersetzen nur die betroffenen Objektknoten und die Beschriftungsgruppe. Der Tastaturfokus bleibt dabei erhalten.
+- Ereignisse ändern keine Daten. Was eine Aktivierung bedeutet, entscheidet der Konsument. Programmatische Aufrufe (`select`, `setCamera` …) lösen dieselben Ereignisse aus, wenn sich etwas ändert.
+
+DOM-freie Bausteine (auch in Node nutzbar): `composeStates`, `fitTargetBounds`, `zoomLimits`, `limitCamera`, `wheelZoomFactor`, `pinchCamera`, `keyAction`, `hitTest`.
 
 ## Geometrie und Koordinaten (implementiert in ATLAS-003)
 

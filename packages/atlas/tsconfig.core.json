@@ -5,5 +5,12 @@
     "lib": ["ES2022"],
     "noEmit": true
   },
-  "include": ["src/core", "src/runtime", "src/ops", "src/selftest.ts", "src/renderer/scene"]
+  "include": [
+    "src/core",
+    "src/runtime",
+    "src/ops",
+    "src/selftest.ts",
+    "src/renderer/scene",
+    "src/renderer/view/logic.ts"
+  ]
 }

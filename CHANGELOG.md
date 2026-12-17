@@ -8,6 +8,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 - Schemas sind jetzt generiert und eigenständig, `schemas/common.schema.json` entfällt. Beispiel-JSON ist kanonisch formatiert (ADR-0009, Nachtrag).
 
 ### Added
+- ATLAS-009: `createMapView` mit Kamera (Ziehen, Rad um den Zeiger, Pinch, Tastatur), Hover, Fokus, Auswahl, Aktivierung und Kameraereignissen, geschichteten Zuständen (`setObjectStates`), Teil-Updates mit Fokuserhalt, Größenanpassung, `fit` auf Karte, Region, Objekte oder Gebiete, `hitTest`, `setState`/`setMap`/`destroy`. Browsertests mit Playwright (Chromium) in der CI.
+
+### Changed
+- Szene: `options.states` nimmt pro Objekt eine Liste von Zuständen an, die nach dem gespeicherten Zustand angewendet werden (vorher ersetzte ein Zustand den gespeicherten).
 - ATLAS-008: Szenenaufbau `buildScene` (eigenständiges SVG, deterministisch, nur SVG-Attribute) mit Szenenmodell `buildSceneModel`: Regionsbilder über Platzierung und Kamera, Gebiete, Linien, Polygone, Marker (Kreis, Quadrat, Raute, Pin, Icon), Beschriftungen mit Halo, Ebenen und Sichtbarkeit, Stilauflösung mit Zuständen, Theme, Raster, Debug-IDs, Diagnoserahmen, Platzhalter für fehlende Bilder, Culling. Golden-Dateien und Wohlgeformtheitsprüfung.
 - ATLAS-007: Bundle-Format (`*.bundle.json`, `bundle.schema.json`) mit `createBundle`, `readBundle`, `collectAssetPaths` und Data-URI-Hilfen (eigene base64-Implementierung, keine Abhängigkeiten). Neutrales Beispiel vervollständigt: aus den Kartendaten erzeugte Bilder (Seekarte West/Ost, Hafenpanorama, PNG-Icon), Stadtregion mit Hintergrund, Wegpunkt mit Icon-Stil und eingechecktes Beispiel-Bundle.
 - ATLAS-006: Reproduzierbarer Zufall `createSeededRandom` (sfc32 nach PractRand, Seeds als Zahl oder String, Zustand speicher- und wiederherstellbar), Hilfsfunktionen `randomInt`, `randomFloat`, `randomPick`, `fnv1a32`. Selbsttests je Modul und `selfTest()` für alle, mit festen Referenzwerten.
