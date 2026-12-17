@@ -22,7 +22,7 @@ Diese Reihenfolge ersetzt die des Briefs (§24 erlaubt die begründete Anpassung
 |---|---|---|---|---|
 | ATLAS-001 ✅ | – | Initialisierung & Architektur | dieser Stand | – |
 | ATLAS-002 ✅ | 0.1 | Monorepo-Gerüst | Workspaces, tsconfig je Schicht, ESLint/Prettier, Vitest, CI, Architekturtest | 001 |
-| ATLAS-003 | 0.1 | Geometrie & Koordinaten | Vec2/Rect/Affine, Punkt-in-Polygon, Distanzen, Schnitt, Bild↔Welt, Passpunkt-Ausgleich, Kamera-Mathematik | 002 |
+| ATLAS-003 ✅ | 0.1 | Geometrie & Koordinaten | Vec2/Rect/Affine, Punkt-in-Polygon, Distanzen, Schnitt, Bild↔Welt, Passpunkt-Ausgleich, Kamera-Mathematik | 002 |
 | ATLAS-004 | 0.1 | Modell, Validierung, Serialisierung | Typen, Validator, Diagnosen, kanonisches JSON, Migrationsgerüst, Schema-Vertragstests | 002 |
 | ATLAS-005 | 0.1 | Operationen | `applyOperations`, Atomizität, Inverse, Revision | 004 |
 | ATLAS-006 | 0.1 | Zufall, Logger, Fehler, Selbsttest | sfc32, Logger, AtlasError, `selfTest` | 002 |

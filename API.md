@@ -173,6 +173,43 @@ view.refresh() · view.destroy()
 ```
 Der View hört auf Modellereignisse und aktualisiert nur betroffene Knoten. Interaktionsereignisse lösen keine Aktionen aus, der Konsument entscheidet.
 
+## Geometrie und Koordinaten (implementiert in ATLAS-003)
+
+Reine Funktionen aus `atlas-kartographer`, ohne Zustand. Sie bilden die Grundlage für `MapHandle.coords`, Abfragen und Platzierung.
+
+```ts
+type Vec2 = readonly [number, number];
+interface Rect { x; y; width; height }
+type Affine = readonly [a, b, c, d, e, f];        // x' = a·x + c·y + e, y' = b·x + d·y + f
+
+// Vektoren/Rechtecke
+add · sub · scale · dot · cross · length · distance · lerp · vecEquals · isFiniteVec
+isValidRect · rectCenter · rectContains · rectsIntersect · rectIntersection · rectUnion · rectExpand · boundsOfPoints
+
+// Affine
+applyAffine · applyAffineVector · multiplyAffine · invertAffine · determinant · isSingular
+affineFromRect · affineRectToRect · fitAffine(points: {from, to}[]) → { matrix, rmsError, maxError }
+
+// Geometrie (Point | LineString | Polygon)
+pointInPolygon · classifyPointInRing · distanceToGeometry · distanceToSegment
+segmentsIntersect · segmentsCrossProperly
+geometryIntersectsPolygon · geometryWithinPolygon · geometryIntersectsRect · geometryIntersectsCircle
+boundsOfGeometry · polygonArea · ringSignedArea · ringCentroid · lineLength · rectToPolygon
+checkGeometry(g) → GeometryIssue[]   // NON_FINITE_COORDINATE, TOO_FEW_POSITIONS, RING_NOT_CLOSED, RING_ZERO_AREA, RING_SELF_INTERSECTION
+
+// Bild ↔ Welt
+placementToAffine(placement) → { matrix, fit? }
+createImageTransform({ width, height, placement }) → { imageToWorld, worldToImage, pixelToWorld, worldToPixel, worldBounds, matrix, inverse, fit }
+isInsideImage(uv)
+
+// Welt ↔ Bildschirm
+worldToScreen · screenToWorld · cameraToAffine · visibleWorldRect
+fitCamera(bounds, viewport, { padding?, minZoom?, maxZoom?, pointZoom? })
+zoomAt(camera, viewport, screenPoint, factor, limits?) · panBy(camera, delta) · constrainCamera(camera, viewport, bounds, margin?) · clampZoom
+```
+
+**Semantik:** Ränder zählen als innen (Außenring und Lochränder). Die Toleranz `epsilon` ist absolut in Welteinheiten (Standard 1e-9). Nicht geschlossene Ringe werden in Prädikaten implizit geschlossen und erst von `checkGeometry` gemeldet. `geometryIntersects*` bedeutet „irgendein Teil liegt im Bereich“, `geometryWithinPolygon` bedeutet „vollständig im Bereich“. Ungültige Kamera- oder Bildparameter werfen `ATLAS_ARGUMENT_INVALID`, nicht invertierbare Platzierungen `ATLAS_REGION_PLACEMENT_SINGULAR`.
+
 ## Zufall, Logging, Fehler
 
 ```ts
@@ -184,4 +221,4 @@ class AtlasError extends Error { code: AtlasErrorCode; details?: object }
 
 ## Fehlercode-Katalog (initial)
 
-`ATLAS_SCHEMA_INVALID`, `ATLAS_SCHEMA_VERSION_UNSUPPORTED`, `ATLAS_ID_INVALID`, `ATLAS_ID_DUPLICATE`, `ATLAS_REF_UNKNOWN`, `ATLAS_MAP_UNKNOWN`, `ATLAS_OBJECT_UNKNOWN`, `ATLAS_OBJECT_STATIC_IMMUTABLE`, `ATLAS_GEOMETRY_INVALID`, `ATLAS_GEOMETRY_TYPE_NOT_ALLOWED`, `ATLAS_REGION_PLACEMENT_SINGULAR`, `ATLAS_PLACEMENT_EXHAUSTED`, `ATLAS_REVISION_CONFLICT`, `ATLAS_ASSET_MISSING`, `ATLAS_ASSET_PATH_INVALID`, `ATLAS_PATH_OUTSIDE_PROJECT`, `ATLAS_WRITE_WOULD_OVERWRITE`, `ATLAS_INTERNAL`.
+`ATLAS_ARGUMENT_INVALID`, `ATLAS_SCHEMA_INVALID`, `ATLAS_SCHEMA_VERSION_UNSUPPORTED`, `ATLAS_ID_INVALID`, `ATLAS_ID_DUPLICATE`, `ATLAS_REF_UNKNOWN`, `ATLAS_MAP_UNKNOWN`, `ATLAS_OBJECT_UNKNOWN`, `ATLAS_OBJECT_STATIC_IMMUTABLE`, `ATLAS_GEOMETRY_INVALID`, `ATLAS_GEOMETRY_TYPE_NOT_ALLOWED`, `ATLAS_REGION_PLACEMENT_SINGULAR`, `ATLAS_PLACEMENT_EXHAUSTED`, `ATLAS_REVISION_CONFLICT`, `ATLAS_ASSET_MISSING`, `ATLAS_ASSET_PATH_INVALID`, `ATLAS_PATH_OUTSIDE_PROJECT`, `ATLAS_WRITE_WOULD_OVERWRITE`, `ATLAS_INTERNAL`.

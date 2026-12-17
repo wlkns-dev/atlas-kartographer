@@ -8,3 +8,5 @@
 export * from "./errors.js";
 export * from "./logger.js";
 export * from "./version.js";
+export * from "./geometry/index.js";
+export * from "./coords/index.js";

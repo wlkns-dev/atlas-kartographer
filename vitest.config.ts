@@ -23,6 +23,12 @@ export default defineConfig({
       exclude: ["**/index.ts"],
       reporter: ["text-summary", "json-summary", "html"],
       reportsDirectory: "coverage",
+      // Critical areas (docs/testing/TESTSTRATEGIE.md). Thresholds are added per
+      // directory as modules land, so other code cannot mask gaps here.
+      thresholds: {
+        "packages/atlas/src/core/geometry/**": { branches: 95, lines: 95, functions: 95, statements: 95 },
+        "packages/atlas/src/core/coords/**": { branches: 95, lines: 95, functions: 95, statements: 95 },
+      },
     },
   },
 });
