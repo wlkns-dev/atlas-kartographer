@@ -7,7 +7,7 @@ describe("selfTest", () => {
     expect(report.checks.filter((c) => !c.ok)).toEqual([]);
     expect(report.ok).toBe(true);
     expect(new Set(report.checks.map((c) => c.module))).toEqual(
-      new Set(["random", "geometry", "coords", "model", "ops"]),
+      new Set(["random", "geometry", "coords", "model", "runtime", "ops"]),
     );
   });
 

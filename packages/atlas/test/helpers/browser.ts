@@ -48,3 +48,17 @@ export function rendererBundle(): Promise<string> {
   }).then((r) => r.outputFiles[0]!.text);
   return bundle;
 }
+
+let full: Promise<string> | undefined;
+/** IIFE bundle of the browser entry (core, runtime, ops, renderer) exposing `window.Atlas`. */
+export function browserBundle(): Promise<string> {
+  full ??= build({
+    entryPoints: [fileURLToPath(new URL("../../src/browser.ts", import.meta.url))],
+    bundle: true,
+    write: false,
+    format: "iife",
+    globalName: "Atlas",
+    target: "es2022",
+  }).then((r) => r.outputFiles[0]!.text);
+  return full;
+}

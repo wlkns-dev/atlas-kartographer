@@ -277,6 +277,43 @@ function checkObjectSemantics(
   });
 }
 
+/**
+ * Validates one dynamic (runtime) object against its map and project, as
+ * `validateRuntimeState` would. Paths are relative to the object. Does not
+ * check id collisions; the caller owns the id space.
+ */
+export function validateDynamicObject(
+  object: MapObject,
+  map: MapDefinition,
+  defs: { readonly project?: ProjectDefinition | undefined; readonly maps: readonly MapDefinition[] },
+): Diagnostic[] {
+  const base: Context = { map: map.id };
+  const wrapped = { schemaVersion: 1, kind: "atlas-runtime-state", maps: { [map.id]: { objects: [object] } } };
+  const prefix = `/maps/${pointerSegment(map.id)}/objects/0`;
+  const structural = validateDocument("runtimeState", wrapped, base).map((d) =>
+    d.path.startsWith(prefix) ? { ...d, path: d.path.slice(prefix.length) } : d,
+  );
+  if (structural.length > 0) return structural;
+  const { list, push } = collector(base);
+  const objectTypes = new Map((defs.project?.objectTypes ?? []).map((t) => [t.id, t]));
+  const maps = new Map(defs.maps.map((m) => [m.id, m]));
+  checkObjectSemantics(
+    object,
+    "",
+    {
+      map,
+      project: defs.project,
+      regionIds: new Set(map.regions.map((r) => r.id)),
+      layerIds: new Set(map.layers.map((l) => l.id)),
+      objectTypes,
+      maps,
+    },
+    push,
+    {},
+  );
+  return list;
+}
+
 /** Validates a runtime snapshot against the loaded definitions (ADR-0008). */
 export function validateRuntimeState(state: RuntimeState, defs: ProjectState): Diagnostic[] {
   const structural = validateDocument("runtimeState", state);

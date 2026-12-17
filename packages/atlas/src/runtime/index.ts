@@ -1,8 +1,10 @@
 /**
  * @module runtime
- * Atlas Runtime: dynamic overlay, queries, placement, lifecycle, snapshots.
- * May depend on core only. Implemented from ATLAS-011.
- * @since 0.1.0
+ * Atlas Runtime: instance, dynamic overlay, model events, snapshots and
+ * lifecycle (ATLAS-011). Queries and placement follow in ATLAS-012.
+ * May depend on core only.
+ * @since 0.3.0
  */
 
-export {};
+export * from "./atlas.js";
+export { runtimeSelfTest } from "./selftest.js";

@@ -5,6 +5,7 @@
  */
 
 export { createMapView, type MapView, type MapViewEvents, type MapViewOptions, type Unsubscribe } from "./map-view.js";
+export { connectAtlas, type AtlasViewTarget } from "./connect.js";
 export {
   composeStates,
   fitTargetBounds,

@@ -9,7 +9,15 @@
 import { coordsSelfTest, geometrySelfTest, modelSelfTest, randomSelfTest } from "./core/selftests.js";
 import { mergeSelfTestReports, type SelfTestReport } from "./core/selftest.js";
 import { opsSelfTest } from "./ops/selftest.js";
+import { runtimeSelfTest } from "./runtime/selftest.js";
 
 export function selfTest(): SelfTestReport {
-  return mergeSelfTestReports([randomSelfTest(), geometrySelfTest(), coordsSelfTest(), modelSelfTest(), opsSelfTest()]);
+  return mergeSelfTestReports([
+    randomSelfTest(),
+    geometrySelfTest(),
+    coordsSelfTest(),
+    modelSelfTest(),
+    runtimeSelfTest(),
+    opsSelfTest(),
+  ]);
 }

@@ -30,7 +30,7 @@ Diese Reihenfolge ersetzt die des Briefs (§24 erlaubt die begründete Anpassung
 | ATLAS-008 ✅ | 0.2 | Szenenaufbau | `buildScene`: Hintergründe, Flächen, Linien, Marker, Labels, Stile, Raster, IDs | 003, 004 |
 | ATLAS-009 ✅ | 0.2 | MapView | Mount, Kamera, Pan/Zoom (Maus, Rad, Touch, Tastatur), Hover/Fokus/Auswahl, Ereignisse, inkrementelle Updates | 008 |
 | ATLAS-010 ✅ | 0.2 | Distribution & Demo | ESM + IIFE, Größenbudget, Offline-Demo (`examples/neutral-archipelago/demo.html`) | 009 |
-| ATLAS-011 | 0.3 | Overlay & Objekt-API | dynamische Objekte, Overrides, Ereignisse, Snapshot/Restore, Expire | 005 |
+| ATLAS-011 ✅ | 0.3 | Overlay & Objekt-API | dynamische Objekte, Overrides, Ereignisse, Snapshot/Restore, Expire | 005 |
 | ATLAS-012 | 0.3 | Abfragen & Platzierung | Query-Engine, Positionsprüfung, Rejection Sampling, Golden-Tests, ggf. Raster-Index | 003, 011 |
 | ATLAS-013 | 0.4 | Projektdateien | Laden/Speichern, atomisches Schreiben, Sandbox, Journal, Asset-Import | 005 |
 | ATLAS-014 | 0.4 | PNG-Vorschau | resvg-Spike → Implementierung, Schrift, Diagnose-Overlay | 008, 013 |

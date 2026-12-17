@@ -4,9 +4,10 @@
  * screen = (world - [500, 300]) · 0.8 + [400, 240].
  */
 import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it } from "vitest";
-import { launchBrowser, rendererBundle, type Browser, type Page } from "./helpers/browser.js";
+import { browserBundle, launchBrowser, rendererBundle, type Browser, type Page } from "./helpers/browser.js";
 import { loadExample } from "./helpers/examples.js";
 import type * as Renderer from "atlas-kartographer/renderer";
+import type * as Core from "atlas-kartographer";
 import type { MapView } from "atlas-kartographer/renderer";
 
 let browser: Browser;
@@ -266,6 +267,50 @@ describe("MapView in the browser", () => {
   });
 });
 
+describe("Atlas runtime + MapView", () => {
+  it("renders the overlay and follows model events through connectAtlas", async () => {
+    await page.addScriptTag({ content: await browserBundle() });
+    const { state, runtime } = loadExample();
+    const result = await page.evaluate(
+      ({ state, runtime }) => {
+        type A = typeof Core & { renderer: typeof Renderer };
+        const A = (window as unknown as { Atlas: A }).Atlas;
+        const atlas = A.createAtlas();
+        atlas.loadProject(state.project, state.maps);
+        const view = A.renderer.createMapView(document.getElementById("map")!, atlas.state(), { map: "archipelago" });
+        const stop = A.renderer.connectAtlas(view, atlas);
+        const ids = () =>
+          [...document.querySelectorAll('[data-atlas-kind="object"]')].map((e) => e.getAttribute("data-atlas-id"));
+        const out: Record<string, unknown> = { before: ids() };
+        atlas.runtime.restore(runtime);
+        out.restored = ids();
+        out.current = document
+          .querySelector('[data-atlas-id="northhaven"][data-atlas-kind]')
+          ?.getAttribute("data-atlas-state");
+        atlas.map("archipelago").objects.create({
+          id: "flare",
+          type: "waypoint",
+          name: "Flare",
+          geometry: { type: "Point", coordinates: [520, 330] },
+        });
+        out.created = ids().includes("flare");
+        atlas.runtime.expire(10);
+        out.expired = ids().includes("beacon-1");
+        stop();
+        atlas.map("archipelago").objects.remove("flare");
+        out.afterStop = ids().includes("flare");
+        return out;
+      },
+      { state, runtime },
+    );
+    expect(result.before).not.toContain("beacon-1");
+    expect(result.restored).toContain("beacon-1");
+    expect(result.restored).not.toContain("southwatch");
+    expect(result.current).toBe("current");
+    expect(result).toMatchObject({ created: true, expired: false, afterStop: true });
+  });
+});
+
 describe("offline demo (self-contained, library inlined)", () => {
   it("runs, passes the self-test and supports operations, undo and the detail map", async () => {
     const { bundleBrowser } = await import("../scripts/browser-build.mjs");
@@ -284,7 +329,7 @@ describe("offline demo (self-contained, library inlined)", () => {
         map: document.querySelector("#map svg")?.getAttribute("data-atlas-map"),
       }));
     expect(await read()).toEqual({
-      selftest: "self-test ok (17 checks)",
+      selftest: "self-test ok (20 checks)",
       error: "",
       waypoints: 1,
       undo: true,

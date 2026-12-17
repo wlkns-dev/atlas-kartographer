@@ -15,3 +15,11 @@
 - Möchte ein Spiel ein dynamisches Objekt dauerhaft übernehmen, muss es ausdrücklich `promote` (Operation `object.create` auf die Definition) aufrufen. Das ist nur in den Tools und im Editor erlaubt.
 
 **Konsequenzen.** Der Spielstand von Gold & Gischt speichert `RuntimeState` als JSON-Teilbaum. Eine Kartendefinition kann ausgetauscht werden (neue Atlas-Version, neues Artwork), ohne Spielstände zu brechen. Verwaiste Overrides werden beim Wiederherstellen als Warnung gemeldet.
+
+## Nachtrag (2026-12-17, ATLAS-011)
+- Die Instanz friert Definitionen standardmäßig immer ein (`freeze: false` schaltet das ab); eine Unterscheidung „Dev-Modus“ gibt es in der Bibliothek nicht.
+- Overrides, die dem Definitionswert entsprechen, werden entfernt. Damit enthält der Snapshot nur echte Abweichungen.
+- `restore()` ist atomar: Bei Fehlern bleibt das Overlay unverändert. Verwaiste Overrides werden gemeldet und verworfen.
+- Zusätzliches Ereignis `runtime:cleared` und Platzhalter `"*"`, damit Ansichten jede Änderung mitbekommen. `connectAtlas` (Renderer) nutzt das.
+- `registerMap` meldet Verweise auf noch nicht registrierte Karten (Links, `parent`) als Warnung, damit Karten mit gegenseitigen Verweisen einzeln registriert werden können.
+- `atlas.selfTest()` umfasst Core und Runtime; das Gesamt-`selfTest()` zusätzlich Ops (Runtime darf Ops nicht importieren).

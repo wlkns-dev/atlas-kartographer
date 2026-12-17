@@ -12,35 +12,43 @@ Grundlagen: ADR-0003 bis ADR-0011. Datenformate: `docs/design/DATENMODELL.md`, `
 | `window.Atlas` (IIFE, `dist/atlas.iife[.min].js`) | Browser, auch ohne npm | Bibliothek wie `atlas-kartographer`, Renderer unter `Atlas.renderer` |
 | `atlas-kartographer-tools` | Node | `openProject`, `saveProject`, `renderPreview`, `createAtlasMcpServer`, CLI |
 
-## Atlas-Instanz
+## Atlas-Instanz (implementiert in ATLAS-011)
 
 ```ts
 const atlas = createAtlas({
   random?: RandomSource,          // Standard: createSeededRandom(0)
   logger?: Logger | null,         // Standard: silent
+  freeze?: boolean,               // Standard: true (Definitionen und gelieferte Objekte tief eingefroren)
 });
 
-// Projekt / Karten registrieren
-atlas.loadProject(project: ProjectDefinition, maps: MapDefinition[]): Diagnostic[]
+// Projekt / Karten registrieren. Bei Fehlern wird nichts geladen, die Diagnosen kommen zurück.
+atlas.loadProject(project: ProjectDefinition, maps: MapDefinition[]): Diagnostic[]   // ersetzt alles, verwirft Overlays
 atlas.loadBundle(bundle: AtlasBundle | string): Diagnostic[]
-atlas.registerMap(map: MapDefinition): Diagnostic[]   // wirft ATLAS_ID_DUPLICATE
+atlas.registerMap(map: MapDefinition): Diagnostic[]   // wirft ATLAS_ID_DUPLICATE; Verweise auf noch nicht
+                                                      // registrierte Karten (links, parent) sind hier Warnungen
 atlas.unregisterMap(mapId: string): void              // verwirft auch das Overlay der Karte
-atlas.listMaps(): MapSummary[]
+atlas.listMaps(): MapSummary[]                        // { id, name, bounds, regions, layers, areas, staticObjects, dynamicObjects }
+atlas.hasMap(mapId): boolean
 atlas.map(mapId: string): MapHandle                   // wirft ATLAS_MAP_UNKNOWN
 atlas.types: { objects: ObjectTypeDefinition[], areas: AreaTypeDefinition[] }
+atlas.random: RandomSource
 
-atlas.on(event, listener): Unsubscribe                // Modellereignisse, siehe unten
+atlas.on(event | "*", listener): Unsubscribe          // Modellereignisse, siehe unten
 atlas.runtime: RuntimeApi
-atlas.exportProject(): { project: ProjectDefinition, maps: MapDefinition[] }   // Definitionen, kanonisch
-atlas.selfTest(): SelfTestReport
+atlas.state(): ProjectState                           // zusammengeführte Sicht für Szene und MapView (gecacht)
+atlas.exportProject(): { project: ProjectDefinition, maps: MapDefinition[] }   // nur Definitionen, kanonisch
+atlas.selfTest(): SelfTestReport                      // core + runtime
 ```
+
+Ohne `loadProject` (nur `registerMap`) entfallen projektabhängige Prüfungen (Typen, Stile).
 
 ## MapHandle
 
 ```ts
 interface MapHandle {
   readonly id: string;
-  definition(): Readonly<MapDefinition>;
+  definition(): Readonly<MapDefinition>;               // ohne Overlay
+  view(): Readonly<MapDefinition>;                     // Definition + Overlay (gleiche Instanz bis zur nächsten Änderung)
 
   regions: {
     list(): Region[];  get(id): Region | undefined;
@@ -52,11 +60,14 @@ interface MapHandle {
   };
   objects: {
     get(id): MapObject | undefined;                    // zusammengeführte Sicht
-    query(q: ObjectQuery): MapObject[];
-    create(input: ObjectInput): MapObject;             // dynamisch (Overlay)
+    list(f?: { origin?: 'static' | 'dynamic' | 'any' }): MapObject[];
+    origin(id): 'static' | 'dynamic' | undefined;
+    query(q: ObjectQuery): MapObject[];                // ATLAS-012
+    create(input: ObjectInput): MapObject;             // dynamisch (Overlay); ohne id: `<type>-<n>`
     upsert(input: ObjectInput): MapObject;             // dynamisch, ersetzt gleiche ID
     update(id, patch: ObjectPatch): MapObject;         // dynamisch: alles, statisch: nur Darstellungszustand
-    move(id, to: Vec2 | Geometry): MapObject;          // nur dynamisch, sonst ATLAS_OBJECT_STATIC_IMMUTABLE
+    move(id, to: Vec2 | Geometry): MapObject;          // nur dynamisch, sonst ATLAS_OBJECT_STATIC_IMMUTABLE;
+                                                       // Vec2 verschiebt Linien/Polygone mit ihrem Bounding-Box-Mittelpunkt
     remove(id): void;                                  // nur dynamisch
     setVisible(id, visible): void;
     setInteractive(id, interactive): void;
@@ -74,7 +85,7 @@ interface MapHandle {
     pixelToWorld(regionId, px: Vec2): Vec2;            // Bildpixel des Regionsbildes
     worldToPixel(regionId, p: Vec2): Vec2;
   };
-  positions: {
+  positions: {                                         // ATLAS-012
     validate(p: Vec2, c: PlacementConstraints): PositionCheck;
     random(c: PlacementConstraints, o?: { random?: RandomSource; maxAttempts?: number }): PlacementResult;
     randomMany(n, c, o?): PlacementResult[];           // berücksichtigt gegenseitigen Mindestabstand
@@ -117,16 +128,30 @@ Algorithmus: Rejection Sampling im Schnitt aus Bounds, Regionen und den Bounding
 ## Laufzeit (`atlas.runtime`)
 
 ```ts
-snapshot(): RuntimeState                               // nur Overlay, kanonisch
-restore(state: RuntimeState): Diagnostic[]             // ersetzt Overlay vollständig
+snapshot(): RuntimeState                               // nur Overlay, kanonisch; Karten ohne Overlay fehlen
+restore(state: RuntimeState | string): Diagnostic[]    // ersetzt Overlay vollständig, migriert ältere Stände;
+                                                       // bei Fehlern unverändert, verwaiste Overrides = Warnung und verworfen
 clear(mapId?): void
-expire(now: number): string[]                          // entfernt Objekte mit expiresAt <= now, liefert IDs
+expire(now: number): string[]                          // entfernt Objekte mit expiresAt <= now, liefert IDs (je Karte sortiert)
+```
+
+Regeln des Overlays (ADR-0008):
+- Dynamische Objekte werden wie im `RuntimeState` validiert (Typ, Geometrieart, Ebene, Region, Stil, Verweise). Fehler → `ATLAS_VALIDATION_FAILED` mit `details.diagnostics`, Warnungen (z. B. außerhalb der Karte) werden geloggt.
+- Statische Objekte: nur `visible`, `interactive`, `state`, `style` (`OVERRIDABLE_PROPERTIES`), sonst `ATLAS_OBJECT_STATIC_IMMUTABLE`. Ein Override, der dem Definitionswert entspricht (mit Standard `visible`/`interactive` = true, `state` = null), wird entfernt; der Snapshot bleibt minimal.
+- `update(id, { key: undefined })` entfernt die Eigenschaft eines dynamischen Objekts bzw. den Override.
+- Ebenen-Sichtbarkeit (`layers.setVisible`) wird ebenso als Override gespeichert.
+
+## Renderer-Anbindung
+
+```ts
+const view = renderer.createMapView(el, atlas.state(), { map: "archipelago" });
+const stop = renderer.connectAtlas(view, atlas);       // setState(atlas.state()) nach jedem Modellereignis
 ```
 
 ## Modellereignisse
 
-`object:created | object:updated | object:removed | object:expired | layer:visibility | map:registered | map:unregistered | runtime:restored`.
-Payload `{ map, id?, object?, previous? }`. Die Ereignisse werden **synchron** nach der Änderung ausgelöst. Wirft ein Listener, wird der Fehler geloggt und die Weitergabe an die übrigen Listener nicht abgebrochen.
+`object:created | object:updated | object:removed | object:expired | layer:visibility | map:registered | map:unregistered | runtime:restored | runtime:cleared`, dazu `"*"` für alle.
+Payload `{ type, map?, id?, object?, previous?, visible? }`. Änderungen ohne Wirkung lösen kein Ereignis aus. Die Ereignisse werden **synchron** nach der Änderung ausgelöst. Wirft ein Listener, wird der Fehler geloggt und die Weitergabe an die übrigen Listener nicht abgebrochen.
 
 ## Operationen (implementiert in ATLAS-005)
 
