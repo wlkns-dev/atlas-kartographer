@@ -30,6 +30,7 @@ export default defineConfig({
         "packages/atlas/src/core/coords/**": { branches: 95, lines: 95, functions: 95, statements: 95 },
         "packages/atlas/src/core/model/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
         "packages/atlas/src/ops/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
+        "packages/atlas/src/renderer/scene/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
       },
     },
   },

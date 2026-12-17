@@ -1,9 +1,9 @@
 # STATE
 
-**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-007 abgeschlossen (Version 0.1 inhaltlich vollständig)
+**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-008 abgeschlossen
 
 ## Tatsächlicher Projektstand
-Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Runtime, Renderer, CLI, MCP und Editor fehlen noch.
+Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Version 0.2 hat mit dem **Szenenaufbau** (ATLAS-008) begonnen. Runtime, Renderer, CLI, MCP und Editor fehlen noch.
 
 | Bereich | Stand |
 |---|---|
@@ -15,7 +15,8 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 | Operationen | ✅ ATLAS-005 |
 | Zufall, Selbsttest | ✅ ATLAS-006 |
 | Neutrales Beispiel + Bundle | ✅ ATLAS-007 |
-| Renderer (Szene, MapView, Distribution) | ⏳ ATLAS-008 (nächster Schritt, Version 0.2) |
+| Szenenaufbau (SVG) | ✅ ATLAS-008 |
+| MapView (Interaktion) | ⏳ ATLAS-009 (nächster Schritt) |
 | Runtime, Tools, Editor | ⏳ später |
 
 ## Abgeschlossen
@@ -59,13 +60,19 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
   - Beispiel ergänzt: Stadtregion mit Hintergrund, Wegpunkt `reef-buoy` mit Icon-Stil, eingechecktes Bundle
   - Tests: Bilder und Bundle aktuell, Bundle liest verlustfrei zurück (gleiche Revision, gleiche Bytes), base64 gleich Node-`Buffer` für alle Längen
   - Nachtrag zu ADR-0009 (Bundle-Regeln)
+- **ATLAS-008** (`packages/atlas/src/renderer/scene`):
+  - `buildScene` → eigenständiges SVG. Zwei Stufen: `buildSceneModel` (Daten in Bildschirmpixeln, Grundlage für MapView) und `renderSceneSvg`
+  - Regionsbilder über Platzierung × Kamera, Gebiete, Linien, Polygone, Marker (Kreis, Quadrat, Raute, Pin, Icon), Beschriftungen mit Halo, Ebenen, Sichtbarkeit, Stilauflösung mit Zuständen, Theme, Raster, Debug-IDs, Diagnoserahmen, Platzhalter für fehlende Bilder, Culling
+  - Nur SVG-Attribute, deterministisch, DOM-frei geprüft. Golden-Dateien, XML-Wohlgeformtheit, Sichtprüfung im Browser
+  - Gefundene und behobene Fehler: Icon-Pfade liefen nicht durch den Asset-Resolver. Der Hinweis „fehlendes Bild“ lag außerhalb des Sichtbereichs
+  - Nachtrag zu ADR-0005 (Eingabe `ProjectState`, Bildschirmkoordinaten statt `vector-effect`)
 
 ## Offene Aufgaben
 - OD-03 Lizenz (Projektinhaber). Bis dahin keine LICENSE-Datei und keine Veröffentlichung auf npm
 - OD-05 Wer baut den Adapter in Gold & Gischt (für v0.8)
 - Referenzbilder liefern (`references/README.md`), spätestens für v0.7
 - Freigabe Version 0.1: Ein Release (Versionsnummer, Tag, Branch `main`, OD-07) ist Sache des Projektinhabers
-- Arbeitspakete ATLAS-008 ff.
+- Arbeitspakete ATLAS-009 ff.
 - CLI-Kommando `atlas selftest` (entsteht mit dem CLI)
 
 ## Bekannte Probleme / Einschränkungen
@@ -73,22 +80,23 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 - Der Pfad „Dokument wurde migriert“ (`migratedFrom`) in `readDocument` ist erst mit Schema-Version 2 testbar. Der Migrationsmechanismus selbst ist mit eingeschleusten Schritten getestet.
 - `ATLAS_OBJECT_OVERLAP` (Info-Diagnose) ist dokumentiert, aber bewusst noch nicht umgesetzt.
 - Die resvg-Eignung ist ungeprüft (Spike ATLAS-014).
-- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 007) und noch nicht nach `develop` gemergt.
+- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 008) und noch nicht nach `develop` gemergt.
 
 ## Architekturentscheidungen
 ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (TypeScript-Version), ADR-0009 (ID-Bereich pro Karte, generierte Schemas, keine Rundung).
 
-## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-007)
+## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-008)
 - Format, Lint, Typecheck (inkl. DOM-frei), Schema-Prüfung und Build: ✅
-- Vitest: 307 Tests ✅, darunter:
+- Vitest: 341 Tests ✅, darunter:
   - Eigenschaftstests der Koordinaten (feste Seeds)
   - Vertragstest Core ⇔ Ajv: Beispiele, Negativfälle, 600 Mutationen, Operations-Batches, keine Abweichung
   - Generierte Schemas entsprechen den eingecheckten
   - Undo-Rundreise für jede Operationsart (gleiche Revision)
   - Zufall gegen unabhängige Referenzwerte, `selfTest()` vollständig grün
   - Beispielbilder und Bundle aktuell, Bundle-Rundreise verlustfrei
-- Coverage gesamt: Statements 99,0 %, Branches 94,2 %
-- Schwellen (aktiv): `core/geometry` 95 %, `core/coords` 95 %, `core/model` 90 % (ist 91,9 % Branches), `ops` 90 % (ist 92,3 % Branches)
+  - Szene: Golden-SVGs, Wohlgeformtheit, Stil-, Ebenen-, Kamera- und Platzierungsregeln
+- Coverage gesamt: Statements 99,0 %, Branches 94,0 %
+- Schwellen (aktiv): `core/geometry` 95 %, `core/coords` 95 %, `core/model` 90 % (ist 91,9 % Branches), `ops` 90 % (ist 92,3 % Branches), `renderer/scene` 90 % (ist über 92 % Branches)
 
 ## Nächster empfohlener Schritt
-**ATLAS-008 Szenenaufbau** (Beginn Version 0.2): `buildScene` erzeugt aus Projekt, Karte und Kamera ein SVG mit Hintergründen, Flächen, Linien, Markern, Labels, Stilen und Raster. Grundlage für MapView (ATLAS-009) und die Vorschau.
+**ATLAS-009 MapView**: `createMapView` mountet die Szene im Browser und bietet Kamera (Pan, Zoom mit Maus, Rad, Touch, Tastatur), Hover, Fokus und Auswahl mit Ereignissen sowie inkrementelle Updates. Getestet mit Playwright im vorinstallierten Chromium.

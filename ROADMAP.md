@@ -27,7 +27,7 @@ Diese Reihenfolge ersetzt die des Briefs (§24 erlaubt die begründete Anpassung
 | ATLAS-005 ✅ | 0.1 | Operationen | `applyOperations`, Atomizität, Inverse, Revision | 004 |
 | ATLAS-006 ✅ | 0.1 | Zufall, Logger, Fehler, Selbsttest | sfc32, Logger, AtlasError, `selfTest` | 002 |
 | ATLAS-007 ✅ | 0.1 | Neutrales Beispiel vollständig + Bundle | `neutral-archipelago` mit Bildern (eigene, generierte SVG/PNG), `createBundle` | 004 |
-| ATLAS-008 | 0.2 | Szenenaufbau | `buildScene`: Hintergründe, Flächen, Linien, Marker, Labels, Stile, Raster, IDs | 003, 004 |
+| ATLAS-008 ✅ | 0.2 | Szenenaufbau | `buildScene`: Hintergründe, Flächen, Linien, Marker, Labels, Stile, Raster, IDs | 003, 004 |
 | ATLAS-009 | 0.2 | MapView | Mount, Kamera, Pan/Zoom (Maus, Rad, Touch, Tastatur), Hover/Fokus/Auswahl, Ereignisse, inkrementelle Updates | 008 |
 | ATLAS-010 | 0.2 | Distribution & Demo | ESM + IIFE, Größenbudget, Offline-Demo (`examples/neutral-archipelago/demo.html`) | 009 |
 | ATLAS-011 | 0.3 | Overlay & Objekt-API | dynamische Objekte, Overrides, Ereignisse, Snapshot/Restore, Expire | 005 |

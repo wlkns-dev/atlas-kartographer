@@ -195,9 +195,29 @@ Kanonisch schreiben mit `serializeDocument("bundle", bundle)`. Schema: `schemas/
 ## Renderer
 
 ```ts
-buildScene(input: { atlas: Atlas; map: string; camera: Camera; viewport: Size;
-                    style?: StyleSheet; options?: SceneOptions }): string   // SVG
-// SceneOptions: layers, showAreas, grid, showIds, diagnostics, highlight, assetResolver
+// Szene (implementiert in ATLAS-008), DOM-frei
+buildScene(input: SceneInput): string                 // eigenständiges SVG-Dokument
+buildSceneModel(input: SceneInput): SceneModel        // dieselbe Szene als Daten in Bildschirmpixeln
+renderSceneSvg(model): string
+SceneInput = { state: ProjectState; map: string; viewport: { width; height };
+               camera?: Camera;                       // Standard: Karte eingepasst
+               theme?: SceneTheme;                    // createTheme({ ... }) überschreibt DEFAULT_THEME
+               options?: SceneOptions }
+SceneOptions = { layers?: string[]; showAreas?; showBackgrounds?; grid?: number /* Welteinheiten */;
+                 showIds?; states?: Record<id, string>; diagnostics?: Diagnostic[];
+                 assets?: (path) => href | undefined; cull? /* Standard true */; idPrefix? /* "atlas" */ }
+```
+Regeln der Szene:
+- **Zeichenreihenfolge:** Hintergrund, Regionsbilder, Raster, Gebiete, Objekte nach Ebenen-`order` (je Ebene Polygone, dann Linien, dann Punkte), Diagnoserahmen, Beschriftungen, Debug-IDs. Objekte ohne auflösbare Ebene liegen unter allen Ebenen.
+- **Stil:** Theme ← Typstil ← Objektstil ← Zustands-Overlays (`states[state]` erst des Typs, dann des Objekts). Der Zustand kommt aus `options.states[id]`, sonst aus `object.state`.
+- **Beschriftung:** `show: "hover"` (Standard) erscheint nur in den Zuständen `hover`, `focus`, `selected`. `label: null` blendet sie aus, ein String ersetzt den Namen.
+- **Assets:** `assets` liefert die href (URL oder Data-URI). Fehlt ein Hintergrund, erscheint ein Platzhalter mit Hinweis, ein fehlendes Icon wird zum Kreis.
+- **Nur SVG-Attribute, keine CSS-Regeln.** Klassen (`atlas-object`, `atlas-type-<typ>`, `atlas-state-<zustand>`) und `data-atlas-*`-Attribute stehen für eigenes CSS und für Tests bereit. Interaktive Objekte haben `role="button"` und `aria-label`.
+- Ausgabe ist deterministisch (Zahlen auf 2 Nachkommastellen), Elemente außerhalb des Sichtbereichs werden weggelassen.
+- Hinweis: Ein SVG, das der Browser per `<img>` lädt, lädt keine externen Bilder nach. Für solche Fälle Data-URIs verwenden (siehe Bundle).
+
+```ts
+// MapView (ATLAS-009, Entwurf)
 
 const view = createMapView(container: HTMLElement, atlas, {
   map: string; style?: StyleSheet; camera?: Partial<Camera>;

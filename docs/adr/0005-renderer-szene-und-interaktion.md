@@ -11,3 +11,10 @@
 Marker und Beschriftungen werden in **Bildschirmgröße** gezeichnet: Sie skalieren nicht mit dem Zoom, ihre Position folgt aber der Welt. Barrierefreiheit: interaktive Objekte erhalten `role="button"`, `tabindex` und `aria-label`. Die Tastaturnavigation läuft über die Objektliste.
 
 **Konsequenzen.** Vorschau, Editor und Spiel nutzen denselben Szenenaufbau. CSS kann über Klassen zusätzlich wirken (z. B. Animationen im Spiel), erscheint dann aber nicht in der Vorschau. Das wird dokumentiert. Bis zu einigen tausend Objekten ist SVG ausreichend. Darüber hinaus ist eine Canvas-Variante ein späterer, eigener ADR.
+
+**Nachtrag 2026-12-17 (ATLAS-008).**
+- `buildScene` erhält den Definitionszustand (`ProjectState`) statt einer Atlas-Instanz, weil die Runtime erst mit Version 0.3 kommt (OD-02). Das Laufzeit-Overlay wird später als zusätzliche Eingabe ergänzt.
+- Der Szenenaufbau hat zwei Stufen: `buildSceneModel` (Daten in Bildschirmpixeln: Formen, aufgelöste Stile, Begrenzungsrahmen, Beschriftungspunkte) und `renderSceneSvg`. MapView nutzt das Modell für Treffertests und inkrementelle Updates.
+- Alle Koordinaten werden in Bildschirmpixel umgerechnet, nur Regionsbilder erhalten eine `transform`-Matrix (Bildpixel → Bildschirm). So bleiben Linienbreiten und Markergrößen ohne `vector-effect` konstant, was auch Rasterisierer ohne dessen Unterstützung korrekt darstellen.
+- Beschriftungen erhalten einen Halo als zweites `<text>` mit Kontur statt `paint-order`, aus demselben Grund.
+- Der Szenenaufbau (`renderer/scene`) wird wie Core ohne DOM-Lib geprüft.

@@ -1,9 +1,9 @@
 {
-  "//": "Core, runtime and ops must compile without DOM (ADR-0003).",
+  "//": "Core, runtime, ops and the scene builder must compile without DOM (ADR-0003, ADR-0005).",
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2022"],
     "noEmit": true
   },
-  "include": ["src/core", "src/runtime", "src/ops", "src/selftest.ts"]
+  "include": ["src/core", "src/runtime", "src/ops", "src/selftest.ts", "src/renderer/scene"]
 }
