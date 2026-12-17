@@ -9,9 +9,21 @@
     { "id": "harbor-town", "file": "maps/harbor-town.map.json" }
   ],
   "objectTypes": [
-    { "id": "building", "name": "Building", "geometry": ["Point", "Polygon"], "defaultLayer": "buildings", "style": "building" },
+    {
+      "id": "building",
+      "name": "Building",
+      "geometry": ["Point", "Polygon"],
+      "defaultLayer": "buildings",
+      "style": "building"
+    },
     { "id": "path", "name": "Path", "geometry": ["LineString"], "defaultLayer": "paths", "style": "path" },
-    { "id": "settlement", "name": "Settlement", "geometry": ["Point"], "defaultLayer": "places", "style": "settlement" },
+    {
+      "id": "settlement",
+      "name": "Settlement",
+      "geometry": ["Point"],
+      "defaultLayer": "places",
+      "style": "settlement"
+    },
     { "id": "waypoint", "name": "Waypoint", "geometry": ["Point"], "defaultLayer": "places" }
   ],
   "areaTypes": [

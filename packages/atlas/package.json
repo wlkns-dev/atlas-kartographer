@@ -1,0 +1,26 @@
+{
+  "name": "atlas-kartographer",
+  "version": "0.1.0-alpha.0",
+  "description": "Standalone, AI-ready 2D map framework for games: map model, coordinates, objects, areas, spatial queries, placement and SVG renderer.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/esm/index.d.ts",
+      "default": "./dist/esm/index.js"
+    },
+    "./renderer": {
+      "types": "./dist/esm/renderer/index.d.ts",
+      "default": "./dist/esm/renderer/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.json --noEmit"
+  }
+}

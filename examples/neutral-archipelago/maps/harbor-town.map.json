@@ -6,9 +6,7 @@
   "description": "City-level map with its own coordinate space (panorama 1200 x 360).",
   "bounds": { "x": 0, "y": 0, "width": 1200, "height": 360 },
   "parent": { "map": "archipelago", "object": "northhaven" },
-  "regions": [
-    { "id": "town", "name": "Town", "bounds": { "x": 0, "y": 0, "width": 1200, "height": 360 } }
-  ],
+  "regions": [{ "id": "town", "name": "Town", "bounds": { "x": 0, "y": 0, "width": 1200, "height": 360 } }],
   "layers": [
     { "id": "buildings", "name": "Buildings", "order": 0, "visible": true },
     { "id": "places", "name": "Places", "order": 1, "visible": true }
@@ -18,7 +16,18 @@
       "id": "market",
       "type": "building",
       "name": "Market",
-      "geometry": { "type": "Polygon", "coordinates": [[[480, 180], [640, 180], [640, 260], [480, 260], [480, 180]]] }
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [480, 180],
+            [640, 180],
+            [640, 260],
+            [480, 260],
+            [480, 180]
+          ]
+        ]
+      }
     },
     {
       "id": "quay",

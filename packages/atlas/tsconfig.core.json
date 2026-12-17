@@ -1,0 +1,9 @@
+{
+  "//": "Core, runtime and ops must compile without DOM (ADR-0003).",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "noEmit": true
+  },
+  "include": ["src/core", "src/runtime", "src/ops"]
+}

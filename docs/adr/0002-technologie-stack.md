@@ -21,3 +21,5 @@
 | Lint/Format | ESLint (typescript-eslint) + Prettier | Standard, geringe Einarbeitung |
 
 **Konsequenzen.** Der Core bleibt abhängigkeitsfrei. Die Abhängigkeiten verteilen sich auf Tools (MCP SDK, zod, resvg) und Dev-Werkzeuge. Ein Wechsel auf ein UI-Framework für den Editor ist später möglich, ohne die Bibliothek zu berühren.
+
+**Nachtrag 2026-12-17 (ATLAS-002).** TypeScript ist auf `~6.0` gepinnt. Die aktuelle Version 7.x (nativer Compiler) wird von typescript-eslint noch nicht unterstützt (Peer-Range `<6.1`). Ein Upgrade folgt, sobald typescript-eslint TS 7 unterstützt. Die Versionen sind Vitest 5.1, ESLint 10 und Prettier 3.10.

@@ -1,0 +1,10 @@
+{
+  "name": "atlas-kartographer-editor",
+  "version": "0.1.0-alpha.0",
+  "private": true,
+  "description": "Atlas map editor (browser application). Implemented from ATLAS-017.",
+  "type": "module",
+  "dependencies": {
+    "atlas-kartographer": "0.1.0-alpha.0"
+  }
+}

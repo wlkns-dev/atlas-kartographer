@@ -34,12 +34,7 @@
     },
     "rect": {
       "type": "object",
-      "required": [
-        "x",
-        "y",
-        "width",
-        "height"
-      ],
+      "required": ["x", "y", "width", "height"],
       "additionalProperties": false,
       "properties": {
         "x": {
@@ -65,10 +60,7 @@
     },
     "point": {
       "type": "object",
-      "required": [
-        "type",
-        "coordinates"
-      ],
+      "required": ["type", "coordinates"],
       "additionalProperties": false,
       "properties": {
         "type": {
@@ -81,10 +73,7 @@
     },
     "lineString": {
       "type": "object",
-      "required": [
-        "type",
-        "coordinates"
-      ],
+      "required": ["type", "coordinates"],
       "additionalProperties": false,
       "properties": {
         "type": {
@@ -109,10 +98,7 @@
     },
     "polygon": {
       "type": "object",
-      "required": [
-        "type",
-        "coordinates"
-      ],
+      "required": ["type", "coordinates"],
       "additionalProperties": false,
       "properties": {
         "type": {
@@ -142,11 +128,7 @@
       ]
     },
     "geometryType": {
-      "enum": [
-        "Point",
-        "LineString",
-        "Polygon"
-      ]
+      "enum": ["Point", "LineString", "Polygon"]
     },
     "color": {
       "type": "string",
@@ -166,13 +148,7 @@
           "additionalProperties": false,
           "properties": {
             "shape": {
-              "enum": [
-                "circle",
-                "square",
-                "diamond",
-                "pin",
-                "icon"
-              ]
+              "enum": ["circle", "square", "diamond", "pin", "icon"]
             },
             "size": {
               "type": "number",
@@ -218,18 +194,10 @@
               "$ref": "#/$defs/opacity"
             },
             "cap": {
-              "enum": [
-                "butt",
-                "round",
-                "square"
-              ]
+              "enum": ["butt", "round", "square"]
             },
             "join": {
-              "enum": [
-                "miter",
-                "round",
-                "bevel"
-              ]
+              "enum": ["miter", "round", "bevel"]
             }
           }
         },
@@ -250,11 +218,7 @@
           "additionalProperties": false,
           "properties": {
             "show": {
-              "enum": [
-                "always",
-                "hover",
-                "never"
-              ]
+              "enum": ["always", "hover", "never"]
             },
             "font": {
               "type": "string"
@@ -264,10 +228,7 @@
               "exclusiveMinimum": 0
             },
             "weight": {
-              "type": [
-                "number",
-                "string"
-              ]
+              "type": ["number", "string"]
             },
             "color": {
               "$ref": "#/$defs/color"
@@ -323,9 +284,7 @@
     },
     "link": {
       "type": "object",
-      "required": [
-        "rel"
-      ],
+      "required": ["rel"],
       "additionalProperties": false,
       "properties": {
         "rel": {
@@ -357,12 +316,7 @@
     },
     "mapObject": {
       "type": "object",
-      "required": [
-        "id",
-        "type",
-        "name",
-        "geometry"
-      ],
+      "required": ["id", "type", "name", "geometry"],
       "additionalProperties": false,
       "properties": {
         "id": {
@@ -384,10 +338,7 @@
           "$ref": "#/$defs/id"
         },
         "label": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         },
         "style": {
           "$ref": "#/$defs/styleRef"
@@ -399,10 +350,7 @@
           "type": "boolean"
         },
         "state": {
-          "type": [
-            "string",
-            "null"
-          ],
+          "type": ["string", "null"],
           "pattern": "^[a-z][a-z0-9_-]{0,63}$"
         },
         "lifecycle": {

@@ -8,9 +8,28 @@
     "node": ">=20"
   },
   "scripts": {
-    "check": "node scripts/check-schemas.mjs"
+    "build": "npm run build -w atlas-kartographer && npm run build -w atlas-kartographer-tools",
+    "typecheck": "npm run typecheck -w atlas-kartographer && npm run typecheck -w atlas-kartographer-tools",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "check": "node scripts/check-schemas.mjs",
+    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run check && npm run test:coverage && npm run build"
   },
   "devDependencies": {
-    "ajv": "^8.17.1"
-  }
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "ajv": "^8.17.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

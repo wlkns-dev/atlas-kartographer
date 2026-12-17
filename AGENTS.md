@@ -23,5 +23,8 @@ Verbindlich für alle KI-Agenten in diesem Repository.
 ## Befehle
 ```bash
 npm ci
-npm run check
+npm run ci          # alles: Format, Lint, Typecheck, Schemas, Tests + Coverage, Build
+npm test            # nur Tests
+npm run lint
+npm run typecheck   # inkl. Core/Runtime/Ops ohne DOM-Lib
 ```

@@ -1,39 +1,50 @@
 # STATE
 
-**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Arbeitspaket:** ATLAS-001 abgeschlossen, **Checkpoint: wartet auf Freigabe**
+**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-002 abgeschlossen
 
 ## Tatsächlicher Projektstand
-Architektur und Verträge sind dokumentiert. **Es gibt noch keinen Produktcode** (keine Bibliothek, kein Renderer, kein Editor, keine CLI, kein MCP). Vorhanden und geprüft sind die JSON-Schemas (Entwurf), das neutrale Beispielprojekt und die Schema-Prüfung in der CI.
+Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind bisher **nur** `AtlasError` mit dem Fehlercode-Katalog und das Logging (Core: `Logger`, `createLogger`, `childLogger`; Tools: `createJsonLinesLogger`). Kartenmodell, Koordinaten, Validierung, Runtime, Renderer, CLI, MCP und Editor fehlen noch.
 
-## Abgeschlossen (ATLAS-001)
-- Brief gesichert: `docs/PROJECT-BRIEF.md`
-- Referenzbilder geprüft: **keine vorhanden** (`references/README.md`)
-- Gold & Gischt analysiert (nur lesend): `docs/integration/GOLD-GISCHT-ANALYSE.md`
-- Architektur: `ARCHITECTURE.md`, ADR-0001 bis ADR-0012 (alle *Vorgeschlagen*)
-- Entwürfe: `API.md`, `docs/design/{KOORDINATEN,DATENMODELL,CLI,VORSCHAU}.md`, `docs/mcp/MCP-VERTRAG.md`
-- Schemas: `schemas/{common,project,map,runtime-state}.schema.json` + Negativfälle
-- Beispiel: `examples/neutral-archipelago`
-- Integrationsvertrag: `docs/integration/INTEGRATIONSVERTRAG.md`
-- Plan: `ROADMAP.md` (ATLAS-002 bis ATLAS-026), `docs/testing/{TESTSTRATEGIE,QUALITY-GATES}.md`
-- Risiken und offene Entscheidungen: `docs/RISIKEN-UND-ENTSCHEIDUNGEN.md`
+| Bereich | Stand |
+|---|---|
+| Architektur, Verträge, Schemas (Entwurf) | ✅ freigegeben |
+| Workspace, Lint, Format, Typecheck, Tests, CI | ✅ ATLAS-002 |
+| Fehler und Logging (aus ATLAS-006 vorgezogen) | ✅ |
+| Geometrie und Koordinaten | ⏳ ATLAS-003 (nächster Schritt) |
+| Modell, Validierung, Serialisierung | ⏳ ATLAS-004 |
+| Operationen, Zufall, Selbsttest | ⏳ ATLAS-005/006 |
+| Renderer, Runtime, Tools, Editor | ⏳ ab ATLAS-008 |
+
+## Abgeschlossen
+- **ATLAS-001**: Brief, Analyse Gold & Gischt, ADR-0001 bis ADR-0012 (angenommen), API-, MCP- und CLI-Entwürfe, Datenmodell, Koordinatenkonzept, Schemas, neutrales Beispiel, Integrationsvertrag (freigegeben), Roadmap, Teststrategie, Quality Gates, Risiken
+- **ATLAS-002**:
+  - Workspaces `packages/atlas` (`atlas-kartographer`), `packages/tools` (`atlas-kartographer-tools`), `packages/editor` (Platzhalter)
+  - TypeScript 6.0 strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`). Core, Runtime und Ops werden zusätzlich **ohne DOM-Lib** geprüft (`tsconfig.core.json`)
+  - ESLint: Importrichtungen je Schicht, Verbot von `Math.random`, `Date.now`, Timern, `process` und `console` in der Bibliothek, Tools und Editor nur über öffentliche Einstiegspunkte
+  - Architekturtest (`test/architecture.test.ts`) als zweite Absicherung, mit Gegentest geprüft (Verstoß → Test schlägt fehl)
+  - Konsistenztest: Versionen synchron, Fehlercodes in `API.md` = Code
+  - CI: `npm run ci` auf Node 20 und 22, Coverage-Artefakt
 
 ## Offene Aufgaben
-- Freigabe der Architektur und des Integrationsvertrags durch den Projektinhaber
-- Entscheidungen OD-01 bis OD-08
-- Referenzbilder liefern
-- Ab Freigabe: ATLAS-002 und folgende
+- OD-03 Lizenz (Projektinhaber). Bis dahin keine LICENSE-Datei und keine Veröffentlichung auf npm
+- OD-05 Wer baut den Adapter in Gold & Gischt (für v0.8)
+- Referenzbilder liefern (`references/README.md`), spätestens für v0.7
+- Arbeitspakete ATLAS-003 ff.
 
 ## Bekannte Probleme / Einschränkungen
-- Die Schemas sind ein Entwurf. Semantische Regeln (Verweise, geschlossene Ringe, eindeutige IDs) prüft erst der Core-Validator (ATLAS-004).
-- `operations.schema.json` fehlt noch (ATLAS-005).
-- Die resvg-Eignung (WebP, Schriften) ist ungeprüft (Spike ATLAS-014).
-- Der Branch `main` existiert noch nicht (OD-07).
+- TypeScript ist auf 6.0 gepinnt, weil typescript-eslint TS 7 noch nicht unterstützt (Nachtrag ADR-0002).
+- Die Schemas sind ein Entwurf. Semantische Regeln folgen mit dem Core-Validator (ATLAS-004). `operations.schema.json` fehlt noch (ATLAS-005).
+- Die resvg-Eignung ist ungeprüft (Spike ATLAS-014).
+- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt: `feature/atlas-002-monorepo` baut auf `feature/atlas-001-architecture` auf.
 
 ## Architekturentscheidungen
-ADR-0001 bis ADR-0012, Status *Vorgeschlagen*, siehe `docs/adr/README.md`.
+ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`), dazu ein Nachtrag zu ADR-0002 (TypeScript-Version).
 
-## Testergebnisse
-`npm run check` (2026-12-17): 4 Beispieldateien gültig, 6 Negativfälle korrekt abgelehnt. Coverage: nicht anwendbar (kein Produktcode).
+## Testergebnisse (2026-12-17, `npm run ci`)
+- Format, Lint, Typecheck (inkl. DOM-frei) und Build: ✅
+- Schemas: 4 Beispieldateien gültig, 6 Negativfälle abgelehnt ✅
+- Vitest: 37 Tests in 5 Dateien ✅
+- Coverage (nur `errors`, `logger`): Statements 98,1 %, Branches 88,6 %, Lines 100 %
 
 ## Nächster empfohlener Schritt
-Architektur freigeben (insbesondere OD-01 Godot, OD-02 Reihenfolge, OD-03 Lizenz), danach **ATLAS-002 Monorepo-Gerüst** sowie ATLAS-003 und ATLAS-004 (Geometrie, Koordinaten, Modell, Validierung).
+**ATLAS-003 Geometrie & Koordinaten**: Vec2/Rect/Affine, Punkt-in-Polygon (mit Löchern), Distanzen, Schnitttests, Bild↔Welt (rect, affine, Passpunkte mit Ausgleichsrechnung), Kamera-Mathematik (Fit, Zoom um Punkt), mit Eigenschaftstests und 95 % Branch-Coverage. Danach folgt ATLAS-004.

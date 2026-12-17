@@ -2,7 +2,7 @@
 
 Eigenständiges, KI-fähiges 2D-Kartenframework für Spiele: Kartenmodell, Koordinaten, Objekte, Gebiete, räumliche Abfragen, reproduzierbare Platzierung, SVG-Renderer, Editor, CLI und MCP-Server.
 
-> **Status: ATLAS-001 – Architektur zur Freigabe.** Es gibt noch keinen Produktcode. Der aktuelle Stand steht in [STATE.md](STATE.md).
+> **Status: Architektur freigegeben, Monorepo-Gerüst steht (ATLAS-002).** Fachliche Funktionen folgen ab ATLAS-003. Der aktuelle Stand steht in [STATE.md](STATE.md).
 
 ## Dokumente
 
@@ -25,7 +25,7 @@ Eigenständiges, KI-fähiges 2D-Kartenframework für Spiele: Kartenmodell, Koord
 
 ```bash
 npm ci
-npm run check   # Beispiele gegen die JSON-Schemas validieren
+npm run ci      # Format, Lint, Typecheck, Schema-Prüfung, Tests mit Coverage, Build
 ```
 
 ## Grundsätze
