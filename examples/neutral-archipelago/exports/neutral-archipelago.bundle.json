@@ -1,0 +1,490 @@
+{
+  "$schema": "../../../schemas/bundle.schema.json",
+  "schemaVersion": 1,
+  "format": "atlas-bundle",
+  "project": {
+    "schemaVersion": 1,
+    "id": "neutral-archipelago",
+    "name": "Neutral Archipelago",
+    "description": "Synthetic reference project, independent of any game. Test fixture and reusability proof.",
+    "maps": [
+      {
+        "id": "archipelago",
+        "file": "maps/archipelago.map.json"
+      },
+      {
+        "id": "harbor-town",
+        "file": "maps/harbor-town.map.json"
+      }
+    ],
+    "objectTypes": [
+      {
+        "id": "building",
+        "name": "Building",
+        "geometry": [
+          "Point",
+          "Polygon"
+        ],
+        "defaultLayer": "buildings",
+        "style": "building"
+      },
+      {
+        "id": "path",
+        "name": "Path",
+        "geometry": [
+          "LineString"
+        ],
+        "defaultLayer": "paths",
+        "style": "path"
+      },
+      {
+        "id": "settlement",
+        "name": "Settlement",
+        "geometry": [
+          "Point"
+        ],
+        "defaultLayer": "places",
+        "style": "settlement"
+      },
+      {
+        "id": "waypoint",
+        "name": "Waypoint",
+        "geometry": [
+          "Point"
+        ],
+        "defaultLayer": "places",
+        "style": "waypoint"
+      }
+    ],
+    "areaTypes": [
+      {
+        "id": "hazard",
+        "name": "Hazard",
+        "style": {
+          "fill": {
+            "color": "#d9534f",
+            "opacity": 0.25
+          }
+        }
+      },
+      {
+        "id": "land",
+        "name": "Land"
+      }
+    ],
+    "styles": {
+      "building": {
+        "marker": {
+          "shape": "square",
+          "size": 12,
+          "fill": "#8a6d3b",
+          "stroke": "#ffffff",
+          "strokeWidth": 1.5
+        },
+        "line": {
+          "stroke": "#8a6d3b",
+          "width": 2
+        },
+        "fill": {
+          "color": "#8a6d3b",
+          "opacity": 0.35
+        },
+        "states": {
+          "hover": {
+            "fill": {
+              "opacity": 0.6
+            }
+          }
+        }
+      },
+      "path": {
+        "line": {
+          "stroke": "#3a6ea5",
+          "width": 2.5,
+          "dash": [6, 4],
+          "cap": "round"
+        }
+      },
+      "settlement": {
+        "marker": {
+          "shape": "circle",
+          "size": 14,
+          "fill": "#2b4c7e",
+          "stroke": "#ffffff",
+          "strokeWidth": 2
+        },
+        "label": {
+          "show": "always",
+          "size": 13,
+          "color": "#1d1d1d",
+          "halo": "#ffffff"
+        },
+        "states": {
+          "current": {
+            "marker": {
+              "size": 18,
+              "fill": "#e0a526"
+            }
+          },
+          "selected": {
+            "marker": {
+              "stroke": "#e0a526",
+              "strokeWidth": 3
+            }
+          }
+        }
+      },
+      "waypoint": {
+        "marker": {
+          "shape": "icon",
+          "size": 16,
+          "icon": "assets/icons/waypoint.png"
+        }
+      }
+    }
+  },
+  "maps": [
+    {
+      "schemaVersion": 1,
+      "id": "archipelago",
+      "name": "Archipelago",
+      "description": "World map made of two regions. The east region is an extension added later; no existing coordinate changed.",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1000,
+        "height": 600
+      },
+      "regions": [
+        {
+          "id": "east",
+          "name": "Eastern Reach (extension)",
+          "bounds": {
+            "x": 500,
+            "y": 0,
+            "width": 500,
+            "height": 600
+          },
+          "background": {
+            "asset": "assets/archipelago-east.svg",
+            "width": 500,
+            "height": 600,
+            "placement": {
+              "type": "affine",
+              "matrix": [500, 0, 0, 600, 500, 0]
+            }
+          }
+        },
+        {
+          "id": "west",
+          "name": "Western Isles",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 500,
+            "height": 600
+          },
+          "background": {
+            "asset": "assets/archipelago-west.svg",
+            "width": 500,
+            "height": 600,
+            "placement": {
+              "type": "rect",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 500,
+                "height": 600
+              }
+            }
+          }
+        }
+      ],
+      "layers": [
+        {
+          "id": "areas",
+          "name": "Areas",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "id": "paths",
+          "name": "Paths",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "id": "places",
+          "name": "Places",
+          "order": 2,
+          "visible": true
+        }
+      ],
+      "objects": [
+        {
+          "id": "eastport",
+          "type": "settlement",
+          "name": "Eastport",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [760, 250]
+          },
+          "region": "east"
+        },
+        {
+          "id": "northhaven",
+          "type": "settlement",
+          "name": "Northhaven",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [180, 140]
+          },
+          "links": [
+            {
+              "rel": "detail",
+              "map": "harbor-town"
+            }
+          ],
+          "metadata": {
+            "population": 1200
+          }
+        },
+        {
+          "id": "reef-buoy",
+          "type": "waypoint",
+          "name": "Reef Buoy",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [365, 310]
+          },
+          "layer": "places",
+          "region": "west"
+        },
+        {
+          "id": "route-north-east",
+          "type": "path",
+          "name": "Northhaven – Eastport",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [180, 140],
+              [420, 200],
+              [760, 250]
+            ]
+          }
+        },
+        {
+          "id": "southwatch",
+          "type": "settlement",
+          "name": "Southwatch",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [300, 470]
+          }
+        }
+      ],
+      "areas": [
+        {
+          "id": "isle-east",
+          "type": "land",
+          "name": "Eastern Isle",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [700, 180],
+                [860, 200],
+                [880, 330],
+                [720, 340],
+                [700, 180]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "isle-north",
+          "type": "land",
+          "name": "North Isle",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [100, 80],
+                [260, 70],
+                [280, 200],
+                [120, 220],
+                [100, 80]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "isle-south",
+          "type": "land",
+          "name": "South Isle",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [220, 400],
+                [400, 390],
+                [420, 540],
+                [230, 550],
+                [220, 400]
+              ],
+              [
+                [300, 430],
+                [340, 430],
+                [340, 460],
+                [300, 460],
+                [300, 430]
+              ]
+            ]
+          },
+          "metadata": {
+            "note": "Contains a lagoon (hole)."
+          }
+        },
+        {
+          "id": "reef",
+          "type": "hazard",
+          "name": "Reef",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [380, 150],
+                [560, 150],
+                [560, 300],
+                [380, 300],
+                [380, 150]
+              ]
+            ]
+          },
+          "visible": true
+        },
+        {
+          "id": "storm-belt",
+          "type": "hazard",
+          "name": "Storm belt",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [650, 300],
+                [800, 300],
+                [800, 420],
+                [650, 420],
+                [650, 300]
+              ]
+            ]
+          },
+          "visible": true,
+          "metadata": {
+            "note": "Overlaps isle-east on purpose."
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "harbor-town",
+      "name": "Northhaven Harbor",
+      "description": "City-level map with its own coordinate space (panorama 1200 x 360).",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1200,
+        "height": 360
+      },
+      "parent": {
+        "map": "archipelago",
+        "object": "northhaven"
+      },
+      "regions": [
+        {
+          "id": "town",
+          "name": "Town",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1200,
+            "height": 360
+          },
+          "background": {
+            "asset": "assets/harbor-town.svg",
+            "width": 1200,
+            "height": 360,
+            "placement": {
+              "type": "rect",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 1200,
+                "height": 360
+              }
+            }
+          }
+        }
+      ],
+      "layers": [
+        {
+          "id": "buildings",
+          "name": "Buildings",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "id": "places",
+          "name": "Places",
+          "order": 1,
+          "visible": true
+        }
+      ],
+      "objects": [
+        {
+          "id": "market",
+          "type": "building",
+          "name": "Market",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [480, 180],
+                [640, 180],
+                [640, 260],
+                [480, 260],
+                [480, 180]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "quay",
+          "type": "building",
+          "name": "Quay",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [190, 280]
+          }
+        },
+        {
+          "id": "tavern",
+          "type": "building",
+          "name": "Tavern",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [960, 160]
+          }
+        }
+      ],
+      "areas": []
+    }
+  ],
+  "assets": {
+    "assets/archipelago-east.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgNTAwIDYwMCI+CiAgPHJlY3Qgd2lkdGg9IjUwMCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiNhOWQzZTgiLz4KICA8cGF0aCBkPSJNNjAuMTggMjAxLjgzIHEzIC0zIDYgMCB0NiAwIE0xODUuMSA0NTIuMjUgcTMgLTMgNiAwIHQ2IDAgTTQyMS41NSAzMDIuNTYgcTMgLTMgNiAwIHQ2IDAgTTQ1Ny40MyAxNDguMDIgcTMgLTMgNiAwIHQ2IDAgTTQ4Ny4wMSAyMjQuNDkgcTMgLTMgNiAwIHQ2IDAgTTE1MS45IDk5LjI1IHEzIC0zIDYgMCB0NiAwIE0xNjkuNjQgMjU0LjQ2IHEzIC0zIDYgMCB0NiAwIE02OS4zIDI2My4xMiBxMyAtMyA2IDAgdDYgMCBNMzA3LjE3IDUwOC43NyBxMyAtMyA2IDAgdDYgMCBNNTguMyA0NzUuMzQgcTMgLTMgNiAwIHQ2IDAgTTE5NC44MyA0MTQuNDQgcTMgLTMgNiAwIHQ2IDAgTTQ2MC42IDU5Ny42MyBxMyAtMyA2IDAgdDYgMCBNMjAuNTIgNTk5LjA1IHEzIC0zIDYgMCB0NiAwIE0zNjUuMTcgNTEzLjczIHEzIC0zIDYgMCB0NiAwIE05OS4zOCAxMDEuNzkgcTMgLTMgNiAwIHQ2IDAgTTE3NC43NiAxODMuMDggcTMgLTMgNiAwIHQ2IDAgTTc5LjQyIDQ2Mi41OSBxMyAtMyA2IDAgdDYgMCBNMzczLjI5IDI1MS44MyBxMyAtMyA2IDAgdDYgMCBNMjM3LjQyIDQzMi40OSBxMyAtMyA2IDAgdDYgMCBNMjUuNDggNDcyLjQxIHEzIC0zIDYgMCB0NiAwIE05Ny4yMyAzNi42OCBxMyAtMyA2IDAgdDYgMCBNMTg0Ljc3IDQyOC4wMyBxMyAtMyA2IDAgdDYgMCBNNDUyLjMyIDQyNS4yMSBxMyAtMyA2IDAgdDYgMCBNMzc1LjExIDE3MC44MyBxMyAtMyA2IDAgdDYgMCBNMzg2Ljk4IDE0OS4xMSBxMyAtMyA2IDAgdDYgMCBNMzYyLjI4IDEyMi4zIHEzIC0zIDYgMCB0NiAwIE00NTkgNDA2LjkxIHEzIC0zIDYgMCB0NiAwIE0zNzEuNTQgMTU2Ljc3IHEzIC0zIDYgMCB0NiAwIE0xMDAuNDUgNDEyLjM1IHEzIC0zIDYgMCB0NiAwIE00MzYuNzkgMjc1LjgzIHEzIC0zIDYgMCB0NiAwIE0xMi4xMyAyMzIuNzEgcTMgLTMgNiAwIHQ2IDAgTTgwLjk0IDMxMS4zIHEzIC0zIDYgMCB0NiAwIE00NzQuOTUgMjQ5LjI2IHEzIC0zIDYgMCB0NiAwIE00NzEuMTMgNDY4Ljc0IHEzIC0zIDYgMCB0NiAwIE00MzAuNTkgMTMzLjAzIHEzIC0zIDYgMCB0NiAwIE04Ni4xOCAzODkuMjQgcTMgLTMgNiAwIHQ2IDAgTTIzMy45MSA0ODcuMTggcTMgLTMgNiAwIHQ2IDAgTTE5My41OSA0MjkuNSBxMyAtMyA2IDAgdDYgMCBNOS4zNiAyMDAuNTUgcTMgLTMgNiAwIHQ2IDAgTTMzMS4yMyA0ODYuMzkgcTMgLTMgNiAwIHQ2IDAgTTMxLjk2IDY4LjUxIHEzIC0zIDYgMCB0NiAwIE0zMy4wNCAzNzAuMTYgcTMgLTMgNiAwIHQ2IDAgTTM5Mi4yMiAyNzEuMDUgcTMgLTMgNiAwIHQ2IDAgTTcuNTcgMTkzLjEgcTMgLTMgNiAwIHQ2IDAgTTM5Ni45OCA1ODcuNTcgcTMgLTMgNiAwIHQ2IDAgTTM2MS4yNyAxNDcuMDkgcTMgLTMgNiAwIHQ2IDAgTTM0Mi4wMiA4LjI0IHEzIC0zIDYgMCB0NiAwIE0yNjEuNTcgMTEyLjQ2IHEzIC0zIDYgMCB0NiAwIE0yODAuOSA1NjIuMzcgcTMgLTMgNiAwIHQ2IDAgTTM1NC40OCAxNzMuMjQgcTMgLTMgNiAwIHQ2IDAgTTI5MC4wOCAzNDAuODkgcTMgLTMgNiAwIHQ2IDAgTTM4Mi41NCAzMTguMTQgcTMgLTMgNiAwIHQ2IDAgTTM1MS44NyA0NzEuMTUgcTMgLTMgNiAwIHQ2IDAgTTM4NC4wNiA0MTIuMiBxMyAtMyA2IDAgdDYgMCBNMTk1Ljc4IDEyMS4wNyBxMyAtMyA2IDAgdDYgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2ZiM2NmIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogIDxwYXRoIGQ9Ik0yMDAgMTgwIEwzNjAgMjAwIEwzODAgMzMwIEwyMjAgMzQwIEwyMDAgMTgwIFoiIGZpbGw9IiNjOGI5OGEiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjOGM3YjRmIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSI0ODgiIHk9IjU4OCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM0ZDczODkiIHRleHQtYW5jaG9yPSJlbmQiPkVhc3Rlcm4gUmVhY2ggKGV4dGVuc2lvbik8L3RleHQ+Cjwvc3ZnPgo=",
+    "assets/archipelago-west.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSIwIDAgNTAwIDYwMCI+CiAgPHJlY3Qgd2lkdGg9IjUwMCIgaGVpZ2h0PSI2MDAiIGZpbGw9IiNhOWQzZTgiLz4KICA8cGF0aCBkPSJNMzkwLjQ5IDIzOS4yMyBxMyAtMyA2IDAgdDYgMCBNMjcxLjQyIDI5MC45MyBxMyAtMyA2IDAgdDYgMCBNNDc0LjczIDE0Ni42NSBxMyAtMyA2IDAgdDYgMCBNMjg5Ljg2IDE3Ny42NCBxMyAtMyA2IDAgdDYgMCBNMjg3LjQxIDM3LjY4IHEzIC0zIDYgMCB0NiAwIE0zOTQuOTIgMjY1Ljk1IHEzIC0zIDYgMCB0NiAwIE00ODYuOTIgNDkxLjk1IHEzIC0zIDYgMCB0NiAwIE0zMDcuNjMgNTU4LjA4IHEzIC0zIDYgMCB0NiAwIE00NjAuNTEgMjE0LjgyIHEzIC0zIDYgMCB0NiAwIE00ODMuMjIgNDgxLjcyIHEzIC0zIDYgMCB0NiAwIE05MS4zMyAxMDcuMTMgcTMgLTMgNiAwIHQ2IDAgTTQ0Ny43OCAxMjIuMTkgcTMgLTMgNiAwIHQ2IDAgTTQyMC44OSAyNjYuMTMgcTMgLTMgNiAwIHQ2IDAgTTMzNi43NyAxNDYuMTEgcTMgLTMgNiAwIHQ2IDAgTTM1OS44NiAyLjMzIHEzIC0zIDYgMCB0NiAwIE0xOC41MSAxMDEuODEgcTMgLTMgNiAwIHQ2IDAgTTM4My43NCAxNTcuNDMgcTMgLTMgNiAwIHQ2IDAgTTQ1Ni4xOSA1Ni45NCBxMyAtMyA2IDAgdDYgMCBNMzIuMDIgNTI0LjIzIHEzIC0zIDYgMCB0NiAwIE00ODcuNDcgMzg5Ljc5IHEzIC0zIDYgMCB0NiAwIE0yMDQuNjggMzE5LjA3IHEzIC0zIDYgMCB0NiAwIE0zODUuNjUgMTY0LjA1IHEzIC0zIDYgMCB0NiAwIE00MDQuOCAxNjcuMjMgcTMgLTMgNiAwIHQ2IDAgTTMwNC45IDU2OC44NCBxMyAtMyA2IDAgdDYgMCBNMTU4LjI0IDM3Ny45NSBxMyAtMyA2IDAgdDYgMCBNMzU3LjczIDcxLjQyIHEzIC0zIDYgMCB0NiAwIE00NTYuMzEgMzQxLjg2IHEzIC0zIDYgMCB0NiAwIE0xMjEuNzYgNTMxLjk4IHEzIC0zIDYgMCB0NiAwIE0zNDQuMTMgNTUzLjExIHEzIC0zIDYgMCB0NiAwIE0yNDIuMiAyNzUuMTMgcTMgLTMgNiAwIHQ2IDAgTTM5LjEzIDI1Mi4xMSBxMyAtMyA2IDAgdDYgMCBNNDcxLjM1IDI2Ni43MSBxMyAtMyA2IDAgdDYgMCBNMTMyLjk3IDM3LjczIHEzIC0zIDYgMCB0NiAwIE00NjAuMDIgMjExLjUgcTMgLTMgNiAwIHQ2IDAgTTM3Ny4wMiAzNTYuMjUgcTMgLTMgNiAwIHQ2IDAgTTM4Ni43NSAzNjIuNDggcTMgLTMgNiAwIHQ2IDAgTTQ2OC45NyA1MjYuNyBxMyAtMyA2IDAgdDYgMCBNNDQ0LjI1IDQxOC42NiBxMyAtMyA2IDAgdDYgMCBNNzcuMyA1MTAuNCBxMyAtMyA2IDAgdDYgMCBNNDk4LjUgMTYwLjExIHEzIC0zIDYgMCB0NiAwIE0zODYuNTggMzY2LjY0IHEzIC0zIDYgMCB0NiAwIE0xMjkuMSAzNjguMDIgcTMgLTMgNiAwIHQ2IDAgTTYyLjQ1IDI1Mi45NSBxMyAtMyA2IDAgdDYgMCBNNDQ4LjAzIDU0Ni4zOSBxMyAtMyA2IDAgdDYgMCBNMTE0LjI3IDUyOC44IHEzIC0zIDYgMCB0NiAwIE0xNC4yIDk2LjUzIHEzIC0zIDYgMCB0NiAwIE0zNjUuNjUgNTc5Ljk5IHEzIC0zIDYgMCB0NiAwIE0xNS44IDQwOC41IHEzIC0zIDYgMCB0NiAwIE00NDIuNjIgNDQ1Ljc0IHEzIC0zIDYgMCB0NiAwIE03Ny4wMyAzNzguMDcgcTMgLTMgNiAwIHQ2IDAgTTY3LjQ3IDUwMC4yOCBxMyAtMyA2IDAgdDYgMCBNNDQ1LjYyIDQ5NS43IHEzIC0zIDYgMCB0NiAwIE0zNTYuNzYgOTIuNTUgcTMgLTMgNiAwIHQ2IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdmYjNjZiIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8cGF0aCBkPSJNMTAwIDgwIEwyNjAgNzAgTDI4MCAyMDAgTDEyMCAyMjAgTDEwMCA4MCBaIiBmaWxsPSIjYzhiOThhIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHN0cm9rZT0iIzhjN2I0ZiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTIyMCA0MDAgTDQwMCAzOTAgTDQyMCA1NDAgTDIzMCA1NTAgTDIyMCA0MDAgWiBNMzAwIDQzMCBMMzQwIDQzMCBMMzQwIDQ2MCBMMzAwIDQ2MCBMMzAwIDQzMCBaIiBmaWxsPSIjYzhiOThhIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHN0cm9rZT0iIzhjN2I0ZiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iNDg4IiB5PSI1ODgiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNGQ3Mzg5IiB0ZXh0LWFuY2hvcj0iZW5kIj5XZXN0ZXJuIElzbGVzPC90ZXh0Pgo8L3N2Zz4K",
+    "assets/harbor-town.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjM2MCIgdmlld0JveD0iMCAwIDEyMDAgMzYwIj4KICA8cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSIyODEiIGZpbGw9IiNkY2VjZjUiLz4KICA8cmVjdCB5PSIyODEiIHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc5IiBmaWxsPSIjNmZhM2MwIi8+CiAgPHBhdGggZD0iTTIwIDI4MSBWMTUyIEw1NSAxMjcgTDkwIDE1MiBWMjgxIFoiIGZpbGw9IiNjOTlhNmIiIHN0cm9rZT0iIzViNDYzNiIvPgogIDxwYXRoIGQ9Ik0xMTEgMjgxIFYxNTkgTDEzMyAxMzQgTDE1NSAxNTkgVjI4MSBaIiBmaWxsPSIjYzk5YTZiIiBzdHJva2U9IiM1YjQ2MzYiLz4KICA8cGF0aCBkPSJNMTg4IDI4MSBWMTg4IEwyMDkgMTYzIEwyMzAgMTg4IFYyODEgWiIgZmlsbD0iI2QyYjQ4YyIgc3Ryb2tlPSIjNWI0NjM2Ii8+CiAgPHBhdGggZD0iTTI1MyAyODEgVjE3NSBMMjk2LjUgMTUwIEwzNDAgMTc1IFYyODEgWiIgZmlsbD0iI2I1ODM1YSIgc3Ryb2tlPSIjNWI0NjM2Ii8+CiAgPHBhdGggZD0iTTM1NyAyODEgVjIxMiBMMzg1IDE4NyBMNDEzIDIxMiBWMjgxIFoiIGZpbGw9IiNiNTgzNWEiIHN0cm9rZT0iIzViNDYzNiIvPgogIDxwYXRoIGQ9Ik00MzYgMjgxIFYyMDcgTDQ1OC41IDE4MiBMNDgxIDIwNyBWMjgxIFoiIGZpbGw9IiM5YzZiNDciIHN0cm9rZT0iIzViNDYzNiIvPgogIDxwYXRoIGQ9Ik01MDAgMjgxIFYxOTIgTDUyNS41IDE2NyBMNTUxIDE5MiBWMjgxIFoiIGZpbGw9IiNjOTlhNmIiIHN0cm9rZT0iIzViNDYzNiIvPgogIDxwYXRoIGQ9Ik01ODQgMjgxIFYyMTEgTDYyNSAxODYgTDY2NiAyMTEgVjI4MSBaIiBmaWxsPSIjYzk5YTZiIiBzdHJva2U9IiM1YjQ2MzYiLz4KICA8cGF0aCBkPSJNNjk0IDI4MSBWMTg5IEw3MjUuNSAxNjQgTDc1NyAxODkgVjI4MSBaIiBmaWxsPSIjYzk5YTZiIiBzdHJva2U9IiM1YjQ2MzYiLz4KICA8cGF0aCBkPSJNNzY3IDI4MSBWMTU5IEw3OTcuNSAxMzQgTDgyOCAxNTkgVjI4MSBaIiBmaWxsPSIjYzk5YTZiIiBzdHJva2U9IiM1YjQ2MzYiLz4KICA8cGF0aCBkPSJNODYwIDI4MSBWMTQwIEw4OTYgMTE1IEw5MzIgMTQwIFYyODEgWiIgZmlsbD0iI2QyYjQ4YyIgc3Ryb2tlPSIjNWI0NjM2Ii8+CiAgPHBhdGggZD0iTTk1NCAyODEgVjE3NCBMOTc0IDE0OSBMOTk0IDE3NCBWMjgxIFoiIGZpbGw9IiM5YzZiNDciIHN0cm9rZT0iIzViNDYzNiIvPgogIDxwYXRoIGQ9Ik0xMDIwIDI4MSBWMjExIEwxMDUxIDE4NiBMMTA4MiAyMTEgVjI4MSBaIiBmaWxsPSIjYzk5YTZiIiBzdHJva2U9IiM1YjQ2MzYiLz4KICA8cGF0aCBkPSJNMTEwMiAyODEgVjIwMSBMMTEzMS41IDE3NiBMMTE2MSAyMDEgVjI4MSBaIiBmaWxsPSIjZDJiNDhjIiBzdHJva2U9IiM1YjQ2MzYiLz4KICA8cGF0aCBkPSJNNDgwIDE4MCBMNjQwIDE4MCBMNjQwIDI2MCBMNDgwIDI2MCBMNDgwIDE4MCBaIiBmaWxsPSIjZThkN2E4IiBzdHJva2U9IiM1YjQ2MzYiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxyZWN0IHg9IjE3MiIgeT0iMjYyIiB3aWR0aD0iMzYiIGhlaWdodD0iMzYiIGZpbGw9IiNlOGQ3YTgiIHN0cm9rZT0iIzViNDYzNiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHJlY3QgeD0iOTQyIiB5PSIxNDIiIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgZmlsbD0iI2U4ZDdhOCIgc3Ryb2tlPSIjNWI0NjM2IiBzdHJva2Utd2lkdGg9IjIiLz4KPC9zdmc+Cg==",
+    "assets/icons/waypoint.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAQK0lEQVR4AQEgEN/vAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACtMfv8rTH7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK0x+/ytMfv8rTH7/K0x+/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACtMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACtMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv////////////////////////////////8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACtMfv8rTH7/K0x+/ytMfv8rTH7/K0x+////////////////////////////////////////////K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7//////////////////////ytMfv8rTH7//////////////////////ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv////////////////8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv////////////////8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACtMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/////////////////ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/////////////////K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAK0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/////////////////ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/////////////////K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/wAAAAAAAAAAAAAAAAArTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+////////////K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+////////////K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8AAAAAAAAAAAArTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+////////////K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+////////////K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8AAAAAAAAAAAAAAAAAK0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/////////////////ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/////////////////K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/wAAAAAAAAAAAAAAAAAAAAAAAAAAACtMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/////////////////ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/////////////////K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv////////////////8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv////////////////8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7//////////////////////ytMfv8rTH7//////////////////////ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACtMfv8rTH7/K0x+/ytMfv8rTH7/K0x+////////////////////////////////////////////K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv////////////////////////////////8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACtMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACtMfv8rTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8rTH7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArTH7/K0x+/ytMfv8rTH7/K0x+/ytMfv8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK0x+/ytMfv8rTH7/K0x+/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACtMfv8rTH7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1jFcfYiip90AAAAASUVORK5CYII="
+  }
+}

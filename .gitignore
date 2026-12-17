@@ -3,6 +3,7 @@ dist/
 coverage/
 .atlas/
 exports/
+!examples/*/exports/
 *.log
 .DS_Store
 test-results/
