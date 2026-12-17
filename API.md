@@ -293,6 +293,17 @@ BUNDLED_FONTS · MAX_PREVIEW_SIZE = 8192 · DEFAULT_PREVIEW_SIZE = 1024
 - `renderer: "browser"` braucht das optionale Paket `playwright`, sonst `ATLAS_ARGUMENT_INVALID`.
 - Fehler: `ATLAS_MAP_UNKNOWN`, `ATLAS_REF_UNKNOWN`/`ATLAS_OBJECT_UNKNOWN` (Ausschnitt), `ATLAS_ARGUMENT_INVALID` (Optionen), `ATLAS_VALIDATION_FAILED` (Laufzeitstand nicht anwendbar).
 
+## CLI (`atlas-kartographer-tools`, implementiert in ATLAS-015)
+
+Befehle, Optionen und Exit-Codes: `docs/design/CLI.md`. Programmatisch:
+
+| Export | Beschreibung |
+|---|---|
+| `runCli(argv, io)` | führt einen Aufruf aus, `io = { stdout, stderr, cwd, stdin?, clock? }`; liefert den Exit-Code, wirft nie |
+| `EXIT`, `exitCodeOf(error)` | Exit-Codes `{ ok: 0, validation: 1, usage: 2, domain: 3, io: 4, internal: 70 }` und Zuordnung von Fehlern |
+| `COMMANDS`, `helpText()` | Befehlstabelle (Name, Kurzbeschreibung, Syntax, Optionen) und Gesamthilfe |
+| `writeProjectFromBundle(dir, bundle, { overwrite?, dryRun?, tool?, clock?, journal? })` | schreibt ein Bundle als Projektverzeichnis (Sandbox, nur geänderte Dateien, Journal `project.import`); `ATLAS_WRITE_WOULD_OVERWRITE` bei nicht leerem Ziel ohne `overwrite` |
+
 ## Renderer
 
 ```ts

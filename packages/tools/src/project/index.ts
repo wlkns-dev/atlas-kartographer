@@ -5,6 +5,7 @@
  */
 
 export * from "./project.js";
+export * from "./bundle-io.js";
 export { checkRelativePath, createSandbox, type ProjectSandbox } from "./sandbox.js";
 export { writeFileAtomic, hashFile, sha256 } from "./files.js";
 export { appendJournal, readJournal, JOURNAL_PATH, type JournalEntry } from "./journal.js";

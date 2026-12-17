@@ -70,6 +70,15 @@ for (const [path, bytes] of Object.entries(generateExampleAssets(loadExampleStat
   writeIfChanged(join(example, path), bytes);
 }
 writeIfChanged(join(example, "exports", "neutral-archipelago.bundle.json"), exampleBundleText(example, atlas));
+// Template for `atlas project init --template neutral` (tools package), without $schema.
+{
+  const bundle = JSON.parse(readFileSync(join(example, "exports", "neutral-archipelago.bundle.json"), "utf8"));
+  delete bundle.$schema;
+  writeIfChanged(
+    join(root, "packages", "tools", "templates", "neutral.bundle.json"),
+    atlas.serializeDocument("bundle", bundle),
+  );
+}
 // Offline demo referencing the browser build (run `npm run build` before opening it).
 writeIfChanged(
   join(example, "demo.html"),

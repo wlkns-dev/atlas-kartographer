@@ -16,7 +16,7 @@ export interface JournalEntry {
   readonly time: string;
   /** Who wrote: e.g. "api", "cli:object create", "mcp:atlas_batch". */
   readonly tool: string;
-  readonly action: "operations" | "asset.import" | "export" | "project.create";
+  readonly action: "operations" | "asset.import" | "export" | "project.create" | "project.import";
   readonly operations?: readonly Operation[];
   readonly revisionBefore?: string;
   readonly revisionAfter?: string;

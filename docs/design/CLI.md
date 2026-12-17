@@ -1,4 +1,6 @@
-# CLI-Entwurf (`atlas`)
+# CLI (`atlas`)
+
+**Stand:** implementiert in ATLAS-015. `atlas --help` und `atlas <befehl> --help` zeigen die gültige Syntax; Abweichungen vom Entwurf stehen am Ende.
 
 Paket: `atlas-kartographer-tools`. Die CLI enthält keine Fachlogik: Jeder Befehl wird in API-Aufrufe oder Operationen (ADR-0007) übersetzt. Die Befehle entsprechen 1:1 den MCP-Tools (`docs/mcp/MCP-VERTRAG.md`).
 
@@ -42,10 +44,11 @@ atlas position random   <map> [--seed s] [--count n] [constraints]
                --min-distance x,y:d --max-distance x,y:d --max-attempts n
 
 atlas validate [--strict]                         # warnings → Exit 1
-atlas preview <map> -o out.png [--region r | --bbox x,y,w,h] [--width 1600] [--height]
-              [--layers a,b] [--grid [step]] [--ids] [--diagnostics] [--format png|svg]
-atlas export [--format project|bundle] [--embed-assets] -o <path>
-atlas import <file> [--format bundle]
+atlas preview <map> [-o out.png] [--region r | --bbox x,y,w,h | --objects a,b] [--width 1600] [--height]
+              [--layers a,b] [--grid | --grid-step n] [--ids] [--areas] [--diagnostics] [--state file]
+              [--format png|svg] [--renderer resvg|browser]
+atlas export [--format project|bundle] [--embed-assets] [-o exports/...]
+atlas import <file> [--format bundle] [-p <zielverzeichnis>]
 atlas selftest
 ```
 
@@ -64,3 +67,18 @@ atlas selftest
 | 3 | fachlicher Fehler (nicht gefunden, Konflikt, Platzierung erschöpft) |
 | 4 | Ein-/Ausgabefehler (Datei, Rechte, Pfad außerhalb des Projekts) |
 | 70 | interner Fehler |
+
+## Umsetzung (ATLAS-015)
+
+- Code: `packages/tools/src/cli` (`runCli(argv, io)` wirft nie und liefert den Exit-Code; `bin/atlas.js` ist nur die Hülle). Jeder schreibende Befehl läuft über `ProjectDirectory.apply` mit Werkzeugkennung `cli:<befehl>` im Journal.
+- Projekt: `-p`, sonst das nächste `atlas.project.json` ab cwd aufwärts. Kein Projekt → Exit 2, nicht ladbares Projekt → Exit 1.
+- JSON-Eingaben (`--geometry`, `--polygon`, `--points`, `apply`) als Inline-JSON, Datei (relativ zu cwd) oder `-` für stdin.
+- `--dry-run` schreibt nichts (auch kein Journal), `--json` gibt genau ein Dokument aus, Fehler und Diagnosen menschenlesbar auf stderr.
+- Exit-Code-Zuordnung: `ATLAS_ARGUMENT_INVALID`, `ATLAS_SCHEMA_INVALID`, `ATLAS_ID_INVALID` → 2; `ATLAS_PATH_OUTSIDE_PROJECT`, `ATLAS_WRITE_WOULD_OVERWRITE`, `ATLAS_ASSET_MISSING`, `ATLAS_ASSET_PATH_INVALID` und Dateisystemfehler → 4; `ATLAS_INTERNAL` und Unerwartetes → 70; übrige Atlas-Fehler → 3. `position validate` (ungültig) und `position random` (erschöpft) → 3.
+
+### Abweichungen vom Entwurf
+- `--grid [step]` ist mit `node:util.parseArgs` nicht eindeutig: `--grid` (automatisch) und `--grid-step n` (fest).
+- Zusätzlich: `map delete`, `region delete`, `object query --text/--visible/--limit/--contains`, `preview --objects/--areas/--state/--renderer`, `project init --id`.
+- `export -o` nur unterhalb von `exports/` im Projekt (Sandbox). `--format project` schreibt eine kanonische Kopie nach `exports/<projekt-id>/`.
+- `import` schreibt in das Verzeichnis aus `-p` (Standard cwd), das leer sein muss (sonst `--yes`). `$schema`-Hinweise sind nicht Teil eines Bundles und fehlen danach.
+- `project init --template neutral` nutzt das mitgelieferte `templates/neutral.bundle.json` (von `npm run schemas` aus dem Beispiel erzeugt).

@@ -8,3 +8,4 @@
 export * from "./logger.js";
 export * from "./project/index.js";
 export * from "./preview/index.js";
+export * from "./cli/index.js";

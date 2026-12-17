@@ -7,3 +7,4 @@ examples/**/*.json
 schemas/**/*.json
 examples/**/demo.html
 packages/*/test/__golden__
+packages/tools/templates
