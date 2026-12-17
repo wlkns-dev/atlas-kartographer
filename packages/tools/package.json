@@ -23,8 +23,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@resvg/resvg-js": "2.6.2",
-    "atlas-kartographer": "0.1.0-alpha.0"
+    "atlas-kartographer": "0.1.0-alpha.0",
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "playwright": ">=1.40"
@@ -35,6 +37,7 @@
     }
   },
   "bin": {
-    "atlas": "bin/atlas.js"
+    "atlas": "bin/atlas.js",
+    "atlas-mcp": "bin/atlas-mcp.js"
   }
 }

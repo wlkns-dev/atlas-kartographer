@@ -35,7 +35,7 @@ Diese Reihenfolge ersetzt die des Briefs (§24 erlaubt die begründete Anpassung
 | ATLAS-013 ✅ | 0.4 | Projektdateien | Laden/Speichern, atomisches Schreiben, Sandbox, Journal, Asset-Import | 005 |
 | ATLAS-014 ✅ | 0.4 | PNG-Vorschau | resvg-Spike → Implementierung, Schrift, Diagnose-Overlay | 008, 013 |
 | ATLAS-015 ✅ | 0.4 | CLI | alle Befehle aus `docs/design/CLI.md`, Exit-Codes, `--json` | 013, 014 |
-| ATLAS-016 | 0.4 | MCP-Server | Tools, Resources, Sicherheit, Protokolltests | 013, 014 |
+| ATLAS-016 ✅ | 0.4 | MCP-Server | Tools, Resources, Sicherheit, Protokolltests | 013, 014 |
 | ATLAS-017 | 0.5 | Editor-Grundgerüst | Layout (Seitenleisten, Werkzeugleiste, Status), Projekt öffnen/speichern (File System Access API, Fallback Download/Upload) | 009, 005 |
 | ATLAS-018 | 0.5 | Editor-Werkzeuge | Auswahl, Verschieben, Marker, Linie, Polygon/Gebiet, Eigenschaften, Undo/Redo, Suche/Filter, Ebenen, Regionen, Bildimport | 017 |
 | ATLAS-019 | 0.5 | Editor-Testmodus & Validierung | isoliertes Overlay, Zufallspositionen, Bedingungen sichtbar, Validierungsliste | 018, 012 |

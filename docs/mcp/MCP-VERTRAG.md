@@ -1,4 +1,6 @@
-# MCP-Vertrag (Entwurf)
+# MCP-Vertrag
+
+**Stand:** implementiert in ATLAS-016 (`packages/tools/src/mcp`, `bin/atlas-mcp.js`). Abweichungen vom Entwurf stehen am Ende.
 
 Server: `atlas-mcp --project <dir> [--read-only] [--log-level]`. Paket `atlas-kartographer-tools`, offizielles MCP SDK.
 
@@ -33,7 +35,7 @@ Abweichungen gegenüber dem Brief, jeweils mit Begründung:
 | `atlas_map_preview` | (Datei in `.atlas/`) | – | PNG-Vorschau (siehe `docs/design/VORSCHAU.md`) |
 | `atlas_export` | ✓ (nur `exports/`) | ✓ | kanonisches Projekt oder Bundle exportieren |
 
-Zusammen sind das 19 Tools. Jedes Tool ist annotiert (`readOnlyHint`, `destructiveHint`, `idempotentHint`).
+Zusammen sind das 20 Tools (der Entwurf zählte 19). Jedes Tool ist annotiert (`readOnlyHint`, `destructiveHint`, `idempotentHint`).
 
 ## Gemeinsame Konventionen
 
@@ -93,3 +95,22 @@ Der `hint` sagt dem Agenten, wie er den Fehler korrigiert, z. B. „Known types:
 - Path-Traversal-Suite: `../`, kodierte Varianten, Symlinks, absolute Pfade, Windows-Pfade.
 - Prüfung von stdout: jede Zeile ist gültiges JSON-RPC, auch bei `--log-level debug`.
 - End-to-End-Szenario: Ein Agentenworkflow (Brief §19, Schritte 1–11) läuft als Skript gegen den Server.
+
+## Umsetzung (ATLAS-016)
+
+- `createAtlasMcpServer({ root, readOnly?, logger?, clock? })` liefert einen `McpServer` ohne Transport. `runMcpServer(argv, io)` und `bin/atlas-mcp.js` verbinden ihn mit STDIO. Das Projekt wird beim ersten Aufruf geöffnet und vor jedem Aufruf per Hash auf externe Änderungen geprüft (dann neu geladen, Log `info`).
+- Ergebnis jedes Tools: `structuredContent` = Umschlag wie oben, `content[0]` = derselbe Umschlag als JSON-Text. `atlas_map_preview` hängt das Bild als `image`-Inhalt (PNG, base64) bzw. das SVG als Text an.
+- Werkzeugkennung im Journal: `mcp:<tool>`.
+- Kein Projekt im Verzeichnis: `ATLAS_ARGUMENT_INVALID` mit Hinweis auf `atlas_project_create`. Nicht ladbar: `ATLAS_VALIDATION_FAILED` mit Diagnosen.
+- Gemeinsame Abläufe mit der CLI (Projekt anlegen, Überblick, Bildgröße, Projektkopie) liegen in `packages/tools/src/workflows.ts`.
+- Tests: In-Memory-Transport mit dem SDK-Client (alle Tools: gültig, Schemafehler, fachlicher Fehler, Dry-Run byte-identisch), Batch-Atomarität, Path-Traversal-Suite, externe Änderungen, Resources, STDIO über Streams mit `--log-level debug` (jede stdout-Zeile JSON-RPC), Agentenworkflow Brief §19 Schritte 1–11. `npm run smoke` startet zusätzlich das gebaute `atlas-mcp` als Kindprozess.
+
+### Abweichungen vom Entwurf
+- **20 Tools** statt 19 (Zählfehler im Entwurf). Ein Tool zum Anlegen von Typen gibt es nicht: Typen und Stile laufen über `atlas_batch` (`objectType.upsert`, `areaType.upsert`, `style.upsert`).
+- **Schemafehler** der Tool-Eingaben meldet das SDK selbst: `isError: true` mit Text „Input validation error …“, ohne Atlas-Umschlag. Strukturierte Fehler mit Code und Hinweis gibt es für alles, was die Schemaprüfung besteht.
+- `atlas_batch` prüft die Operationen nicht über zod, sondern mit `validateOperationBatch`. So kommen Tippfehler-Hinweise („Did you mean 'object.remove'?“) als `ATLAS_SCHEMA_INVALID` zurück.
+- **Kein Asset-Import-Tool:** Bilder müssen bereits im Projekt liegen. `atlas_region_create`/`_update` lesen die Bildgröße aus der Datei.
+- `atlas://previews/{file}` enthält die Vorschauen dieser Sitzung (höchstens 20) aus dem Speicher. Im Nur-lesen-Modus werden Vorschauen nicht nach `.atlas/previews/` geschrieben.
+- `atlas_coords_transform` rechnet Vorschaupixel über die `projection.worldToPixel` einer Vorschau (`previewProjection`), nicht über eine Dateireferenz.
+- `atlas_object_query` paginiert mit `limit` (Standard 100, max. 500) und einem undurchsichtigen `cursor`.
+- Dateisystemfehler werden als `ATLAS_INTERNAL` ohne absolute Pfade gemeldet.

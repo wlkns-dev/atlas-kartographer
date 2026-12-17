@@ -23,7 +23,7 @@ Projekt laden → (optional RuntimeState anwenden) → Kamera bestimmen → buil
 | Ebenen | Ausgewählte Ebenen ein-/ausblenden. Gebiete sind standardmäßig aus, mit `areas: true` werden sie halbtransparent gezeigt |
 | Raster | Weltkoordinatenraster mit Achsenbeschriftung und automatischer Schrittweite (1-2-5-Reihe, etwa 100 px) oder fester Schrittweite |
 | IDs | Objekt-ID als zusätzliches Label (Monospace, kontrastreich) |
-| Diagnosen | Objekte mit Validierungsbefunden werden rot bzw. orange umrandet und nummeriert, eine Legende listet die Codes |
+| Diagnosen | Objekte mit Validierungsbefunden werden rot bzw. orange umrandet und nummeriert, eine Legende listet die Codes. Befunde außerhalb des Ausschnitts stehen in `warnings` (seit ATLAS-016) |
 | Zustand | optional `runtimeState`, um dynamische Objekte zu zeigen |
 
 ## Rückgabe an Agenten (MCP)

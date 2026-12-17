@@ -34,6 +34,7 @@ export default defineConfig({
         "packages/tools/src/project/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
         "packages/tools/src/preview/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
         "packages/tools/src/cli/**": { branches: 80, lines: 90, functions: 85, statements: 90 },
+        "packages/tools/src/mcp/**": { branches: 85, lines: 90, functions: 90, statements: 90 },
         "packages/atlas/src/ops/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
         "packages/atlas/src/renderer/scene/**": { branches: 90, lines: 90, functions: 90, statements: 90 },
         "packages/atlas/src/renderer/view/**": { branches: 90, lines: 90, functions: 90, statements: 90 },

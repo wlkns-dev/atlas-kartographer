@@ -23,3 +23,5 @@
 **Konsequenzen.** Der Core bleibt abhängigkeitsfrei. Die Abhängigkeiten verteilen sich auf Tools (MCP SDK, zod, resvg) und Dev-Werkzeuge. Ein Wechsel auf ein UI-Framework für den Editor ist später möglich, ohne die Bibliothek zu berühren.
 
 **Nachtrag 2026-12-17 (ATLAS-002).** TypeScript ist auf `~6.0` gepinnt. Die aktuelle Version 7.x (nativer Compiler) wird von typescript-eslint noch nicht unterstützt (Peer-Range `<6.1`). Ein Upgrade folgt, sobald typescript-eslint TS 7 unterstützt. Die Versionen sind Vitest 5.1, ESLint 10 und Prettier 3.10.
+
+**Nachtrag 2026-12-17 (ATLAS-016).** MCP mit `@modelcontextprotocol/sdk` 1.32.2 und `zod` 4.6.7 (exakt gepinnt wie resvg). Die zod-Eingabeschemas der Tools werden mit `z.fromJSONSchema` aus `generateOperationsSchema()` abgeleitet, also aus denselben Formatdefinitionen wie `schemas/*.schema.json`. Das SDK bringt eigene Abhängigkeiten für HTTP-Transporte mit (u. a. express, hono). Sie werden für STDIO nicht geladen.

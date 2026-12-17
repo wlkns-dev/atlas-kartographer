@@ -304,6 +304,18 @@ Befehle, Optionen und Exit-Codes: `docs/design/CLI.md`. Programmatisch:
 | `COMMANDS`, `helpText()` | Befehlstabelle (Name, Kurzbeschreibung, Syntax, Optionen) und Gesamthilfe |
 | `writeProjectFromBundle(dir, bundle, { overwrite?, dryRun?, tool?, clock?, journal? })` | schreibt ein Bundle als Projektverzeichnis (Sandbox, nur geänderte Dateien, Journal `project.import`); `ATLAS_WRITE_WOULD_OVERWRITE` bei nicht leerem Ziel ohne `overwrite` |
 
+## MCP-Server (`atlas-kartographer-tools`, implementiert in ATLAS-016)
+
+Tools, Resources, Ergebnisformat und Sicherheit: `docs/mcp/MCP-VERTRAG.md`. Programmatisch:
+
+| Export | Beschreibung |
+|---|---|
+| `createAtlasMcpServer({ root, readOnly?, logger?, clock? })` | `{ server, session, tools }`: `McpServer` (offizielles SDK) für ein Projektverzeichnis, ohne Transport |
+| `runMcpServer(argv, io)` | startet `atlas-mcp` über STDIO; Exit-Code nur bei Aufruffehlern (2) oder Startfehlern (4) |
+| `TOOLS`, `MAX_BATCH_OPERATIONS`, `MAX_STORED_PREVIEWS` | Tooltabelle (Name, Beschreibung, zod-Eingabe, Annotationen) und Grenzen (500 Operationen, 20 Vorschauen) |
+| `AGENT_GUIDE` | Text von `atlas://guide` |
+| `inspectProject`, `initProject`, `exportProjectCopy`, `assetSize`, `atlasFor` | gemeinsame Abläufe von CLI und MCP (`workflows.ts`) |
+
 ## Renderer
 
 ```ts

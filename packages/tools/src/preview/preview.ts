@@ -331,6 +331,8 @@ export async function renderPreview(
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .map((e, i) => ({ n: i + 1, ...e }));
   const anchors = new Map(items.map((it) => [it.id, { x: it.bbox.x + it.bbox.width, y: it.bbox.y }]));
+  const hidden = [...codes.keys()].filter((id) => !anchors.has(id)).sort();
+  if (hidden.length) warnings.push(`findings outside the view (not numbered): ${hidden.join(", ")}`);
 
   let svg = renderSceneSvg(model);
   const overlay =

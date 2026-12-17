@@ -5,17 +5,12 @@
  * @since 0.4.0
  */
 
-import { mkdir, readFile, readdir, stat } from "node:fs/promises";
-import { basename, dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdir, readdir } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
 import {
   AtlasError,
   ATLAS_VERSION,
-  collectAssetPaths,
-  createAtlas,
-  createBundle,
   createSeededRandom,
-  hasErrors,
   readDocument,
   selfTest,
   validateOperationBatch,
@@ -35,15 +30,8 @@ import {
 } from "atlas-kartographer";
 import type { Logger } from "atlas-kartographer";
 import { previewProject } from "../preview/index.js";
-import {
-  createProject,
-  hashFile,
-  identifyImage,
-  openProject,
-  writeFileAtomic,
-  writeProjectFromBundle,
-  type ProjectDirectory,
-} from "../project/index.js";
+import { assetSize, atlasFor, exportProjectCopy, initProject, inspectProject, mapOf, uniqueId } from "../workflows.js";
+import { hashFile, writeFileAtomic, writeProjectFromBundle, type ProjectDirectory } from "../project/index.js";
 import {
   parseBool,
   parseJsonArg,
@@ -113,19 +101,6 @@ const required = (ctx: CommandContext, key: string): string => {
   return v;
 };
 
-const templatesDir = fileURLToPath(new URL("../../templates/", import.meta.url));
-
-function mapOf(project: ProjectDirectory, id: string) {
-  const map = project.state().maps.find((m) => m.id === id);
-  if (!map) {
-    throw new AtlasError("ATLAS_MAP_UNKNOWN", `Unknown map '${id}'`, {
-      details: { map: id, known: project.state().maps.map((m) => m.id) },
-      hint: "List maps with 'atlas map list'.",
-    });
-  }
-  return map;
-}
-
 /** Runs operations against the project and turns a failed result into an error. */
 async function applyOps(ctx: CommandContext, ops: readonly Operation[], result?: unknown): Promise<Outcome> {
   const project = await ctx.project();
@@ -157,14 +132,6 @@ async function applyOps(ctx: CommandContext, ops: readonly Operation[], result?:
     changes: r.changes,
     diagnostics: r.diagnostics.filter((d) => d.severity !== "info"),
   };
-}
-
-function uniqueId(project: ProjectDirectory, mapId: string, prefix: string): string {
-  const map = mapOf(project, mapId);
-  const taken = new Set([...map.objects, ...map.areas, ...map.regions].map((x) => x.id));
-  let i = 1;
-  while (taken.has(`${prefix}-${i}`)) i++;
-  return `${prefix}-${i}`;
 }
 
 async function geometryArg(ctx: CommandContext): Promise<Geometry | undefined> {
@@ -243,18 +210,6 @@ function constraintsOf(ctx: CommandContext): PlacementConstraints {
   return c as PlacementConstraints;
 }
 
-async function atlasFor(project: ProjectDirectory) {
-  const atlas = createAtlas();
-  const diagnostics = atlas.loadProject(project.state().project, project.state().maps);
-  if (hasErrors(diagnostics)) {
-    throw new AtlasError("ATLAS_VALIDATION_FAILED", "The project has validation errors; fix them first", {
-      details: { diagnostics: diagnostics.filter((d) => d.severity === "error").slice(0, 20) },
-      hint: "Run 'atlas validate'.",
-    });
-  }
-  return atlas;
-}
-
 const objectFields: Record<string, OptionSpec> = {
   name: { type: "string", description: "display name" },
   at: { type: "string", description: "x,y: point geometry" },
@@ -286,19 +241,7 @@ async function regionFields(ctx: CommandContext, project: ProjectDirectory, mapI
     if (sizeText !== undefined) {
       [width, height] = parsePoint(sizeText, "--image-size");
     } else if (image !== undefined) {
-      let bytes: Uint8Array;
-      try {
-        bytes = new Uint8Array(await readFile(await project.sandbox.resolve(asset)));
-      } catch (e) {
-        if (e instanceof AtlasError) throw e;
-        throw new AtlasError("ATLAS_ASSET_MISSING", `Asset '${asset}' does not exist`, {
-          details: { asset },
-          hint: "Add it first with 'atlas asset add <file>'.",
-        });
-      }
-      const info = identifyImage(bytes);
-      width = info?.width;
-      height = info?.height;
+      ({ width, height } = await assetSize(project, asset));
     }
     if (!(width && height)) throw usage(`Cannot read the size of '${asset}'; pass --image-size w,h`);
     let placement: Placement;
@@ -355,38 +298,16 @@ export const COMMANDS: readonly Command[] = [
       const dir = resolve(ctx.cwd, ctx.args[0]!);
       const template = str(ctx, "template") ?? "empty";
       if (template !== "empty" && template !== "neutral") throw usage("--template expects empty or neutral");
-      const slug =
-        basename(dir)
-          .toLowerCase()
-          .replace(/[^a-z0-9_-]+/g, "-")
-          .replace(/^[^a-z]+/, "")
-          .replace(/-+$/, "") || "project";
       if (ctx.dryRun)
         return { result: { root: dir, template, dryRun: true }, lines: [`would create a project in ${dir}`] };
-      await mkdir(dir, { recursive: true });
-      if (template === "neutral") {
-        const bundle = await readFile(`${templatesDir}neutral.bundle.json`, "utf8");
-        const r = await writeProjectFromBundle(dir, bundle, { tool: "cli:project init", clock: ctx.clock });
-        const name = str(ctx, "name");
-        if (name !== undefined) {
-          const opened = await openProject(dir, { clock: ctx.clock });
-          if (opened.ok)
-            await opened.project.apply([{ op: "project.update", set: { name } }], { tool: "cli:project init" });
-        }
-        return {
-          result: { root: r.root, template, files: r.files },
-          lines: [`created ${r.files.length} files in ${r.root}`],
-        };
-      }
-      const root = await createProject(dir, {
-        id: str(ctx, "id") ?? slug,
-        name: str(ctx, "name") ?? basename(dir),
+      const r = await initProject(dir, {
+        template,
+        ...(str(ctx, "id") !== undefined ? { id: str(ctx, "id")! } : {}),
+        ...(str(ctx, "name") !== undefined ? { name: str(ctx, "name")! } : {}),
         clock: ctx.clock,
+        tool: "cli:project init",
       });
-      return {
-        result: { root, template, files: ["atlas.project.json"] },
-        lines: [`created ${root}/atlas.project.json`],
-      };
+      return { result: r, lines: [`created ${r.files.length} file(s) in ${r.root}`] };
     },
   },
   {
@@ -397,32 +318,11 @@ export const COMMANDS: readonly Command[] = [
     options: {},
     async run(ctx) {
       const p = await ctx.project({ readOnly: true });
-      const { project, maps } = p.state();
-      const diagnostics = p.diagnostics();
-      const count = (s: string) => diagnostics.filter((d) => d.severity === s).length;
-      const result = {
-        root: p.root,
-        id: project.id,
-        name: project.name,
-        revision: p.revision(),
-        maps: maps.map((m) => ({
-          id: m.id,
-          name: m.name,
-          bounds: m.bounds,
-          regions: m.regions.map((r) => r.id),
-          layers: m.layers.map((l) => l.id),
-          objects: m.objects.length,
-          areas: m.areas.length,
-        })),
-        objectTypes: (project.objectTypes ?? []).map((t) => t.id),
-        areaTypes: (project.areaTypes ?? []).map((t) => t.id),
-        styles: Object.keys(project.styles ?? {}),
-        diagnostics: { errors: count("error"), warnings: count("warning"), info: count("info") },
-      };
+      const result = inspectProject(p);
       return {
         result,
         lines: [
-          `${project.name} (${project.id}) · revision ${result.revision}`,
+          `${result.name} (${result.id}) · revision ${result.revision}`,
           ...result.maps.map(
             (m) => `  map ${m.id}: ${m.objects} objects, ${m.areas} areas, regions ${m.regions.join(", ") || "-"}`,
           ),
@@ -662,7 +562,7 @@ export const COMMANDS: readonly Command[] = [
       limit: { type: "string", description: "maximum number of results" },
     },
     async run(ctx) {
-      const atlas = await atlasFor(await ctx.project({ readOnly: true }));
+      const atlas = atlasFor(await ctx.project({ readOnly: true }));
       const q: Record<string, unknown> = {};
       const types = parseList(str(ctx, "type"));
       if (types) q.types = types;
@@ -792,7 +692,7 @@ export const COMMANDS: readonly Command[] = [
       const to = required(ctx, "to");
       if (!kinds.includes(from) || !kinds.includes(to)) throw usage("--from and --to expect world, image or pixel");
       const region = required(ctx, "region");
-      const c = (await atlasFor(await ctx.project({ readOnly: true }))).map(ctx.args[0]!).coords;
+      const c = atlasFor(await ctx.project({ readOnly: true })).map(ctx.args[0]!).coords;
       const toWorld = (p: Vec2): Vec2 =>
         from === "world" ? p : from === "image" ? c.imageToWorld(region, p) : c.pixelToWorld(region, p);
       const fromWorld = (p: Vec2): Vec2 =>
@@ -814,7 +714,7 @@ export const COMMANDS: readonly Command[] = [
     args: [2, 2],
     options: constraintOptions,
     async run(ctx) {
-      const atlas = await atlasFor(await ctx.project({ readOnly: true }));
+      const atlas = atlasFor(await ctx.project({ readOnly: true }));
       const r = atlas.map(ctx.args[0]!).positions.validate(parsePoint(ctx.args[1]!), constraintsOf(ctx));
       return {
         result: r,
@@ -842,7 +742,7 @@ export const COMMANDS: readonly Command[] = [
       "min-spacing": { type: "string", description: "distance between the new positions" },
     },
     async run(ctx) {
-      const atlas = await atlasFor(await ctx.project({ readOnly: true }));
+      const atlas = atlasFor(await ctx.project({ readOnly: true }));
       const seedText = str(ctx, "seed") ?? "0";
       const seed = /^-?\d+$/.test(seedText) && Number.isSafeInteger(Number(seedText)) ? Number(seedText) : seedText;
       const count = parseNumber(str(ctx, "count") ?? "1", "--count", { integer: true, min: 1 });
@@ -1020,38 +920,16 @@ export const COMMANDS: readonly Command[] = [
         };
       }
       if (format !== "project") throw usage("--format expects bundle or project");
-      const target = str(ctx, "out") ?? `exports/${project.state().project.id}`;
-      if (!/^exports\/[^/]/.test(target)) {
-        throw new AtlasError(
-          "ATLAS_PATH_OUTSIDE_PROJECT",
-          `Exports are written under 'exports/' only, not '${target}'`,
-          { details: { target } },
-        );
-      }
-      const dir = await project.sandbox.resolve(target);
-      const bytes = new Map<string, Uint8Array>();
-      for (const path of collectAssetPaths(project.state())) {
-        try {
-          bytes.set(path, new Uint8Array(await readFile(await project.sandbox.resolve(path))));
-        } catch {
-          // createBundle reports missing assets
-        }
-      }
-      const bundle = createBundle(project.state(), { embedAssets: (p) => bytes.get(p) });
-      if (!ctx.dryRun) await mkdir(dir, { recursive: true });
-      else if (!(await stat(dir).catch(() => undefined))) {
-        return { result: { dir: target, dryRun: true }, lines: [`would write a project copy to ${target}`] };
-      }
-      const r = await writeProjectFromBundle(dir, bundle, {
+      const r = await exportProjectCopy(project, {
+        ...(str(ctx, "out") !== undefined ? { target: str(ctx, "out")! } : {}),
         overwrite: ctx.yes,
         dryRun: ctx.dryRun,
         tool: "cli:export",
         clock: ctx.clock,
-        journal: false,
       });
       return {
-        result: { dir: target, files: r.files },
-        lines: [`${ctx.dryRun ? "would write" : "wrote"} ${r.files.length} files to ${target}`],
+        result: r,
+        lines: [`${ctx.dryRun ? "would write" : "wrote"} ${r.files.length} files to ${r.dir}`],
       };
     },
   },
