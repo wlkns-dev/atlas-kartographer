@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "bad",
+  "name": "Asset path escapes project",
+  "bounds": { "x": 0, "y": 0, "width": 10, "height": 10 },
+  "regions": [
+    {
+      "id": "r",
+      "name": "R",
+      "bounds": { "x": 0, "y": 0, "width": 10, "height": 10 },
+      "background": {
+        "asset": "../../secret.png",
+        "width": 10,
+        "height": 10,
+        "placement": { "type": "rect", "bounds": { "x": 0, "y": 0, "width": 10, "height": 10 } }
+      }
+    }
+  ],
+  "layers": [{ "id": "main", "name": "Main", "order": 0 }],
+  "objects": [],
+  "areas": []
+}

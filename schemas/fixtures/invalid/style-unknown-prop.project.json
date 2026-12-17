@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "bad",
+  "name": "Unknown style property",
+  "maps": [],
+  "styles": { "s": { "marker": { "colour": "#fff" } } }
+}

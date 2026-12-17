@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "kind": "atlas-runtime-state",
+  "maps": {
+    "m": { "overrides": { "a": { "geometry": { "type": "Point", "coordinates": [0, 0] } } } }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "kind": "atlas-runtime-state",
+  "maps": {
+    "archipelago": {
+      "objects": [
+        {
+          "id": "beacon-1",
+          "type": "waypoint",
+          "name": "Signal beacon",
+          "geometry": { "type": "Point", "coordinates": [610, 420] },
+          "lifecycle": { "createdAt": 3, "expiresAt": 10 },
+          "metadata": { "placedBy": "example" }
+        }
+      ],
+      "overrides": {
+        "northhaven": { "state": "current" },
+        "southwatch": { "visible": false }
+      },
+      "layers": {}
+    }
+  }
+}

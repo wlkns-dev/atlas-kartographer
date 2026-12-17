@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas://schemas/map.schema.json",
+  "title": "Atlas map definition (maps/<id>.map.json)",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "bounds", "regions", "layers", "objects", "areas"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "bounds": {
+      "$ref": "common.schema.json#/$defs/rect",
+      "description": "Informative world bounds: initial view, fit, default placement area."
+    },
+    "parent": {
+      "type": "object",
+      "required": ["map"],
+      "additionalProperties": false,
+      "properties": {
+        "map": { "$ref": "common.schema.json#/$defs/id" },
+        "object": { "$ref": "common.schema.json#/$defs/id" }
+      }
+    },
+    "regions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/region" }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "order"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "name": { "type": "string" },
+          "order": { "type": "integer" },
+          "visible": { "type": "boolean" },
+          "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
+        }
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/mapObject" }
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "name", "geometry"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "type": { "$ref": "common.schema.json#/$defs/id" },
+          "name": { "type": "string" },
+          "geometry": { "$ref": "common.schema.json#/$defs/polygon" },
+          "visible": { "type": "boolean" },
+          "style": { "$ref": "common.schema.json#/$defs/styleRef" },
+          "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
+        }
+      }
+    },
+    "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
+  },
+  "$defs": {
+    "region": {
+      "type": "object",
+      "required": ["id", "name", "bounds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "type": "string" },
+        "bounds": { "$ref": "common.schema.json#/$defs/rect" },
+        "background": {
+          "type": "object",
+          "required": ["asset", "width", "height", "placement"],
+          "additionalProperties": false,
+          "properties": {
+            "asset": { "$ref": "common.schema.json#/$defs/assetPath" },
+            "width": { "type": "integer", "minimum": 1, "description": "Image width in pixels." },
+            "height": { "type": "integer", "minimum": 1, "description": "Image height in pixels." },
+            "opacity": { "$ref": "common.schema.json#/$defs/opacity" },
+            "placement": { "$ref": "#/$defs/placement" }
+          }
+        },
+        "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
+      }
+    },
+    "placement": {
+      "description": "Maps normalized image coordinates (u,v in [0,1]) to world coordinates.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "bounds"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "rect" },
+            "bounds": { "$ref": "common.schema.json#/$defs/rect" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "matrix"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "affine" },
+            "matrix": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 6,
+              "maxItems": 6,
+              "description": "[a, b, c, d, e, f]: x = a*u + c*v + e, y = b*u + d*v + f"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["type", "points"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "const": "controlPoints" },
+            "points": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "object",
+                "required": ["image", "world"],
+                "additionalProperties": false,
+                "properties": {
+                  "image": { "$ref": "common.schema.json#/$defs/vec2" },
+                  "world": { "$ref": "common.schema.json#/$defs/vec2" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

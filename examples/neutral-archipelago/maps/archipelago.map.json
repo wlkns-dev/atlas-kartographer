@@ -1,0 +1,347 @@
+{
+  "$schema": "../../../schemas/map.schema.json",
+  "schemaVersion": 1,
+  "id": "archipelago",
+  "name": "Archipelago",
+  "description": "World map made of two regions. The east region is an extension added later; no existing coordinate changed.",
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 1000,
+    "height": 600
+  },
+  "regions": [
+    {
+      "id": "east",
+      "name": "Eastern Reach (extension)",
+      "bounds": {
+        "x": 500,
+        "y": 0,
+        "width": 500,
+        "height": 600
+      },
+      "background": {
+        "asset": "assets/archipelago-east.svg",
+        "width": 500,
+        "height": 600,
+        "placement": {
+          "type": "affine",
+          "matrix": [
+            500,
+            0,
+            0,
+            600,
+            500,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "id": "west",
+      "name": "Western Isles",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 500,
+        "height": 600
+      },
+      "background": {
+        "asset": "assets/archipelago-west.svg",
+        "width": 500,
+        "height": 600,
+        "placement": {
+          "type": "rect",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 500,
+            "height": 600
+          }
+        }
+      }
+    }
+  ],
+  "layers": [
+    {
+      "id": "areas",
+      "name": "Areas",
+      "order": 0,
+      "visible": true
+    },
+    {
+      "id": "paths",
+      "name": "Paths",
+      "order": 1,
+      "visible": true
+    },
+    {
+      "id": "places",
+      "name": "Places",
+      "order": 2,
+      "visible": true
+    }
+  ],
+  "objects": [
+    {
+      "id": "eastport",
+      "type": "settlement",
+      "name": "Eastport",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          760,
+          250
+        ]
+      },
+      "region": "east"
+    },
+    {
+      "id": "northhaven",
+      "type": "settlement",
+      "name": "Northhaven",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          180,
+          140
+        ]
+      },
+      "links": [
+        {
+          "rel": "detail",
+          "map": "harbor-town"
+        }
+      ],
+      "metadata": {
+        "population": 1200
+      }
+    },
+    {
+      "id": "route-north-east",
+      "type": "path",
+      "name": "Northhaven – Eastport",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            180,
+            140
+          ],
+          [
+            420,
+            200
+          ],
+          [
+            760,
+            250
+          ]
+        ]
+      }
+    },
+    {
+      "id": "southwatch",
+      "type": "settlement",
+      "name": "Southwatch",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          300,
+          470
+        ]
+      }
+    }
+  ],
+  "areas": [
+    {
+      "id": "isle-east",
+      "type": "land",
+      "name": "Eastern Isle",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              700,
+              180
+            ],
+            [
+              860,
+              200
+            ],
+            [
+              880,
+              330
+            ],
+            [
+              720,
+              340
+            ],
+            [
+              700,
+              180
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "isle-north",
+      "type": "land",
+      "name": "North Isle",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              100,
+              80
+            ],
+            [
+              260,
+              70
+            ],
+            [
+              280,
+              200
+            ],
+            [
+              120,
+              220
+            ],
+            [
+              100,
+              80
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "isle-south",
+      "type": "land",
+      "name": "South Isle",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              220,
+              400
+            ],
+            [
+              400,
+              390
+            ],
+            [
+              420,
+              540
+            ],
+            [
+              230,
+              550
+            ],
+            [
+              220,
+              400
+            ]
+          ],
+          [
+            [
+              300,
+              430
+            ],
+            [
+              340,
+              430
+            ],
+            [
+              340,
+              460
+            ],
+            [
+              300,
+              460
+            ],
+            [
+              300,
+              430
+            ]
+          ]
+        ]
+      },
+      "metadata": {
+        "note": "Contains a lagoon (hole)."
+      }
+    },
+    {
+      "id": "reef",
+      "type": "hazard",
+      "name": "Reef",
+      "visible": true,
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              380,
+              150
+            ],
+            [
+              560,
+              150
+            ],
+            [
+              560,
+              300
+            ],
+            [
+              380,
+              300
+            ],
+            [
+              380,
+              150
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "storm-belt",
+      "type": "hazard",
+      "name": "Storm belt",
+      "visible": true,
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              650,
+              300
+            ],
+            [
+              800,
+              300
+            ],
+            [
+              800,
+              420
+            ],
+            [
+              650,
+              420
+            ],
+            [
+              650,
+              300
+            ]
+          ]
+        ]
+      },
+      "metadata": {
+        "note": "Overlaps isle-east on purpose."
+      }
+    }
+  ]
+}

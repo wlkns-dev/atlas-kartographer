@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas://schemas/project.schema.json",
+  "title": "Atlas project definition (atlas.project.json)",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "maps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "maps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "file"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "file": { "$ref": "common.schema.json#/$defs/assetPath" }
+        }
+      }
+    },
+    "objectTypes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "geometry"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "geometry": {
+            "type": "array",
+            "items": { "$ref": "common.schema.json#/$defs/geometryType" },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "defaultLayer": { "$ref": "common.schema.json#/$defs/id" },
+          "style": { "$ref": "common.schema.json#/$defs/styleRef" },
+          "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
+        }
+      }
+    },
+    "areaTypes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "style": { "$ref": "common.schema.json#/$defs/styleRef" },
+          "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
+        }
+      }
+    },
+    "styles": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/style" }
+    },
+    "metadata": { "$ref": "common.schema.json#/$defs/metadata" }
+  }
+}

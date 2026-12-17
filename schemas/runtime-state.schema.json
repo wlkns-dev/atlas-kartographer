@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atlas://schemas/runtime-state.schema.json",
+  "title": "Atlas runtime state (dynamic overlay snapshot)",
+  "type": "object",
+  "required": ["schemaVersion", "kind", "maps"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+    "kind": { "const": "atlas-runtime-state" },
+    "maps": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "objects": {
+            "type": "array",
+            "items": { "$ref": "common.schema.json#/$defs/mapObject" },
+            "description": "Dynamic objects (origin = dynamic)."
+          },
+          "overrides": {
+            "type": "object",
+            "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "visible": { "type": "boolean" },
+                "interactive": { "type": "boolean" },
+                "state": { "type": ["string", "null"] },
+                "style": { "$ref": "common.schema.json#/$defs/styleRef" }
+              }
+            },
+            "description": "Presentation overrides for static objects. Geometry and type cannot be overridden."
+          },
+          "layers": {
+            "type": "object",
+            "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": { "visible": { "type": "boolean" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

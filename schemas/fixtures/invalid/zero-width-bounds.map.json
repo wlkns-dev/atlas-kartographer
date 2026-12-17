@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "bad",
+  "name": "Zero width bounds",
+  "bounds": { "x": 0, "y": 0, "width": 0, "height": 10 },
+  "regions": [],
+  "layers": [{ "id": "main", "name": "Main", "order": 0 }],
+  "objects": [],
+  "areas": []
+}

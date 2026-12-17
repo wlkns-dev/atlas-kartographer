@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "Bad ID",
+  "name": "Uppercase and space in id",
+  "bounds": { "x": 0, "y": 0, "width": 10, "height": 10 },
+  "regions": [],
+  "layers": [{ "id": "main", "name": "Main", "order": 0 }],
+  "objects": [],
+  "areas": []
+}

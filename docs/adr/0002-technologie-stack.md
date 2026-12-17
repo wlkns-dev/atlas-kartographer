@@ -1,0 +1,23 @@
+# ADR-0002 · Technologie-Stack
+
+**Status:** Vorgeschlagen
+
+**Kontext.** Der Brief schlägt TypeScript, SVG, Node.js, das offizielle MCP SDK, Vitest und Playwright vor. Die Prüfkriterien sind Gold-&-Gischt-Kompatibilität, Offline-Build, Headless-Betrieb und wenige Abhängigkeiten.
+
+**Entscheidung.**
+
+| Bereich | Wahl | Begründung |
+|---|---|---|
+| Sprache | TypeScript (strict), ES2022, ESM | Typen sind zugleich API-Dokumentation |
+| Laufzeit Tools | Node.js ≥ 20 LTS (CI: 20 und 22) | Vom MCP SDK unterstützt |
+| Core-Abhängigkeiten | **keine** | Offline, auditierbar, einbettbar |
+| Schema-Validierung | Eigener Validator im Core, erzeugt aus TypeScript-Typen + Prüfregeln. JSON-Schemas (Draft 2020-12) sind der veröffentlichte Vertrag. **Ajv** nur als devDependency für Vertragstests | Ajv würde den Browser-Build um ca. 120 KB vergrößern. Validierungslogik bleibt an einer Stelle (Core) |
+| Renderer | SVG + DOM, kein UI-Framework | SVG skaliert verlustfrei und ist headless rasterisierbar (ADR-0005) |
+| Editor | Vanilla TypeScript + Vite (nur Dev/Build) | Kein Laufzeit-Framework, schneller Dev-Server |
+| Bundling | esbuild (ESM + IIFE), `tsc` für Typdeklarationen | Eine kleine Abhängigkeit, reproduzierbar |
+| MCP | `@modelcontextprotocol/sdk` + `zod` (vom SDK gefordert) | Offizielles SDK, STDIO jetzt, Streamable HTTP später |
+| Vorschau | `@resvg/resvg-js` (ADR-0006) | Kein Browser nötig |
+| Tests | Vitest (+ v8-Coverage), Playwright für Renderer/Editor | Wie im Brief |
+| Lint/Format | ESLint (typescript-eslint) + Prettier | Standard, geringe Einarbeitung |
+
+**Konsequenzen.** Der Core bleibt abhängigkeitsfrei. Die Abhängigkeiten verteilen sich auf Tools (MCP SDK, zod, resvg) und Dev-Werkzeuge. Ein Wechsel auf ein UI-Framework für den Editor ist später möglich, ohne die Bibliothek zu berühren.

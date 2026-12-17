@@ -1,0 +1,187 @@
+# Atlas – Öffentliche API (Entwurf v0)
+
+Status: **Entwurf zur Freigabe (ATLAS-001)**. Es ist noch nichts implementiert. Die Signaturen sind der Vertrag, gegen den ab v0.1 Vertragstests geschrieben werden.
+Grundlagen: ADR-0003 bis ADR-0011. Datenformate: `docs/design/DATENMODELL.md`, `schemas/`.
+
+## Einstiegspunkte
+
+| Import | Umgebung | Inhalt |
+|---|---|---|
+| `atlas-kartographer` | überall | `createAtlas`, Typen, Geometrie, Koordinaten, Validierung, Operationen, Zufall, Fehler |
+| `atlas-kartographer/renderer` | Szene: überall, View: Browser | `buildScene`, `createMapView`, Stiltypen |
+| `window.Atlas` (IIFE) | Browser | beides zusammen |
+| `atlas-kartographer-tools` | Node | `openProject`, `saveProject`, `renderPreview`, `createAtlasMcpServer`, CLI |
+
+## Atlas-Instanz
+
+```ts
+const atlas = createAtlas({
+  random?: RandomSource,          // Standard: createSeededRandom(0)
+  logger?: Logger | null,         // Standard: silent
+});
+
+// Projekt / Karten registrieren
+atlas.loadProject(project: ProjectDefinition, maps: MapDefinition[]): Diagnostic[]
+atlas.loadBundle(bundle: AtlasBundle | string): Diagnostic[]
+atlas.registerMap(map: MapDefinition): Diagnostic[]   // wirft ATLAS_ID_DUPLICATE
+atlas.unregisterMap(mapId: string): void              // verwirft auch das Overlay der Karte
+atlas.listMaps(): MapSummary[]
+atlas.map(mapId: string): MapHandle                   // wirft ATLAS_MAP_UNKNOWN
+atlas.types: { objects: ObjectTypeDefinition[], areas: AreaTypeDefinition[] }
+
+atlas.on(event, listener): Unsubscribe                // Modellereignisse, siehe unten
+atlas.runtime: RuntimeApi
+atlas.exportProject(): { project: ProjectDefinition, maps: MapDefinition[] }   // Definitionen, kanonisch
+atlas.selfTest(): SelfTestReport
+```
+
+## MapHandle
+
+```ts
+interface MapHandle {
+  readonly id: string;
+  definition(): Readonly<MapDefinition>;
+
+  regions: {
+    list(): Region[];  get(id): Region | undefined;
+    at(point: Vec2): Region[];                         // Regionen, deren Bounds den Punkt enthalten
+  };
+  layers: {
+    list(): Layer[];
+    setVisible(layerId, visible): void;                // Laufzeit-Override
+  };
+  objects: {
+    get(id): MapObject | undefined;                    // zusammengeführte Sicht
+    query(q: ObjectQuery): MapObject[];
+    create(input: ObjectInput): MapObject;             // dynamisch (Overlay)
+    upsert(input: ObjectInput): MapObject;             // dynamisch, ersetzt gleiche ID
+    update(id, patch: ObjectPatch): MapObject;         // dynamisch: alles, statisch: nur Darstellungszustand
+    move(id, to: Vec2 | Geometry): MapObject;          // nur dynamisch, sonst ATLAS_OBJECT_STATIC_IMMUTABLE
+    remove(id): void;                                  // nur dynamisch
+    setVisible(id, visible): void;
+    setInteractive(id, interactive): void;
+    setState(id, state: string | null): void;
+  };
+  areas: {
+    list(filter?: { types?: string[] }): Area[];
+    get(id): Area | undefined;
+    at(point: Vec2, filter?): Area[];                  // alle überlappenden Gebiete
+    contains(areaId, point): boolean;
+  };
+  coords: {
+    imageToWorld(regionId, uv: Vec2): Vec2;
+    worldToImage(regionId, p: Vec2): Vec2;
+    pixelToWorld(regionId, px: Vec2): Vec2;            // Bildpixel des Regionsbildes
+    worldToPixel(regionId, p: Vec2): Vec2;
+  };
+  positions: {
+    validate(p: Vec2, c: PlacementConstraints): PositionCheck;
+    random(c: PlacementConstraints, o?: { random?: RandomSource; maxAttempts?: number }): PlacementResult;
+    randomMany(n, c, o?): PlacementResult[];           // berücksichtigt gegenseitigen Mindestabstand
+  };
+}
+```
+
+### ObjectQuery
+
+```ts
+{ types?: string[]; layers?: string[]; regions?: string[];
+  origin?: 'static' | 'dynamic' | 'any';               // Standard any
+  visible?: boolean;
+  within?: { circle: { center: Vec2; radius: number } }
+         | { area: string } | { areaType: string } | { bbox: Rect } | { polygon: Vec2[] };
+  text?: string;                                       // Name/ID enthält (case-insensitive)
+  sort?: 'id' | 'distance';                            // distance nur mit circle
+  limit?: number; }
+```
+Linien und Polygone zählen als „innerhalb“, wenn **irgendein Teil** den Bereich schneidet. Wahlweise gilt `mode: 'intersects' | 'contains'`.
+
+### PlacementConstraints
+
+```ts
+{ bounds?: Rect;                                       // Standard: map.bounds
+  regions?: string[];
+  inAreas?: string[];  inAreaTypes?: string[];         // ODER-verknüpft innerhalb, UND zwischen Feldern
+  notInAreas?: string[]; notInAreaTypes?: string[];
+  minDistanceToObjects?: { distance: number; types?: string[]; origin?: 'static'|'dynamic'|'any' };
+  minDistanceTo?: { point: Vec2; distance: number }[];
+  maxDistanceTo?: { point: Vec2; distance: number }[];
+  predicate?: (p: Vec2, map: MapHandle) => boolean;    // nur API, nicht CLI/MCP
+}
+PositionCheck   = { valid: boolean; checks: { constraint: string; ok: boolean; detail?: unknown }[] }
+PlacementResult = { ok: true; position: Vec2; attempts: number }
+                | { ok: false; error: 'ATLAS_PLACEMENT_EXHAUSTED'; attempts: number; rejectedBy: Record<string, number> }
+```
+Algorithmus: Rejection Sampling im Schnitt aus Bounds, Regionen und den Bounding-Boxen von `inAreas`/`maxDistanceTo`. Zwei Zufallszüge pro Kandidat, deterministisch (ADR-0010).
+
+## Laufzeit (`atlas.runtime`)
+
+```ts
+snapshot(): RuntimeState                               // nur Overlay, kanonisch
+restore(state: RuntimeState): Diagnostic[]             // ersetzt Overlay vollständig
+clear(mapId?): void
+expire(now: number): string[]                          // entfernt Objekte mit expiresAt <= now, liefert IDs
+```
+
+## Modellereignisse
+
+`object:created | object:updated | object:removed | object:expired | layer:visibility | map:registered | map:unregistered | runtime:restored`.
+Payload `{ map, id?, object?, previous? }`. Die Ereignisse werden **synchron** nach der Änderung ausgelöst. Wirft ein Listener, wird der Fehler geloggt und die Weitergabe an die übrigen Listener nicht abgebrochen.
+
+## Operationen (Definitionen bearbeiten, Tools und Editor)
+
+```ts
+applyOperations(state: ProjectState, ops: Operation[], o?: { dryRun?: boolean; validate?: 'errors'|'none' }): OperationResult
+// Operation: project.update | type.upsert | type.remove | style.upsert
+//          | map.create | map.update | map.remove
+//          | region.create | region.update | region.remove
+//          | layer.create | layer.update | layer.remove
+//          | object.create | object.update | object.remove
+//          | area.create | area.update | area.remove
+OperationResult = { ok: true; state; changes: Change[]; inverse: Operation[]; diagnostics; revision }
+                | { ok: false; error: AtlasErrorJson; failedIndex: number; diagnostics }
+```
+
+## Validierung, Import und Export
+
+```ts
+validateProject(state: ProjectState, o?: { assets?: AssetResolver }): Diagnostic[]
+validateRuntimeState(state, atlas): Diagnostic[]
+serialize(def): string                                 // kanonisches JSON (ADR-0009)
+migrate(json: unknown): { value; from: number; to: number; diagnostics }
+createBundle(state, o?: { embedAssets?: AssetResolver }): AtlasBundle
+```
+
+## Renderer
+
+```ts
+buildScene(input: { atlas: Atlas; map: string; camera: Camera; viewport: Size;
+                    style?: StyleSheet; options?: SceneOptions }): string   // SVG
+// SceneOptions: layers, showAreas, grid, showIds, diagnostics, highlight, assetResolver
+
+const view = createMapView(container: HTMLElement, atlas, {
+  map: string; style?: StyleSheet; camera?: Partial<Camera>;
+  minZoom?; maxZoom?; constrain?: 'bounds' | 'none';
+  interaction?: { pan?: boolean; zoom?: boolean; keyboard?: boolean; select?: boolean };
+  assets?: AssetResolver;                              // Pfad → URL/Data-URI
+});
+view.on('hover' | 'focus' | 'select' | 'activate' | 'camera', listener): Unsubscribe
+view.setMap(id) · view.setStyle(s) · view.select(id | null) · view.getSelection()
+view.centerOn(p, zoom?) · view.zoomTo(z, anchor?) · view.fit(target?: 'map'|Rect|{region}|{objects}) · view.reset()
+view.getCamera() · view.screenToWorld(p) · view.worldToScreen(p)
+view.refresh() · view.destroy()
+```
+Der View hört auf Modellereignisse und aktualisiert nur betroffene Knoten. Interaktionsereignisse lösen keine Aktionen aus, der Konsument entscheidet.
+
+## Zufall, Logging, Fehler
+
+```ts
+createSeededRandom(seed: number | string): SeededRandom   // next(), getState(), setState()
+interface RandomSource { next(): number }                 // [0, 1)
+interface Logger { debug; info; warn; error }             // (msg: string, ctx?: object) => void
+class AtlasError extends Error { code: AtlasErrorCode; details?: object }
+```
+
+## Fehlercode-Katalog (initial)
+
+`ATLAS_SCHEMA_INVALID`, `ATLAS_SCHEMA_VERSION_UNSUPPORTED`, `ATLAS_ID_INVALID`, `ATLAS_ID_DUPLICATE`, `ATLAS_REF_UNKNOWN`, `ATLAS_MAP_UNKNOWN`, `ATLAS_OBJECT_UNKNOWN`, `ATLAS_OBJECT_STATIC_IMMUTABLE`, `ATLAS_GEOMETRY_INVALID`, `ATLAS_GEOMETRY_TYPE_NOT_ALLOWED`, `ATLAS_REGION_PLACEMENT_SINGULAR`, `ATLAS_PLACEMENT_EXHAUSTED`, `ATLAS_REVISION_CONFLICT`, `ATLAS_ASSET_MISSING`, `ATLAS_ASSET_PATH_INVALID`, `ATLAS_PATH_OUTSIDE_PROJECT`, `ATLAS_WRITE_WOULD_OVERWRITE`, `ATLAS_INTERNAL`.
