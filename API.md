@@ -10,7 +10,7 @@ Grundlagen: ADR-0003 bis ADR-0011. Datenformate: `docs/design/DATENMODELL.md`, `
 | `atlas-kartographer` | überall | `createAtlas`, Typen, Geometrie, Koordinaten, Validierung, Operationen, Zufall, Fehler |
 | `atlas-kartographer/renderer` | Szene: überall, View: Browser | `buildScene`, `createMapView`, Stiltypen |
 | `window.Atlas` (IIFE, `dist/atlas.iife[.min].js`) | Browser, auch ohne npm | Bibliothek wie `atlas-kartographer`, Renderer unter `Atlas.renderer` |
-| `atlas-kartographer-tools` | Node | `openProject`, `saveProject`, `renderPreview`, `createAtlasMcpServer`, CLI |
+| `atlas-kartographer-tools` | Node | `openProject`, `createProject` (ATLAS-013), `renderPreview`, `createAtlasMcpServer`, CLI |
 
 ## Atlas-Instanz (implementiert in ATLAS-011)
 
@@ -232,6 +232,38 @@ AtlasBundle = { $schema?; schemaVersion: 1; format: "atlas-bundle";
                 project; maps: MapDefinition[]; assets?: Record<path, "data:image/...;base64,..."> }
 ```
 Kanonisch schreiben mit `serializeDocument("bundle", bundle)`. Schema: `schemas/bundle.schema.json`. Unterstützte Bildtypen: svg, png, webp, jpg/jpeg, gif.
+
+## Projektdateien (`atlas-kartographer-tools`, implementiert in ATLAS-013)
+
+```ts
+createProject(dir, { id, name, description?, clock?, journal? }): Promise<string>
+// nur in leerem Verzeichnis (versteckte Einträge wie .git erlaubt), sonst ATLAS_WRITE_WOULD_OVERWRITE
+
+openProject(dir, { logger?, clock?, readOnly?, journal? = true }):
+  Promise<{ ok: true; project: ProjectDirectory; diagnostics } | { ok: false; diagnostics }>
+// scheitert nur an fehlender/kaputter Projektdatei, kaputten oder fehlenden Kartendateien, Pfaden außerhalb;
+// fehlende Assets u. Ä. sind Diagnosen
+
+interface ProjectDirectory {
+  root; sandbox; readOnly;
+  state(): ProjectState; revision(): string; diagnostics(): Diagnostic[];
+  externalChanges(): Promise<string[]>;             // Dateien, die seit Laden/Schreiben extern geändert wurden
+  reload(): Promise<Diagnostic[]>;                  // bei Fehler bleibt der alte Stand
+  apply(ops, { dryRun?, expectedRevision?, validate?, tool? }): Promise<OperationResult & { files: string[] }>;
+  importAsset({ from, to? = "assets/<name>", allowExternal?, overwrite?, maxBytes? = 50 MB, dryRun?, tool? }): Promise<ImportedAsset>;
+  exportBundle({ file: "exports/*.json", embedAssets?, overwrite?, dryRun?, tool? }): Promise<ExportResult>;
+}
+```
+
+Regeln:
+- **Schreiben** nur über Operationen. Geschrieben werden nur geänderte Dateien, kanonisch, je Datei atomar (temporäre Datei, `fsync`, `rename`), Kartendateien vor `atlas.project.json`. Neue Karten erhalten `maps/<id>.map.json`, entfernte Karten verlieren ihre Datei. Schreibvorgänge einer Instanz laufen nacheinander.
+- **Externe Änderungen:** Vor dem Schreiben wird der Hash jeder betroffenen Datei mit dem Stand beim Laden verglichen. Abweichung → `ATLAS_REVISION_CONFLICT`, nichts wird geschrieben; `reload()` und erneut anwenden.
+- **Sandbox** (`checkRelativePath`, `createSandbox`): nur projektrelative Pfade mit `/`. Abgelehnt (`ATLAS_PATH_OUTSIDE_PROJECT`): leer, absolut, Laufwerksbuchstaben, Backslash, Steuerzeichen/NUL, `.`/`..`-Segmente auch prozentkodiert, Symlinks, die aus dem Projekt führen. Das gilt auch für Kartendateien und Assets aus `atlas.project.json`.
+- **Asset-Import:** Ziel unter `assets/`, Typen png, jpg/jpeg, webp, svg. Der Inhalt muss zur Endung passen (`ATLAS_ASSET_PATH_INVALID`); Abmessungen werden gelesen. SVG mit Skripten, Event-Handlern, `javascript:` oder `foreignObject` wird abgelehnt, externe Verweise erscheinen als Warnung. Quelle nur im Projekt; `allowExternal` ist für die CLI gedacht, nie für MCP. Bestehende Ziele mit anderem Inhalt brauchen `overwrite`.
+- **Export:** nur nach `exports/*.json`. Bestehende Dateien mit anderem Inhalt brauchen `overwrite` (`ATLAS_WRITE_WOULD_OVERWRITE`), gleicher Inhalt wird nicht neu geschrieben.
+- **Journal:** `.atlas/journal.jsonl`, eine Zeile je Schreibvorgang `{ time, tool, action, operations?, revisionBefore?, revisionAfter?, files }` (`readJournal` überspringt eine abgerissene letzte Zeile).
+- **Nur lesen:** `readOnly` lehnt Schreibvorgänge mit `ATLAS_ARGUMENT_INVALID` ab; Dry-Runs bleiben erlaubt.
+- Atomar ist jede einzelne Datei, nicht ein Satz mehrerer Dateien: Bricht der Prozess zwischen zwei Dateien ab, meldet das nächste Öffnen die Unstimmigkeit als Diagnose.
 
 ## Renderer
 

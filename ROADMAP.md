@@ -32,7 +32,7 @@ Diese Reihenfolge ersetzt die des Briefs (§24 erlaubt die begründete Anpassung
 | ATLAS-010 ✅ | 0.2 | Distribution & Demo | ESM + IIFE, Größenbudget, Offline-Demo (`examples/neutral-archipelago/demo.html`) | 009 |
 | ATLAS-011 ✅ | 0.3 | Overlay & Objekt-API | dynamische Objekte, Overrides, Ereignisse, Snapshot/Restore, Expire | 005 |
 | ATLAS-012 ✅ | 0.3 | Abfragen & Platzierung | Query-Engine, Positionsprüfung, Rejection Sampling, Golden-Tests, ggf. Raster-Index | 003, 011 |
-| ATLAS-013 | 0.4 | Projektdateien | Laden/Speichern, atomisches Schreiben, Sandbox, Journal, Asset-Import | 005 |
+| ATLAS-013 ✅ | 0.4 | Projektdateien | Laden/Speichern, atomisches Schreiben, Sandbox, Journal, Asset-Import | 005 |
 | ATLAS-014 | 0.4 | PNG-Vorschau | resvg-Spike → Implementierung, Schrift, Diagnose-Overlay | 008, 013 |
 | ATLAS-015 | 0.4 | CLI | alle Befehle aus `docs/design/CLI.md`, Exit-Codes, `--json` | 013, 014 |
 | ATLAS-016 | 0.4 | MCP-Server | Tools, Resources, Sicherheit, Protokolltests | 013, 014 |
