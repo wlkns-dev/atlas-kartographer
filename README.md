@@ -37,6 +37,14 @@ npm run build
 
 Danach `examples/neutral-archipelago/demo.html` im Browser öffnen (per `file://`, ohne Server). Eine vollständig eigenständige Fassung mit eingebetteter Bibliothek liegt nach dem Build unter `packages/atlas/dist/demo/neutral-archipelago.html`.
 
+## Editor
+
+```bash
+npm run editor
+```
+
+Startet den Editor unter http://127.0.0.1:5180/. Nach `npm run build` liegt er als einzelne Datei unter `packages/editor/dist/index.html`. Ordner öffnen und speichern geht in Chromium-Browsern, sonst über Bundle-Upload und -Download ([`docs/design/EDITOR.md`](docs/design/EDITOR.md)).
+
 ## Einbinden ohne npm
 
 `packages/atlas/dist/atlas.iife.min.js` ist eine einzelne Datei mit dem globalen `Atlas` (ca. 28 KB gzip). Sie kann per `<script src>` geladen oder direkt in eine HTML-Datei eingebettet werden. Version, Größe und SHA-256 stehen in `dist/manifest.json`.

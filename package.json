@@ -2,14 +2,14 @@
   "name": "atlas-kartographer-workspace",
   "version": "0.1.0-alpha.0",
   "private": true,
-  "description": "Atlas – standalone, AI-ready 2D map framework for games (workspace root)",
+  "description": "Atlas \u2013 standalone, AI-ready 2D map framework for games (workspace root)",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "npm run build -w atlas-kartographer && npm run build -w atlas-kartographer-tools",
-    "typecheck": "npm run typecheck -w atlas-kartographer && npm run typecheck -w atlas-kartographer-tools",
+    "build": "npm run build -w atlas-kartographer && npm run build -w atlas-kartographer-tools && npm run build -w atlas-kartographer-editor",
+    "typecheck": "npm run typecheck -w atlas-kartographer && npm run typecheck -w atlas-kartographer-tools && npm run typecheck -w atlas-kartographer-editor",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -18,7 +18,8 @@
     "check": "node scripts/check-schemas.mjs",
     "ci": "npm run format:check && npm run lint && npm run typecheck && npm run check && npm run test:coverage && npm run build && npm run smoke",
     "smoke": "node packages/tools/bin/atlas.js selftest && node packages/tools/bin/atlas.js -p examples/neutral-archipelago validate --strict && node scripts/mcp-smoke.mjs",
-    "schemas": "npm run build -w atlas-kartographer && node scripts/sync-data.mjs"
+    "schemas": "npm run build -w atlas-kartographer && node scripts/sync-data.mjs",
+    "editor": "npm run dev -w atlas-kartographer-editor"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

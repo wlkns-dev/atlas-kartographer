@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "types": [],
+    "noEmit": true,
+    "paths": {
+      "atlas-kartographer": ["../atlas/src/index.ts"],
+      "atlas-kartographer/renderer": ["../atlas/src/renderer/index.ts"]
+    },
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true
+  },
+  "include": ["src"],
+  "//": "Typecheck against atlas sources; the esbuild build (scripts/build.mjs) bundles them."
+}

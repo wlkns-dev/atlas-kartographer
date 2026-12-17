@@ -13,7 +13,7 @@ const importBan = (patterns, message) => ({
 });
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "coverage/**", "node_modules/**", "**/*.d.ts"] },
+  { ignores: ["**/dist/**", "coverage/**", "node_modules/**", "**/*.d.ts", "**/.atlas/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
