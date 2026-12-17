@@ -15,6 +15,7 @@ Eigenständiges, KI-fähiges 2D-Kartenframework für Spiele: Kartenmodell, Koord
 | Datenmodell, Koordinaten, CLI, Vorschau | [docs/design/](docs/design/) |
 | JSON-Schemas | [schemas/](schemas/) |
 | MCP-Vertrag | [docs/mcp/MCP-VERTRAG.md](docs/mcp/MCP-VERTRAG.md) |
+| Agenten-Skill und Beispieltranskript | [docs/mcp/SKILL.md](docs/mcp/SKILL.md), [docs/mcp/TRANSCRIPT.md](docs/mcp/TRANSCRIPT.md) |
 | Gold & Gischt: Analyse, Integrationsvertrag | [docs/integration/](docs/integration/) |
 | Roadmap, Arbeitspakete | [ROADMAP.md](ROADMAP.md) |
 | Tests, Quality Gates | [docs/testing/](docs/testing/) |

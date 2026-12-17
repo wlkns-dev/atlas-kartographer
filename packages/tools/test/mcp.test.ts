@@ -7,6 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { AGENT_GUIDE, createAtlasMcpServer, MAX_STORED_PREVIEWS, runMcpServer, TOOLS } from "../src/index.js";
+import { skillBody } from "../../../scripts/lib/agent-guide.mjs";
 
 const example = fileURLToPath(new URL("../../../examples/neutral-archipelago", import.meta.url));
 const fixedClock = () => new Date("2026-12-17T12:00:00.000Z");
@@ -109,6 +110,7 @@ describe("mcp: server setup", () => {
     const missing = await call("atlas_project_inspect");
     expect(missing).toMatchObject({ ok: false, isError: true, error: { code: "ATLAS_ARGUMENT_INVALID" } });
     expect(missing.error!.hint).toContain("atlas_project_create");
+    expect(JSON.stringify(missing)).not.toContain(d); // no absolute paths towards the client
     const created = await call("atlas_project_create", { name: "World", id: "world" });
     expect(created.ok).toBe(true);
     expect((await call("atlas_project_inspect")).result).toMatchObject({ id: "world", name: "World", maps: [] });
@@ -665,6 +667,11 @@ describe("mcp: resources", () => {
     expect(schema.$schema).toContain("json-schema.org");
     expect(JSON.parse((await read("atlas://validation")).text as string).diagnostics).toEqual([]);
     expect((await read("atlas://guide")).text).toBe(AGENT_GUIDE);
+    // The guide is the agent skill (docs/mcp/SKILL.md) without its front matter.
+    const skill = await readFile(fileURLToPath(new URL("../../../docs/mcp/SKILL.md", import.meta.url)), "utf8");
+    expect(skill.startsWith("---\nname: atlas-maps\n")).toBe(true);
+    expect(AGENT_GUIDE).toBe(skillBody(skill));
+    for (const tool of TOOLS) expect(AGENT_GUIDE, `skill mentions ${tool.name}`).toContain(tool.name);
     await expect(read("atlas://schemas/nope")).rejects.toThrow(/Unknown schema/);
     await expect(read("atlas://maps/nowhere")).rejects.toThrow(/Unknown map/);
   });

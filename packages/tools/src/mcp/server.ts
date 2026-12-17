@@ -98,7 +98,12 @@ export async function createAtlasMcpServer(options: AtlasMcpServerOptions): Prom
           missing ? "ATLAS_ARGUMENT_INVALID" : "ATLAS_VALIDATION_FAILED",
           missing ? "There is no project in the server directory" : "The project cannot be loaded",
           {
-            details: { diagnostics: opened.diagnostics.slice(0, 20) },
+            // No absolute paths towards the client (MCP contract): the root is "."
+            details: {
+              diagnostics: opened.diagnostics
+                .slice(0, 20)
+                .map((d) => ({ ...d, message: d.message.split(sandbox.root).join(".") })),
+            },
             hint: missing
               ? readOnly
                 ? "Start the server on a project directory."

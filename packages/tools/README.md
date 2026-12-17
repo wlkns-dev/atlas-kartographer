@@ -11,6 +11,8 @@ Node-Werkzeuge für Atlas.
 { "mcpServers": { "atlas": { "command": "npx", "args": ["atlas-mcp", "--project", "/pfad/zum/projekt"] } } }
 ```
 
+  Anleitung für Agenten: [`docs/mcp/SKILL.md`](../../docs/mcp/SKILL.md) (auch als Resource `atlas://guide`), Beispielsitzung: [`docs/mcp/TRANSCRIPT.md`](../../docs/mcp/TRANSCRIPT.md).
+
 Beschreibung der API in [`API.md`](../../API.md).
 
 ```ts

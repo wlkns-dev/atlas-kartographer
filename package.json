@@ -17,7 +17,7 @@
     "test:coverage": "vitest run --coverage",
     "check": "node scripts/check-schemas.mjs",
     "ci": "npm run format:check && npm run lint && npm run typecheck && npm run check && npm run test:coverage && npm run build && npm run smoke",
-    "smoke": "node packages/tools/bin/atlas.js selftest && node packages/tools/bin/atlas.js -p examples/neutral-archipelago validate --strict && node scripts/mcp-smoke.mjs",
+    "smoke": "node packages/tools/bin/atlas.js selftest && node packages/tools/bin/atlas.js -p examples/neutral-archipelago validate --strict && node scripts/mcp-smoke.mjs && node scripts/agent-workflow.mjs",
     "schemas": "npm run build -w atlas-kartographer && node scripts/sync-data.mjs",
     "editor": "npm run dev -w atlas-kartographer-editor"
   },

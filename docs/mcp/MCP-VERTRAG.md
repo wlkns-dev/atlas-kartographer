@@ -41,7 +41,7 @@ Zusammen sind das 20 Tools (der Entwurf zählte 19). Jedes Tool ist annotiert (`
 
 **Eingabe:** zod-Schemas, aus denselben Typdefinitionen wie die JSON-Schemas abgeleitet. Schreibende Tools akzeptieren
 - `dryRun?: boolean`
-- `expectedRevision?: string`: optimistische Sperre. Weicht die Revision ab, folgt `ATLAS_REVISION_CONFLICT` und keine Änderung.
+- `expectedRevision?: string`: optimistische Sperre. Weicht die Revision ab, folgt `ATLAS_REVISION_CONFLICT` und keine Änderung. Erwartet wird die zuletzt **gelesene** Revision; ein Dry-Run meldet in `revision` die Revision, die die Änderung **ergeben würde**.
 
 **Ergebnis** (`structuredContent`, zusätzlich als JSON-Text für ältere Clients):
 ```json
@@ -76,7 +76,7 @@ Der `hint` sagt dem Agenten, wie er den Fehler korrigiert, z. B. „Known types:
 | `atlas://schemas/{name}` | JSON-Schemas (`project`, `map`, `runtime-state`, `operations`) |
 | `atlas://validation` | aktueller Validierungsbericht |
 | `atlas://previews/{file}` | zuletzt erzeugte Vorschaubilder |
-| `atlas://guide` | kompakte Agentenanleitung (Skill) |
+| `atlas://guide` | Agentenanleitung: Text von `docs/mcp/SKILL.md` ohne Front Matter (generiert) |
 
 ## Sicherheit
 

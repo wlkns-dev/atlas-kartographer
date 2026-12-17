@@ -13,6 +13,7 @@ import * as atlas from "../packages/atlas/dist/esm/index.js";
 import { generateExampleAssets } from "./lib/example-assets.mjs";
 import { exampleBundleText, loadExampleState } from "./lib/example-bundle.mjs";
 import { renderDemo } from "./lib/demo.mjs";
+import { guideModule } from "./lib/agent-guide.mjs";
 import {
   generateJsonSchemas,
   generateOperationsSchema,
@@ -86,4 +87,9 @@ writeIfChanged(
     atlas: { src: "../../packages/atlas/dist/atlas.iife.js" },
     bundle: readFileSync(join(example, "exports", "neutral-archipelago.bundle.json"), "utf8"),
   }),
+);
+// atlas://guide of the MCP server = the agent skill (ATLAS-020).
+writeIfChanged(
+  join(root, "packages", "tools", "src", "mcp", "guide.ts"),
+  guideModule(readFileSync(join(root, "docs", "mcp", "SKILL.md"), "utf8")),
 );
