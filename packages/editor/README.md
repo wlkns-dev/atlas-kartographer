@@ -1,6 +1,6 @@
 # Atlas Editor
 
-Eigenständige Browseranwendung zum Bearbeiten von Atlas-Projekten (Brief §15). Stand: Grundgerüst aus ATLAS-017 mit Layout, Karte, Listen, Eigenschaften, Statuszeile, Öffnen und Speichern von Projektordnern sowie Bundle-Upload und -Download. Die Bearbeitungswerkzeuge folgen in ATLAS-018.
+Eigenständige Browseranwendung zum Bearbeiten von Atlas-Projekten (Brief §15). Stand: ATLAS-018. Layout, Öffnen und Speichern (Ordner, Bundle), Werkzeuge (Auswahl, Verschieben, Marker, Linie, Gebiet), bearbeitbare Eigenschaften, Undo/Redo, Suche, Ebenen, Regionen und Bildimport. Der Testmodus folgt in ATLAS-019.
 
 ```bash
 npm run editor   # Entwicklungsserver: http://127.0.0.1:5180/

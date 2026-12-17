@@ -5,7 +5,7 @@
  * @since 0.5.0
  */
 
-import { isAtlasError, type Geometry, type Vec2 } from "atlas-kartographer";
+import { isAtlasError, type Geometry, type Operation, type Vec2 } from "atlas-kartographer";
 import { createMapView, type MapView } from "atlas-kartographer/renderer";
 import {
   bundleText,
@@ -16,13 +16,28 @@ import {
   type LoadResult,
   type ProjectSnapshot,
 } from "../project/snapshot.js";
+import {
+  assetPath,
+  createLayer,
+  createRegion,
+  itemOf,
+  objectTypesFor,
+  removeItem,
+  setBackground,
+  slugify,
+  sortedLayers,
+  uniqueId,
+  usedIds,
+  type Filter,
+} from "../edit/ops.js";
 import { bundleSource, directorySource, type ProjectSource } from "../project/source.js";
 import { EditorStore } from "../store.js";
-import { choose, diagnosticsList, message, newProjectDialog } from "./dialogs.js";
+import { choose, diagnosticsList, formDialog, message, newProjectDialog } from "./dialogs.js";
 import { clear, h } from "./dom.js";
-import { renderLeft, renderRight } from "./panels.js";
+import { currentMap, renderLeft, renderRight, type PanelContext } from "./panels.js";
 import type { Platform } from "./platform.js";
 import { T } from "./text.js";
+import { createTools, isDrawTool, TOOLS, type ToolId, type Tools } from "./tools.js";
 
 export interface EditorOptions {
   readonly platform: Platform;
@@ -33,6 +48,7 @@ export interface EditorOptions {
 export interface Editor {
   readonly store: EditorStore;
   readonly actions: EditorActions;
+  readonly tools: Tools;
   /** The current map view (null without a map). */
   view(): MapView | null;
   destroy(): void;
@@ -49,6 +65,10 @@ export interface EditorActions {
   saveAs(): Promise<void>;
   downloadBundle(): void;
   reload(): Promise<void>;
+  undo(): void;
+  redo(): void;
+  /** Deletes the selected object, area or region. */
+  deleteSelection(): void;
 }
 
 const MEDIA_TYPES: Readonly<Record<string, string>> = {
@@ -117,27 +137,58 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     saveAsButton,
     downloadButton,
   );
-  const toolButton = (label: string, tool: string, active = false) =>
+  const toolTitles: Record<ToolId, readonly [string, string]> = {
+    select: [T.tools.select, T.tools.selectTitle],
+    move: [T.tools.move, T.tools.moveTitle],
+    marker: [T.tools.marker, T.tools.markerTitle],
+    line: [T.tools.line, T.tools.lineTitle],
+    area: [T.tools.area, T.tools.areaTitle],
+  };
+  const toolButtons = TOOLS.map((tool) =>
     h(
       "button",
       {
         type: "button",
-        class: `ae-btn ae-tool${active ? " ae-active" : ""}`,
+        class: `ae-btn ae-tool${tool === "select" ? " ae-active" : ""}`,
         "data-tool": tool,
-        "aria-pressed": active ? "true" : "false",
-        disabled: !active,
-        title: active ? label : `${label} – ${T.tools.later}`,
+        "aria-pressed": tool === "select" ? "true" : "false",
+        title: toolTitles[tool][1],
+        disabled: true,
+        onclick: () => setTool(tool),
       },
-      label,
-    );
+      toolTitles[tool][0],
+    ),
+  );
+  const typeSelect = h("select", {
+    class: "ae-tool-type",
+    title: T.tools.type,
+    "aria-label": T.tools.type,
+    hidden: true,
+  });
   const toolGroup = h(
     "div",
     { class: "ae-group", role: "toolbar", "aria-label": "Werkzeuge" },
-    toolButton(T.tools.select, "select", true),
-    toolButton(T.tools.move, "move"),
-    toolButton(T.tools.marker, "marker"),
-    toolButton(T.tools.line, "line"),
-    toolButton(T.tools.area, "area"),
+    ...toolButtons,
+    typeSelect,
+  );
+  const undoButton = button("↶", T.edit.undoTitle(null), "undo", () => actions.undo(), {
+    disabled: true,
+    "aria-label": T.edit.undo,
+  });
+  const redoButton = button("↷", T.edit.redoTitle(null), "redo", () => actions.redo(), {
+    disabled: true,
+    "aria-label": T.edit.redo,
+  });
+  const deleteButton = button("🗑", T.edit.deleteTitle, "delete", () => actions.deleteSelection(), {
+    disabled: true,
+    "aria-label": T.edit.delete,
+  });
+  const editGroup = h(
+    "div",
+    { class: "ae-group", role: "group", "aria-label": "Bearbeiten" },
+    undoButton,
+    redoButton,
+    deleteButton,
   );
   const zoomGroup = h(
     "div",
@@ -152,11 +203,32 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     h("div", { class: "ae-brand" }, h("strong", {}, "Atlas"), projectName, dirtyDot),
     fileGroup,
     saveGroup,
+    editGroup,
     toolGroup,
   );
-  const left = h("aside", { class: "ae-left", "aria-label": "Projekt" });
+  const filter: { query: string; type: string } = { query: "", type: "" };
+  const searchInput = h("input", {
+    type: "search",
+    class: "ae-search",
+    placeholder: T.panels.search,
+    "aria-label": T.panels.search,
+  });
+  const filterType = h("select", { class: "ae-filter-type", "aria-label": T.props.type });
+  searchInput.addEventListener("input", () => {
+    filter.query = searchInput.value;
+    renderPanels();
+  });
+  filterType.addEventListener("change", () => {
+    filter.type = filterType.value;
+    renderPanels();
+  });
+  const searchBar = h("div", { class: "ae-searchbar", hidden: true }, searchInput, filterType);
+  const leftBody = h("div", { class: "ae-left-body" });
+  const left = h("aside", { class: "ae-left", "aria-label": "Projekt" }, searchBar, leftBody);
   const right = h("aside", { class: "ae-right", "aria-label": T.panels.properties });
   const mapHost = h("div", { class: "ae-map-host" });
+  const overlay = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  overlay.setAttribute("class", "ae-overlay");
   const welcome = h(
     "div",
     { class: "ae-welcome" },
@@ -176,7 +248,7 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     ),
     platform.pickDirectory ? "" : h("p", { class: "ae-muted" }, T.dialog.noDirectoryApi),
   );
-  const center = h("main", { class: "ae-map", "aria-label": "Karte" }, mapHost, welcome, zoomGroup);
+  const center = h("main", { class: "ae-map", "aria-label": "Karte" }, mapHost, overlay, welcome, zoomGroup);
   const coords = h("span", { class: "ae-coords", title: T.status.coords }, "–");
   const zoom = h("span", { class: "ae-zoom", title: T.status.zoom }, "–");
   const validation = h("button", { type: "button", class: "ae-validation", "data-action": "diagnostics" }, "–");
@@ -258,24 +330,113 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     }
     view = createMapView(mapHost, state, { map, assets: assetHref, idPrefix: "ae-map" });
     view.on("select", (e) => {
-      if (!syncing) store.select(e.id);
+      if (syncing) return;
+      // Drawing tools click into the map: keep the store's selection.
+      if (isDrawTool(tools.tool)) syncViewSelection();
+      else store.select(e.id);
     });
-    view.on("camera", (e) => (zoom.textContent = `${Math.round(e.camera.zoom * 100)} %`));
+    view.on("camera", (e) => {
+      zoom.textContent = `${Math.round(e.camera.zoom * 100)} %`;
+      tools.refresh();
+    });
     zoom.textContent = `${Math.round(view.getCamera().zoom * 100)} %`;
   }
-  mapHost.addEventListener("pointermove", (e) => {
+  // On the whole map area: the overlay with handles lies above the map host.
+  center.addEventListener("pointermove", (e) => {
     if (!view) return;
     const r = mapHost.getBoundingClientRect();
     const [x, y] = view.screenToWorld([e.clientX - r.left, e.clientY - r.top]);
     coords.textContent = `${Math.round(x * 10) / 10}, ${Math.round(y * 10) / 10}`;
   });
-  mapHost.addEventListener("pointerleave", () => (coords.textContent = "–"));
+  center.addEventListener("pointerleave", () => (coords.textContent = "–"));
 
-  // ---- rendering
-  const callbacks = {
+  // ---- editing
+  let activeLayer: string | null = null;
+  function applyOps(ops: readonly Operation[], label: string): boolean {
+    if (!store.state || ops.length === 0) return false;
+    const r = store.apply(ops, label);
+    if (!r.ok) {
+      notify(T.edit.failed(r.error.message));
+      return false;
+    }
+    return true;
+  }
+  const typeOptions = (tool: ToolId): (readonly [string, string])[] => {
+    const state = store.state;
+    if (!state) return [];
+    if (tool === "area") {
+      const types = state.project.areaTypes ?? [];
+      return types.length ? types.map((t) => [t.id, t.name] as const) : [["", T.tools.newType("Gebiet")]];
+    }
+    const geometry = tool === "marker" ? "Point" : "LineString";
+    const types = objectTypesFor(state, geometry);
+    return types.length
+      ? types.map((t) => [t.id, t.name] as const)
+      : [["", T.tools.newType(tool === "marker" ? "Marker" : "Linie")]];
+  };
+  const chosenType: Partial<Record<ToolId, string>> = {};
+  function renderTypeSelect() {
+    const tool = tools.tool;
+    typeSelect.hidden = !isDrawTool(tool) || !store.state;
+    if (typeSelect.hidden) return;
+    const options = typeOptions(tool);
+    const value = options.some(([v]) => v === chosenType[tool]) ? chosenType[tool]! : (options[0]?.[0] ?? "");
+    typeSelect.replaceChildren(...options.map(([v, label]) => h("option", { value: v, selected: v === value }, label)));
+    typeSelect.value = value;
+  }
+  typeSelect.addEventListener("change", () => (chosenType[tools.tool] = typeSelect.value));
+  function setTool(tool: ToolId) {
+    tools.setTool(tool);
+    for (const b of toolButtons) {
+      const on = b.dataset.tool === tool;
+      b.classList.toggle("ae-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    renderTypeSelect();
+    notify("");
+  }
+  function syncViewSelection() {
+    if (!view) return;
+    const map = currentMap(store);
+    const id = store.selection;
+    // Only objects and areas are selectable in the view; regions are highlighted in the list.
+    syncing = true;
+    try {
+      view.select(map && id && [...map.objects, ...map.areas].some((x) => x.id === id) ? id : null);
+    } finally {
+      syncing = false;
+    }
+  }
+  const imageSize = (bytes: Uint8Array, type: string): Promise<{ width: number; height: number }> =>
+    new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type }));
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve({ width: img.naturalWidth || 1, height: img.naturalHeight || 1 });
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error(T.edit.imageUnreadable));
+      };
+      img.src = url;
+    });
+
+  const ctx: PanelContext = {
+    store,
+    get filter(): Filter {
+      return filter;
+    },
+    get activeLayer() {
+      return activeLayer;
+    },
+    setActiveLayer(id) {
+      activeLayer = id;
+      renderPanels();
+    },
     focusItem(id: string) {
       store.select(id);
-      const map = store.state?.maps.find((m) => m.id === store.map);
+      const map = currentMap(store);
       const item = map?.objects.find((o) => o.id === id) ?? map?.areas.find((a) => a.id === id);
       if (view && item) view.centerOn(centreOf(item.geometry));
     },
@@ -283,7 +444,128 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
       store.select(id);
       view?.fit({ region: id });
     },
+    apply(ops, label) {
+      panelEdit = true;
+      try {
+        return applyOps(ops, label);
+      } finally {
+        panelEdit = false;
+      }
+    },
+    notify,
+    addMap() {
+      void run(async () => {
+        const v = await formDialog(T.panels.addMap.replace("+ ", ""), [
+          { name: "name", label: T.props.name, value: "Neue Karte" },
+          { name: "width", label: T.props.width, type: "number", value: 1000, row: 1 },
+          { name: "height", label: T.props.height, type: "number", value: 1000, row: 1 },
+        ]);
+        const state = store.state;
+        if (!v || !state) return;
+        const name = String(v.name);
+        const mapId = uniqueId(slugify(name, "map"), usedIds(state));
+        if (
+          applyOps(
+            [
+              {
+                op: "map.create",
+                value: { id: mapId, name, bounds: { x: 0, y: 0, width: Number(v.width), height: Number(v.height) } },
+              },
+            ],
+            T.history.mapCreate(name),
+          )
+        )
+          store.setMap(mapId);
+      });
+    },
+    addRegion() {
+      void run(async () => {
+        const map = currentMap(store);
+        if (!map) return;
+        const b = map.bounds;
+        const v = await formDialog(T.panels.addRegion.replace("+ ", ""), [
+          { name: "name", label: T.props.name, value: `Region ${map.regions.length + 1}` },
+          { name: "x", label: T.props.x, type: "number", value: b.x, row: 1 },
+          { name: "y", label: T.props.y, type: "number", value: b.y, row: 1 },
+          { name: "width", label: T.props.width, type: "number", value: b.width, row: 2 },
+          { name: "height", label: T.props.height, type: "number", value: b.height, row: 2 },
+          { name: "extend", label: T.props.extend, type: "checkbox", value: true },
+        ]);
+        if (!v || !store.state) return;
+        const created = createRegion(
+          store.state,
+          map.id,
+          String(v.name),
+          { x: Number(v.x), y: Number(v.y), width: Number(v.width), height: Number(v.height) },
+          v.extend === true,
+        );
+        if (applyOps(created.ops, T.history.regionCreate(String(v.name)))) store.select(created.id);
+      });
+    },
+    addLayer() {
+      const state = store.state;
+      const map = currentMap(store);
+      if (!state || !map) return;
+      const created = createLayer(state, map.id);
+      const name = (created.ops[0] as { value: { name: string } }).value.name;
+      if (applyOps(created.ops, T.history.layerCreate(name))) ctx.setActiveLayer(created.id);
+    },
+    renameLayer(id) {
+      void run(async () => {
+        const map = currentMap(store);
+        const layer = map?.layers.find((l) => l.id === id);
+        if (!map || !layer) return;
+        const v = await formDialog(
+          T.panels.renameLayer,
+          [{ name: "name", label: T.props.name, value: layer.name }],
+          T.props.apply,
+        );
+        if (v && String(v.name) && v.name !== layer.name)
+          applyOps(
+            [{ op: "layer.update", map: map.id, id, set: { name: String(v.name) } }],
+            T.history.layerRename(String(v.name)),
+          );
+      });
+    },
+    importBackground(regionId) {
+      void run(async () => {
+        const map = currentMap(store);
+        const region = map?.regions.find((r) => r.id === regionId);
+        if (!map || !region) return;
+        const file = await platform.pickFile("image/png,image/jpeg,image/webp,image/svg+xml");
+        if (!file) return;
+        const path = assetPath(file.name, store.assets.keys());
+        if (!path) {
+          notify(T.edit.invalidImage);
+          return;
+        }
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const type = MEDIA_TYPES[path.split(".").pop()!] ?? "application/octet-stream";
+        const size = await imageSize(bytes, type);
+        store.addAsset(path, bytes);
+        rebuildAssets();
+        applyOps([setBackground(map, regionId, path, size.width, size.height)], T.history.background(region.name));
+      });
+    },
+    deleteItem(id) {
+      const map = currentMap(store);
+      const found = map ? itemOf(map, id) : null;
+      const op = map ? removeItem(map, id) : null;
+      if (op && found) applyOps([op], T.history.remove(found.item.name));
+    },
   };
+  const tools = createTools({
+    store,
+    view: () => view,
+    container: mapHost,
+    overlay,
+    typeFor: (tool) => (isDrawTool(tool) && typeSelect.value ? typeSelect.value : undefined),
+    activeLayer: () => activeLayer,
+    apply: applyOps,
+    notify,
+  });
+
+  // ---- rendering
   function renderChrome() {
     const p = store.project;
     projectName.textContent = store.state ? store.state.project.name : T.status.noProject;
@@ -292,6 +574,12 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     saveButton.disabled = !p;
     saveAsButton.disabled = !p || !platform.pickDirectory;
     downloadButton.disabled = !p;
+    for (const b of toolButtons) b.disabled = !store.map;
+    undoButton.disabled = !store.canUndo;
+    redoButton.disabled = !store.canRedo;
+    undoButton.title = T.edit.undoTitle(store.undoLabel);
+    redoButton.title = T.edit.redoTitle(store.redoLabel);
+    deleteButton.disabled = !store.selection;
     sourceInfo.textContent = !p
       ? ""
       : p.source?.kind === "directory"
@@ -313,35 +601,68 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
   validation.addEventListener("click", () => {
     if (store.diagnostics.length) void message(validation.textContent ?? "", diagnosticsList(store.diagnostics, 50));
   });
-  const renderPanels = () => {
-    renderLeft(left, store, callbacks);
-    renderRight(right, store);
+  /**
+   * Re-renders the sidebars. After an edit from the panels, the properties
+   * panel showing the same item is kept (its inputs already show the edit and
+   * Tab moves on; browsers commit `change` after the focus left the field) and
+   * re-rendered once the focus is outside of it.
+   */
+  let rightKey = "";
+  let rightStale = false;
+  let panelEdit = false;
+  const refreshStaleRight = () => {
+    if (rightStale && !right.contains(document.activeElement)) {
+      rightKey = "";
+      renderPanels();
+    }
   };
+  const renderPanels = () => {
+    const map = currentMap(store);
+    if (map && !map.layers.some((l) => l.id === activeLayer)) activeLayer = sortedLayers(map).at(-1)?.id ?? null;
+    searchBar.hidden = !map;
+    const types = map ? [...new Set([...map.objects, ...map.areas].map((x) => x.type))].sort() : [];
+    if (filter.type && !types.includes(filter.type)) filter.type = "";
+    filterType.replaceChildren(
+      h("option", { value: "" }, T.panels.allTypes),
+      ...types.map((t) => h("option", { value: t, selected: t === filter.type }, t)),
+    );
+    filterType.value = filter.type;
+    renderLeft(leftBody, ctx);
+    const key = `${store.map}/${store.selection}`;
+    if (key === rightKey && (panelEdit || right.contains(document.activeElement))) {
+      rightStale = true;
+      setTimeout(refreshStaleRight, 0);
+      return;
+    }
+    rightKey = key;
+    rightStale = false;
+    renderRight(right, ctx);
+  };
+  right.addEventListener("focusout", () => setTimeout(refreshStaleRight, 0));
 
   store.on("open", () => {
     rebuildAssets();
+    setTool("select");
   });
   store.on("map", () => {
+    tools.cancel();
+    activeLayer = null;
     mountView();
     renderPanels();
+    tools.refresh();
   });
   store.on("change", () => {
     if (view && store.state) view.setState(store.state);
     renderPanels();
     renderChrome();
+    renderTypeSelect();
+    tools.refresh();
   });
   store.on("selection", (e) => {
-    if (view && view.getSelection() !== e.id) {
-      const map = store.state?.maps.find((m) => m.id === store.map);
-      // Only objects and areas are selectable in the view; regions are highlighted in the list.
-      syncing = true;
-      try {
-        view.select(map && [...map.objects, ...map.areas].some((x) => x.id === e.id) ? e.id : null);
-      } finally {
-        syncing = false;
-      }
-    }
+    if (view && view.getSelection() !== e.id) syncViewSelection();
     renderPanels();
+    renderChrome();
+    tools.refresh();
   });
   store.on("saved", (e) => notify(T.status.saved(e.written.length)));
 
@@ -387,7 +708,7 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
         return;
       }
       try {
-        const r = await saveToSource(p.source, p.snapshot, state);
+        const r = await saveToSource(p.source, p.snapshot, state, { assets: store.assets });
         store.saved(r.snapshot, p.source, r.written);
       } catch (e) {
         if (!isAtlasError(e) || e.code !== "ATLAS_REVISION_CONFLICT") throw e;
@@ -399,7 +720,7 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
         ]);
         if (choice === "reload") await actions.reload();
         if (choice === "overwrite") {
-          const r = await saveToSource(p.source, p.snapshot, state, { force: true });
+          const r = await saveToSource(p.source, p.snapshot, state, { force: true, assets: store.assets });
           store.saved(r.snapshot, p.source, r.written);
         }
       }
@@ -420,7 +741,11 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
         if (choice !== "save") return;
       }
       // Everything is new in the target: write all files and assets.
-      const r = await saveToSource(source, { ...p.snapshot, raw: new Map() }, state, { force: true, full: true });
+      const r = await saveToSource(source, { ...p.snapshot, raw: new Map() }, state, {
+        force: true,
+        full: true,
+        assets: store.assets,
+      });
       store.saved(r.snapshot, source, r.written);
     },
     downloadBundle() {
@@ -435,17 +760,54 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
       if (!p?.source?.writable) return;
       await opened(await loadFromSource(p.source), p.source, p.name);
     },
+    undo() {
+      if (tools.cancel()) return;
+      const label = store.undo();
+      if (label !== null) notify(T.edit.undone(label));
+    },
+    redo() {
+      const label = store.redo();
+      if (label !== null) notify(T.edit.redone(label));
+    },
+    deleteSelection() {
+      if (store.selection) ctx.deleteItem(store.selection);
+    },
   };
 
   // ---- keyboard and leaving
+  const TOOL_KEYS: Record<string, ToolId> = { v: "select", m: "move", p: "marker", l: "line", g: "area" };
   const onKey = (e: KeyboardEvent) => {
-    if (!(e.ctrlKey || e.metaKey)) return;
-    if (e.key === "s") {
+    const target = e.target as HTMLElement | null;
+    const typing = !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+    if (document.querySelector("dialog[open]")) return;
+    if (e.ctrlKey || e.metaKey) {
+      const key = e.key.toLowerCase();
+      if (key === "s") {
+        e.preventDefault();
+        void run(actions.save);
+      } else if (key === "o") {
+        e.preventDefault();
+        void run(actions.openDirectory);
+      } else if (!typing && store.state && ((key === "z" && e.shiftKey) || key === "y")) {
+        e.preventDefault();
+        actions.redo();
+      } else if (!typing && store.state && key === "z") {
+        e.preventDefault();
+        actions.undo();
+      }
+      return;
+    }
+    if (typing || e.altKey || !store.map) return;
+    if (e.key === "Escape") {
+      if (!tools.cancel()) store.select(null);
+    } else if (e.key === "Enter" && tools.draft.length) {
       e.preventDefault();
-      void run(actions.save);
-    } else if (e.key === "o") {
+      tools.finish();
+    } else if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
-      void run(actions.openDirectory);
+      actions.deleteSelection();
+    } else if (TOOL_KEYS[e.key.toLowerCase()] && !e.shiftKey) {
+      setTool(TOOL_KEYS[e.key.toLowerCase()]!);
     }
   };
   const onLeave = (e: BeforeUnloadEvent) => {
@@ -460,10 +822,12 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
   return {
     store,
     actions,
+    tools,
     view: () => view,
     destroy() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("beforeunload", onLeave);
+      tools.destroy();
       view?.destroy();
       for (const url of assetUrls.values()) URL.revokeObjectURL(url);
       app.remove();

@@ -416,7 +416,8 @@ export function createMapView(container: HTMLElement, state: ProjectState, optio
 
   /** Drops interaction states of objects that no longer exist. */
   function pruneUi(): void {
-    const ids = new Set(currentMap().objects.map((o) => o.id));
+    const map = currentMap();
+    const ids = new Set([...map.objects, ...map.areas].map((x) => x.id));
     const keep = (id: string | null) => (id !== null && ids.has(id) ? id : null);
     const previous = ui.selected;
     ui = { hover: keep(ui.hover), focus: keep(ui.focus), selected: keep(ui.selected) };

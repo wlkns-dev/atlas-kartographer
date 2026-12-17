@@ -128,8 +128,8 @@ describe("editor layout", { timeout: 30_000 }, () => {
 
     // Select from the list → properties and map selection
     await click('.ae-left [data-id="eastport"]');
-    expect(await text(".ae-right")).toContain("Eastport");
-    expect(await text(".ae-right")).toContain("760, 250");
+    expect(await page.inputValue('.ae-right [data-field="name"]')).toBe("Eastport");
+    expect(await page.inputValue('.ae-right [data-field="x"]')).toBe("760");
     expect(await page.evaluate(() => window.atlasEditor!.view()!.getSelection())).toBe("eastport");
 
     // Select on the map → list highlight
@@ -137,7 +137,7 @@ describe("editor layout", { timeout: 30_000 }, () => {
     const box = await page.locator(".ae-map-host").boundingBox();
     await page.mouse.click(box.x + sx, box.y + sy);
     expect(await page.getAttribute('.ae-left [data-id="northhaven"]', "aria-pressed")).toBe("true");
-    expect(await text(".ae-right")).toContain("Northhaven");
+    expect(await page.inputValue('.ae-right [data-field="name"]')).toBe("Northhaven");
 
     // Coordinates under the pointer
     await page.mouse.move(box.x + sx, box.y + sy);
@@ -157,7 +157,7 @@ describe("editor layout", { timeout: 30_000 }, () => {
     expect(await text(".ae-right")).toContain("assets/archipelago-east.svg");
     await click('.ae-left [data-map="harbor-town"]');
     expect(await page.evaluate(() => window.atlasEditor!.store.map)).toBe("harbor-town");
-    expect(await text(".ae-right")).toContain("Northhaven Harbor");
+    expect(await page.inputValue('.ae-right [data-field="name"]')).toBe("Northhaven Harbor");
   });
 
   it("creates a new project", async () => {
@@ -317,5 +317,273 @@ describe("editor files", { timeout: 30_000 }, () => {
     await click(".ae-validation");
     expect(await text("dialog[open]")).toContain("ATLAS_OBJECT_OUT_OF_BOUNDS");
     await dialogButton("ok");
+  });
+});
+
+// ---- ATLAS-018: tools
+
+const ed = <T>(fn: string): Promise<T> => page.evaluate(`(() => { const e = window.atlasEditor; return ${fn}; })()`);
+async function screen(world: [number, number]): Promise<[number, number]> {
+  const [sx, sy] = await page.evaluate((w: [number, number]) => window.atlasEditor!.view()!.worldToScreen(w), world);
+  const box = await page.locator(".ae-map-host").boundingBox();
+  return [box.x + sx, box.y + sy];
+}
+async function clickWorld(world: [number, number], options: Record<string, unknown> = {}) {
+  const [x, y] = await screen(world);
+  await page.mouse.click(x, y, options);
+}
+async function dragWorld(from: [number, number], to: [number, number]) {
+  const [x0, y0] = await screen(from);
+  const [x1, y1] = await screen(to);
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  await page.mouse.move(x1, y1, { steps: 6 });
+  await page.mouse.up();
+}
+const object = (id: string) => ed<any>(`e.store.state.maps[0].objects.find((o) => o.id === ${JSON.stringify(id)})`);
+const area = (id: string) => ed<any>(`e.store.state.maps[0].areas.find((a) => a.id === ${JSON.stringify(id)})`);
+const near = (a: readonly number[], b: readonly number[]) =>
+  expect(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!)).toBeLessThan(1.5);
+
+describe("editor tools", { timeout: 30_000 }, () => {
+  it("draws markers, lines and areas; undo and redo", async () => {
+    await openExample();
+    expect(await page.isDisabled('[data-action="undo"]')).toBe(true);
+    await click('[data-tool="marker"]');
+    expect(await page.isVisible(".ae-tool-type")).toBe(true);
+    await page.selectOption(".ae-tool-type", "waypoint");
+    await clickWorld([300, 300]);
+    const markerId = await ed<string>("e.store.selection");
+    const marker = await object(markerId);
+    expect(marker).toMatchObject({ type: "waypoint", layer: "places", region: "west" });
+    near(marker.geometry.coordinates, [300, 300]);
+    expect(await page.inputValue('.ae-right [data-field="name"]')).toBe("Waypoint 2");
+
+    // Clicks outside the map bounds create nothing.
+    const count = await ed<number>("e.store.state.maps[0].objects.length");
+    await clickWorld([500, -40]);
+    expect(await text(".ae-notice")).toContain("Außerhalb");
+    expect(await ed<number>("e.store.state.maps[0].objects.length")).toBe(count);
+
+    // Line: clicks, Enter finishes
+    await page.keyboard.press("l");
+    expect(await page.getAttribute('[data-tool="line"]', "aria-pressed")).toBe("true");
+    await clickWorld([100, 500]);
+    await clickWorld([200, 520]);
+    expect(await page.$$eval(".ae-overlay .ae-draft-point", (els: Element[]) => els.length)).toBe(2);
+    await clickWorld([300, 480]);
+    await page.keyboard.press("Enter");
+    const lineId = await ed<string>("e.store.selection");
+    expect((await object(lineId)).geometry.coordinates).toHaveLength(3);
+    expect((await object(lineId)).type).toBe("path");
+
+    // Escape drops a drawing
+    await clickWorld([400, 500]);
+    await page.keyboard.press("Escape");
+    expect(await ed<number>("e.tools.draft.length")).toBe(0);
+
+    // Area: double click finishes, clicking the first point too
+    await click('[data-tool="area"]');
+    await clickWorld([400, 400]);
+    await clickWorld([480, 400]);
+    await clickWorld([480, 460], { clickCount: 1 });
+    await page.mouse.dblclick(...(await screen([440, 480])));
+    const areaId = await ed<string>("e.store.selection");
+    expect((await area(areaId)).geometry.coordinates[0]).toHaveLength(5);
+    await clickWorld([600, 450]);
+    await clickWorld([650, 450]);
+    await clickWorld([650, 500]);
+    await clickWorld([600, 450]);
+    const second = await ed<string>("e.store.selection");
+    expect(second).not.toBe(areaId);
+    expect((await area(second)).geometry.coordinates[0]).toHaveLength(4);
+
+    // Undo/redo: button, Ctrl+Z, Ctrl+Y
+    expect(await page.getAttribute('[data-action="undo"]', "title")).toContain("angelegt");
+    await click('[data-action="undo"]');
+    expect(await area(second)).toBeUndefined();
+    expect(await text(".ae-notice")).toContain("Rückgängig");
+    await page.keyboard.press("Control+z");
+    expect(await area(areaId)).toBeUndefined();
+    await page.keyboard.press("Control+y");
+    expect(await area(areaId)).toBeDefined();
+    await page.keyboard.press("Control+Shift+z");
+    expect(await area(second)).toBeDefined();
+    expect(await page.isDisabled('[data-action="redo"]')).toBe(true);
+  });
+
+  it("moves objects, edits vertices and deletes", async () => {
+    await openExample();
+    await page.keyboard.press("m");
+    await dragWorld([760, 250], [700, 300]);
+    expect(await ed<string>("e.store.selection")).toBe("eastport");
+    near((await object("eastport")).geometry.coordinates, [700, 300]);
+    expect(await ed<string>("e.store.undoLabel")).toContain("verschoben");
+    // Dragging empty water pans instead.
+    await click('[data-action="zoom-in"]');
+    const camera = await ed<any>("e.view().getCamera()");
+    await dragWorld([500, 560], [450, 560]);
+    expect(await ed<any>("e.view().getCamera()")).not.toEqual(camera);
+    await click('[data-action="fit"]');
+
+    // Vertex handles of the selected area (select tool)
+    await page.keyboard.press("v");
+    await click('.ae-left [data-id="reef"]');
+    const before = (await area("reef")).geometry.coordinates[0];
+    const handles = await page.$$eval(".ae-overlay .ae-handle:not(.ae-mid)", (els: Element[]) => els.length);
+    expect(handles).toBe(before.length - 1);
+    await dragWorld(before[0], [before[0][0] - 20, before[0][1] - 20]);
+    const moved = (await area("reef")).geometry.coordinates[0];
+    near(moved[0], [before[0][0] - 20, before[0][1] - 20]);
+    expect(moved[moved.length - 1]).toEqual(moved[0]); // ring stays closed
+    // Midpoint handle inserts a vertex
+    const mid = [(moved[0][0] + moved[1][0]) / 2, (moved[0][1] + moved[1][1]) / 2] as [number, number];
+    await dragWorld(mid, [mid[0], mid[1] - 15]);
+    expect((await area("reef")).geometry.coordinates[0]).toHaveLength(moved.length + 1);
+    // Double click on a vertex removes it
+    await page.mouse.dblclick(...(await screen(mid.map((v, i) => (i === 1 ? v - 15 : v)) as [number, number])));
+    expect((await area("reef")).geometry.coordinates[0]).toHaveLength(moved.length);
+
+    // Delete key and delete button
+    await page.keyboard.press("Delete");
+    expect(await area("reef")).toBeUndefined();
+    await click('.ae-left [data-id="southwatch"]');
+    await click('[data-action="delete"]');
+    expect(await object("southwatch")).toBeUndefined();
+    expect(await page.isDisabled('[data-action="delete"]')).toBe(true);
+    await page.keyboard.press("Control+z");
+    expect(await object("southwatch")).toBeDefined();
+  });
+
+  it("edits properties, coordinates and metadata", async () => {
+    await openExample();
+    await click('.ae-left [data-id="eastport"]');
+    await page.fill('.ae-right [data-field="name"]', "Ostport");
+    await page.press('.ae-right [data-field="name"]', "Tab");
+    expect((await object("eastport")).name).toBe("Ostport");
+    // focus moved on to the next field and stays there after re-rendering
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.field)).toBe("type");
+    expect(await text('.ae-left [data-id="eastport"]')).toContain("Ostport");
+    await page.selectOption('.ae-right [data-field="type"]', "waypoint");
+    await page.selectOption('.ae-right [data-field="layer"]', "");
+    await page.selectOption('.ae-right [data-field="region"]', "west");
+    await page.fill('.ae-right [data-field="label"]', "OP");
+    await page.press('.ae-right [data-field="label"]', "Enter");
+    await page.uncheck('.ae-right [data-field="visible"]');
+    await page.fill('.ae-right [data-field="x"]', "750.5");
+    await page.press('.ae-right [data-field="x"]', "Enter");
+    const o = await object("eastport");
+    expect(o).toMatchObject({ type: "waypoint", region: "west", label: "OP", visible: false });
+    expect(o.layer).toBeUndefined();
+    expect(o.geometry.coordinates).toEqual([750.5, 250]);
+    // Empty name is refused, invalid metadata reported
+    await page.fill('.ae-right [data-field="name"]', "");
+    await page.press('.ae-right [data-field="name"]', "Enter");
+    expect((await object("eastport")).name).toBe("Ostport");
+    await page.fill('.ae-right [data-field="metadata"]', "{ nope");
+    await page.click(".ae-right .ae-panel-title");
+    expect(await text(".ae-notice")).toContain("JSON");
+    await page.fill('.ae-right [data-field="metadata"]', '{"population": 900}');
+    await page.click(".ae-right .ae-panel-title");
+    expect((await object("eastport")).metadata).toEqual({ population: 900 });
+
+    // Lines and areas: coordinate text
+    await click('.ae-left [data-id="reef"]');
+    await page.fill('.ae-right [data-field="points"]', "100, 100\n200, 100\n150, 180");
+    await page.click(".ae-right .ae-panel-title");
+    expect((await area("reef")).geometry.coordinates[0]).toEqual([
+      [100, 100],
+      [200, 100],
+      [150, 180],
+      [100, 100],
+    ]);
+    await page.fill('.ae-right [data-field="points"]', "100, 100");
+    await page.click(".ae-right .ae-panel-title");
+    expect(await text(".ae-notice")).toContain("Koordinaten ungültig");
+
+    // Map properties without a selection
+    await page.keyboard.press("Escape");
+    expect(await ed<string | null>("e.store.selection")).toBeNull();
+    await page.fill('.ae-right [data-field="bounds-width"]', "1100");
+    await page.press('.ae-right [data-field="bounds-width"]', "Enter");
+    expect(await ed<any>("e.store.state.maps[0].bounds")).toEqual({ x: 0, y: 0, width: 1100, height: 600 });
+  });
+
+  it("manages layers, regions and maps; searches", async () => {
+    await openExample();
+    const layers = () =>
+      page.$$eval(".ae-left [data-layer]", (els: Element[]) => els.map((e) => e.getAttribute("data-layer")));
+    expect(await layers()).toEqual(["places", "paths", "areas"]);
+    await click('[data-action="add-layer"]');
+    expect(await layers()).toEqual(["ebene-4", "places", "paths", "areas"]);
+    expect(await page.getAttribute('[data-layer="ebene-4"]', "class")).toContain("ae-selected");
+    // New markers go to the active layer
+    await page.keyboard.press("p");
+    await clickWorld([300, 300]);
+    expect((await object(await ed<string>("e.store.selection"))).layer).toBe("ebene-4");
+    await click('[data-layer="ebene-4"] [data-action="layer-down"]');
+    expect(await layers()).toEqual(["places", "ebene-4", "paths", "areas"]);
+    await click('[data-layer="ebene-4"] [data-action="layer-rename"]');
+    await page.fill('dialog[open] input[name="name"]', "Notizen");
+    await click('dialog[open] button[type="submit"]');
+    await page.waitForFunction(() =>
+      document.querySelector('[data-layer="ebene-4"]')?.textContent?.includes("Notizen"),
+    );
+    await click('[data-layer="paths"] [data-action="layer-visible"]');
+    expect(await text('[data-layer="paths"]')).toContain("verborgen");
+    expect(await ed<any>('e.store.state.maps[0].layers.find((l) => l.id === "paths").visible')).toBe(false);
+    // Removing a layer that is in use fails with a notice
+    await click('[data-layer="places"] [data-action="layer-remove"]');
+    expect(await text(".ae-notice")).toContain("Nicht möglich");
+
+    // Region with extended bounds, background image, saved with the project
+    await click('[data-action="add-region"]');
+    await page.fill('dialog[open] input[name="name"]', "Ferne Inseln");
+    await page.fill('dialog[open] input[name="x"]', "1000");
+    await page.fill('dialog[open] input[name="width"]', "300");
+    await click('dialog[open] button[type="submit"]');
+    await page.waitForFunction(() => window.atlasEditor!.store.selection === "ferne-inseln");
+    expect(await ed<number>("e.store.state.maps[0].bounds.width")).toBe(1300);
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="120"><rect width="60" height="120"/></svg>';
+    const images = await page.$$eval(".ae-map-host svg image", (els: Element[]) => els.length);
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), click('[data-action="import-image"]')]);
+    await chooser.setFiles({ name: "Ferne Inseln.svg", mimeType: "image/svg+xml", buffer: Buffer.from(svg) });
+    await page.waitForFunction(
+      () => !!window.atlasEditor!.store.state!.maps[0]!.regions.find((r) => r.background && r.id === "ferne-inseln"),
+    );
+    expect(
+      await ed<any>('e.store.state.maps[0].regions.find((r) => r.id === "ferne-inseln").background'),
+    ).toMatchObject({
+      asset: "assets/ferne-inseln.svg",
+      width: 60,
+      height: 120,
+    });
+    expect(await page.$$eval(".ae-map-host svg image", (els: Element[]) => els.length)).toBe(images + 1);
+    await page.evaluate(() => ((window as any).__pickDir = "tools"));
+    await click('[data-action="save"]');
+    await page.waitForFunction(() => window.atlasEditor!.store.project?.source?.kind === "directory");
+    expect(await opfsText("assets/ferne-inseln.svg", "tools")).toBe(svg);
+    expect(await opfsText("maps/archipelago.map.json", "tools")).toContain("Notizen");
+
+    // New map
+    await click('[data-action="add-map"]');
+    await page.fill('dialog[open] input[name="name"]', "Höhle");
+    await click('dialog[open] button[type="submit"]');
+    await page.waitForFunction(() => window.atlasEditor!.store.map === "hohle");
+
+    // Search and type filter
+    await click('.ae-left [data-map="archipelago"]');
+    await page.fill(".ae-search", "port");
+    expect(
+      await page.$$eval(".ae-left .ae-section:nth-of-type(4) [data-id]", (els: Element[]) =>
+        els.map((e) => e.getAttribute("data-id")),
+      ),
+    ).toEqual(["eastport", "route-north-east"]);
+    expect(await page.isVisible(".ae-search")).toBe(true);
+    await page.fill(".ae-search", "");
+    await page.selectOption(".ae-filter-type", "hazard");
+    expect(
+      await page.$$eval(".ae-left [data-id]", (els: Element[]) => els.map((e) => e.getAttribute("data-id"))),
+    ).toEqual(["east", "west", "ferne-inseln", "reef", "storm-belt"]);
   });
 });

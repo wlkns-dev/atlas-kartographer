@@ -124,3 +124,85 @@ export function newProjectDialog(): Promise<NewProjectOptions | null> {
     dialog.showModal();
   });
 }
+
+export interface FormField {
+  readonly name: string;
+  readonly label: string;
+  readonly type?: "text" | "number" | "checkbox";
+  readonly value?: string | number | boolean;
+  readonly required?: boolean;
+  /** Fields with the same row number share a line. */
+  readonly row?: number;
+}
+
+export type FormValues = Record<string, string | number | boolean>;
+
+/** A small form dialog; resolves to the values (numbers as numbers) or null. */
+export function formDialog(
+  title: string,
+  fields: readonly FormField[],
+  submit: string = T.dialog.create,
+): Promise<FormValues | null> {
+  const dialog = modal();
+  const inputs = fields.map((f) => {
+    const input =
+      f.type === "checkbox"
+        ? h("input", { name: f.name, type: "checkbox", checked: f.value === true })
+        : h("input", {
+            name: f.name,
+            type: f.type ?? "text",
+            value: f.value === undefined ? "" : String(f.value),
+            required: f.required ?? true,
+            step: f.type === "number" ? "any" : undefined,
+          });
+    return { field: f, input };
+  });
+  const rows: HTMLElement[] = [];
+  const grouped = new Map<number, HTMLElement>();
+  for (const { field, input } of inputs) {
+    const label =
+      field.type === "checkbox"
+        ? h("label", { class: "ae-check" }, input, h("span", {}, field.label))
+        : h("label", {}, h("span", {}, field.label), input);
+    if (field.row === undefined) rows.push(label);
+    else {
+      let row = grouped.get(field.row);
+      if (!row) {
+        row = h("div", { class: "ae-row" });
+        grouped.set(field.row, row);
+        rows.push(row);
+      }
+      row.append(label);
+    }
+  }
+  const form = h(
+    "form",
+    { method: "dialog" },
+    h("h2", {}, title),
+    ...rows,
+    h(
+      "div",
+      { class: "ae-dialog-buttons" },
+      h("button", { type: "button", value: "cancel", onclick: () => dialog.close() }, T.dialog.cancel),
+      h("button", { type: "submit", value: "ok", class: "ae-primary" }, submit),
+    ),
+  );
+  dialog.append(form);
+  inputs[0]?.input.setAttribute("autofocus", "");
+  return new Promise((resolve) => {
+    let result: FormValues | null = null;
+    form.addEventListener("submit", () => {
+      result = {};
+      for (const { field, input } of inputs) {
+        result[field.name] =
+          field.type === "checkbox"
+            ? input.checked
+            : field.type === "number"
+              ? Number(input.value)
+              : input.value.trim();
+      }
+    });
+    dialog.addEventListener("close", () => resolve(result), { once: true });
+    dialog.showModal();
+  });
+}

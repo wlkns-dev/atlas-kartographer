@@ -1,6 +1,6 @@
 # Editor (`packages/editor`)
 
-**Stand:** Grundgerüst aus ATLAS-017. Werkzeuge (Marker, Linie, Gebiet, Verschieben, Eigenschaften bearbeiten, Undo/Redo, Suche) folgen in ATLAS-018, der Testmodus in ATLAS-019.
+**Stand:** Grundgerüst aus ATLAS-017, Werkzeuge aus ATLAS-018. Der Testmodus folgt in ATLAS-019.
 
 Eigenständige Browseranwendung ohne Framework (ADR-0002). Sie nutzt dieselbe öffentliche API und denselben Renderer (`createMapView`) wie Spiele. Jede Änderung ist eine Operation (ADR-0007).
 
@@ -17,13 +17,32 @@ npm run build           # packages/editor/dist/index.html: eine Datei, läuft of
 
 | Bereich | Inhalt |
 |---|---|
-| Werkzeugleiste | Projektname und Markierung für ungespeicherte Änderungen; Neu, Öffnen (Ordner), Bundle öffnen, Beispiel; Speichern, Speichern unter, Bundle herunterladen; Werkzeuge (nur „Auswahl“ aktiv, der Rest folgt in ATLAS-018) |
-| Linke Seitenleiste | Karten (Wechsel), Regionen (passt die Ansicht an), Ebenen, Objekte und Gebiete (Auswahl, Ansicht zentriert), Markierung bei Befunden |
+| Werkzeugleiste | Projektname und Markierung für ungespeicherte Änderungen; Neu, Öffnen (Ordner), Bundle öffnen, Beispiel; Speichern, Speichern unter, Bundle herunterladen; Rückgängig, Wiederholen, Löschen; Werkzeuge mit Typwahl |
+| Linke Seitenleiste | Suche und Typfilter; Karten (Wechsel, + Karte), Regionen (passt die Ansicht an, + Region), Ebenen (aktive Ebene, ein-/ausblenden, Reihenfolge, umbenennen, löschen, + Ebene), Objekte und Gebiete (Auswahl, Ansicht zentriert), Markierung bei Befunden |
 | Karte | MapView mit Zoom, Verschieben, Tastatur; Zoomknöpfe unten rechts |
-| Rechte Seitenleiste | Eigenschaften der Auswahl (Objekt, Gebiet, Region) bzw. der Karte, Befunde zur Auswahl |
+| Rechte Seitenleiste | bearbeitbare Eigenschaften der Auswahl (Objekt, Gebiet, Region) bzw. der Karte, Hintergrundbild einer Region, Befunde zur Auswahl |
 | Statuszeile | Weltkoordinaten unter dem Zeiger, Zoomstufe, Validierung (Klick zeigt die Liste), Speicherort, Meldungen |
 
-Tastatur: Strg/Cmd+S speichern, Strg/Cmd+O Ordner öffnen. Beim Verlassen mit ungespeicherten Änderungen fragt der Browser nach.
+Tastatur: Strg/Cmd+S speichern, Strg/Cmd+O Ordner öffnen, Strg/Cmd+Z rückgängig, Strg/Cmd+Y oder Strg/Cmd+Umschalt+Z wiederholen, Entf löscht die Auswahl, Esc bricht eine Zeichnung ab oder hebt die Auswahl auf, Enter beendet Linie/Gebiet, V/M/P/L/G wählen das Werkzeug. Beim Verlassen mit ungespeicherten Änderungen fragt der Browser nach.
+
+## Werkzeuge (ATLAS-018)
+
+| Werkzeug | Bedienung | Operation |
+|---|---|---|
+| Auswahl (V) | Klick wählt aus, Ziehen auf freier Fläche verschiebt die Ansicht. Die Auswahl zeigt Griffe: Eckpunkt ziehen, Zwischenpunkt ziehen fügt einen Punkt ein, Doppelklick auf einen Eckpunkt löscht ihn | `object.update` / `area.update` (`geometry`) |
+| Verschieben (M) | Objekt oder Gebiet ziehen | wie oben |
+| Marker (P) | Klick in die Karte | `object.create` (Point) |
+| Linie (L) | Punkte klicken, Doppelklick oder Enter beendet | `object.create` (LineString) |
+| Gebiet (G) | Punkte klicken, Doppelklick, Enter oder Klick auf den ersten Punkt beendet | `area.create` |
+
+- **Typ:** Die Auswahl neben den Werkzeugen bestimmt den Typ neuer Elemente (Objekttypen, die die Geometrie erlauben, bzw. Gebietstypen). Fehlt ein passender Typ, legt der Editor mit dem ersten Element einen Standardtyp an (`marker`, `line`, `shape`, `area`), im selben Undo-Schritt.
+- **Ebene und Region:** Neue Objekte kommen auf die aktive Ebene (in der Liste markiert), sonst auf die Standardebene des Typs oder die oberste Ebene. Marker innerhalb einer Region bekommen diese Region.
+- **Raster:** Koordinaten werden auf vier signifikante Stellen der größeren Kartenseite gerundet (1000 → 0,1). Klicks außerhalb der Kartengrenzen werden abgewiesen.
+- **IDs:** aus dem Namen bzw. Typ, eindeutig im Projekt (`waypoint`, `waypoint-2`, …).
+- **Undo/Redo:** Jede Änderung ist ein Operationsbatch. Der Editor merkt sich die inversen Operationen aus `applyOperations` (200 Schritte). Ein Ziehen wird auf einer Kopie des Zustands angezeigt und beim Loslassen als ein Schritt angewendet. Öffnen leert den Verlauf.
+- **Eigenschaften:** Änderungen werden beim Verlassen des Feldes bzw. mit Enter übernommen. Leerer Name wird abgelehnt, leere Beschriftung, leerer Zustand und leere Metadaten entfernen den Eintrag. Punkte von Linien und Gebieten stehen als Text da (je Zeile `x, y`, Ringe durch eine Leerzeile getrennt). Ungültige Eingaben werden in der Statuszeile gemeldet.
+- **Bildimport:** „Bild importieren …“ bei einer Region liest PNG, JPEG, WebP oder SVG, legt es unter `assets/<name>` ab und spannt es über die Regionsgrenzen (`placement: rect`). Das Bild wird beim nächsten Speichern geschrieben; liegt dort inzwischen eine andere Datei, meldet der Editor einen Konflikt. Im Bundle-Download ist es eingebettet.
+- **Noch nicht im Editor:** Objekttypen und Stile konfigurieren, Verknüpfungen (`links`) bearbeiten, Karten löschen, Mehrfachauswahl, Einrasten an anderen Objekten.
 
 ## Öffnen und Speichern
 
@@ -45,8 +64,11 @@ Tastatur: Strg/Cmd+S speichern, Strg/Cmd+O Ordner öffnen. Beim Verlassen mit un
 | `src/project/paths.ts` | Pfadprüfung |
 | `src/project/source.ts` | Ordnerquelle über Verzeichnis-Handles, Bundle-Quelle |
 | `src/project/snapshot.ts` | Laden, Speicherplan, Speichern mit Konfliktprüfung, Bundle-Text, neues Projekt |
-| `src/store.ts` | offenes Projekt, Karte, Auswahl, Operationen, ungespeicherte Änderungen |
+| `src/store.ts` | offenes Projekt, Karte, Auswahl, Operationen, Undo/Redo, importierte Bilder, ungespeicherte Änderungen |
+| `src/edit/geometry.ts` | Verschieben, Eckpunkte bearbeiten, Raster, Punkte als Text |
+| `src/edit/ops.ts` | Operationen für neue Elemente, Ebenen, Regionen, Bilder, IDs, Suche |
+| `src/ui/tools.ts` | Werkzeuge, Ziehen, Zeichnen, Griffe (Overlay über der Karte) |
 | `src/ui/*` | Oberfläche (DOM ohne Framework), Texte in `ui/text.ts` |
 | `scripts/build.mjs` | esbuild-Build und Entwicklungsserver |
 
-Tests: `test/project.test.ts` (Node, Verzeichnis-Handles als Attrappe) und `test/editor.browser.test.ts` (Chromium; Ordner über das Origin Private File System hinter `showDirectoryPicker`).
+Tests: `test/project.test.ts` und `test/edit.test.ts` (Node, Verzeichnis-Handles als Attrappe) sowie `test/editor.browser.test.ts` (Chromium mit echten Maus- und Tastatureingaben; Ordner über das Origin Private File System hinter `showDirectoryPicker`).

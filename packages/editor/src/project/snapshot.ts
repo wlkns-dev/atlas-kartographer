@@ -189,16 +189,28 @@ export interface SavePlan {
   readonly writes: readonly (readonly [path: string, text: string])[];
   /** Files of removed maps. */
   readonly removes: readonly string[];
+  /** Referenced assets that are new or changed compared to the snapshot (imported images). */
+  readonly assets: readonly string[];
 }
 
-/** Which files differ from the snapshot. Empty plan: nothing to save. */
-export function planSave(snapshot: ProjectSnapshot, state: ProjectState): SavePlan {
+/**
+ * Which files differ from the snapshot. Empty plan: nothing to save.
+ * `assets` are the editor's current assets (default: the snapshot's).
+ */
+export function planSave(
+  snapshot: ProjectSnapshot,
+  state: ProjectState,
+  assets: ReadonlyMap<string, Uint8Array> = snapshot.assets,
+): SavePlan {
   const wanted = projectFiles(state);
   const writes = [...wanted]
     .filter(([path, text]) => snapshot.canonical.get(path) !== text)
     .sort(([a], [b]) => (a === PROJECT_FILE ? 1 : b === PROJECT_FILE ? -1 : a < b ? -1 : a > b ? 1 : 0));
   const removes = [...snapshot.canonical.keys()].filter((p) => p !== PROJECT_FILE && !wanted.has(p)).sort();
-  return { writes, removes };
+  const newAssets = collectAssetPaths(state)
+    .filter((p) => assets.has(p) && assets.get(p) !== snapshot.assets.get(p))
+    .sort();
+  return { writes, removes, assets: newAssets };
 }
 
 export interface SaveOptions {
@@ -206,6 +218,8 @@ export interface SaveOptions {
   readonly force?: boolean;
   /** Write every file and all assets, regardless of the snapshot (saving into another directory). */
   readonly full?: boolean;
+  /** Current assets including imported images (default: the snapshot's). */
+  readonly assets?: ReadonlyMap<string, Uint8Array>;
 }
 
 /** Writes the changed files; returns the new snapshot. */
@@ -220,12 +234,17 @@ export async function saveToSource(
       hint: "Download a bundle or save into a directory.",
     });
   }
-  const plan = planSave(options.full ? { ...snapshot, canonical: new Map() } : snapshot, state);
+  const assets = options.assets ?? snapshot.assets;
+  const plan = planSave(options.full ? { ...snapshot, canonical: new Map() } : snapshot, state, assets);
   if (!options.force) {
     const conflicts: string[] = [];
     for (const path of [...plan.writes.map(([p]) => p), ...plan.removes]) {
       const now = await source.readText(path);
       if (now !== snapshot.raw.get(path)) conflicts.push(path);
+    }
+    // A new image must not replace a file that appeared on disk meanwhile.
+    for (const path of plan.assets) {
+      if (!snapshot.assets.has(path) && (await source.readBytes(path)) !== undefined) conflicts.push(path);
     }
     if (conflicts.length) {
       throw new AtlasError("ATLAS_REVISION_CONFLICT", "Files changed on disk since the project was loaded", {
@@ -236,11 +255,10 @@ export async function saveToSource(
   }
   const raw = new Map(snapshot.raw);
   const written: string[] = [];
-  if (options.full) {
-    for (const [path, bytes] of [...snapshot.assets].sort(([a], [b]) => (a < b ? -1 : 1))) {
-      await source.write(path, bytes);
-      written.push(path);
-    }
+  const assetWrites = options.full ? [...assets.keys()].sort() : plan.assets;
+  for (const path of assetWrites) {
+    await source.write(path, assets.get(path)!);
+    written.push(path);
   }
   for (const [path, text] of plan.writes) {
     await source.write(path, text);
@@ -256,8 +274,8 @@ export async function saveToSource(
       state,
       canonical: projectFiles(state),
       raw,
-      assets: snapshot.assets,
-      diagnostics: validateWithAssets(state, snapshot.assets),
+      assets,
+      diagnostics: validateWithAssets(state, assets),
     },
     written,
     removed: [...plan.removes],

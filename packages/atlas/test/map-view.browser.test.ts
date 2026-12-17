@@ -203,6 +203,10 @@ describe("MapView in the browser", () => {
     await page.evaluate((s) => (window as unknown as W).view.setState(s as never), renamed);
     expect(await attr("northhaven", "aria-label")).toBe("New Haven");
     expect((await events("select")).at(-1)).toEqual({ id: null, previous: "eastport" });
+    // A selected area survives new definitions (only removed items are dropped).
+    await page.evaluate(() => (window as unknown as W).view.select("reef"));
+    await page.evaluate((s) => (window as unknown as W).view.setState(s as never), renamed);
+    expect(await page.evaluate(() => (window as unknown as W).view.getSelection())).toBe("reef");
 
     expect(await page.evaluate(() => (window as unknown as W).view.hitTest([144, 112]))).toBe("northhaven");
     expect(await page.evaluate(() => (window as unknown as W).view.hitTest([400, 470]))).toBeNull();

@@ -253,8 +253,147 @@ body {
 
 .ae-layer {
   display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 8px 1px 0;
+}
+
+.ae-layer.ae-selected {
+  background: var(--ae-accent-soft);
+}
+
+.ae-layer-name {
+  display: flex;
+  align-items: baseline;
   gap: 8px;
-  padding: 3px 14px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 2px 6px 2px 14px;
+  cursor: pointer;
+}
+
+.ae-layer.ae-selected .ae-layer-name {
+  color: var(--ae-accent);
+}
+
+.ae-icon {
+  border: 0;
+  background: none;
+  color: var(--ae-muted);
+  font: inherit;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ae-icon:hover:not(:disabled) {
+  background: var(--ae-panel-2);
+  color: var(--ae-text);
+}
+
+.ae-icon:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.ae-add {
+  border: 0;
+  background: none;
+  color: var(--ae-accent);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+  padding: 0 0 0 8px;
+  margin-left: auto;
+}
+
+.ae-section h3 .ae-count {
+  margin-left: 6px;
+}
+
+.ae-searchbar {
+  display: flex;
+  gap: 6px;
+  padding: 0 10px 8px;
+  border-bottom: 1px solid var(--ae-border);
+  margin-bottom: 6px;
+}
+
+.ae-search,
+.ae-filter-type,
+.ae-tool-type,
+.ae-form input,
+.ae-form select,
+.ae-form textarea {
+  font: inherit;
+  padding: 4px 7px;
+  border: 1px solid var(--ae-border);
+  border-radius: var(--ae-radius);
+  background: var(--ae-panel-2);
+  color: var(--ae-text);
+  min-width: 0;
+}
+
+.ae-search {
+  flex: 1;
+}
+
+.ae-filter-type {
+  max-width: 45%;
+}
+
+.ae-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ae-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ae-field > span {
+  color: var(--ae-muted);
+  font-size: 12px;
+}
+
+.ae-field.ae-static code {
+  font-family: var(--ae-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ae-form textarea {
+  font-family: var(--ae-mono);
+  font-size: 12px;
+  resize: vertical;
+}
+
+.ae-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ae-form-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
 }
 
 .ae-flag {
@@ -319,6 +458,69 @@ body {
 
 .ae-map-host > svg {
   display: block;
+}
+
+.ae-map-host[data-tool="marker"],
+.ae-map-host[data-tool="line"],
+.ae-map-host[data-tool="area"] {
+  cursor: crosshair;
+}
+
+.ae-map-host[data-tool="move"] {
+  cursor: move;
+}
+
+.ae-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ae-overlay.ae-dragging {
+  pointer-events: all;
+  cursor: grabbing;
+}
+
+.ae-handle {
+  fill: #fff;
+  stroke: var(--ae-accent);
+  stroke-width: 2;
+  pointer-events: all;
+  cursor: grab;
+}
+
+.ae-handle.ae-mid {
+  fill: var(--ae-accent);
+  stroke: #fff;
+  stroke-width: 1.5;
+  opacity: 0.75;
+  cursor: copy;
+}
+
+.ae-draft {
+  fill: rgb(47 111 223 / 0.15);
+  stroke: var(--ae-accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+polyline.ae-draft {
+  fill: none;
+}
+
+.ae-draft-point {
+  fill: var(--ae-accent);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.ae-draft-point.ae-first {
+  fill: #fff;
+  stroke: var(--ae-accent);
+  stroke-width: 2;
 }
 
 .ae-welcome {
@@ -516,4 +718,9 @@ body {
   padding: 0;
   background: var(--ae-panel);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+}
+
+.ae-section h3 {
+  justify-content: flex-start;
+  align-items: baseline;
 }

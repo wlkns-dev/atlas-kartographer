@@ -175,7 +175,7 @@ describe("editor saving", () => {
     const dir = await exampleDirectory();
     const source = directorySource(dir);
     const snap = await load(dir);
-    expect(planSave(snap, snap.state)).toEqual({ writes: [], removes: [] });
+    expect(planSave(snap, snap.state)).toEqual({ writes: [], removes: [], assets: [] });
     const store = new EditorStore();
     store.open({ snapshot: snap, source, name: "x" });
     expect(store.dirty).toBe(false);
