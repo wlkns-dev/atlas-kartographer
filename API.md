@@ -9,7 +9,7 @@ Grundlagen: ADR-0003 bis ADR-0011. Datenformate: `docs/design/DATENMODELL.md`, `
 |---|---|---|
 | `atlas-kartographer` | überall | `createAtlas`, Typen, Geometrie, Koordinaten, Validierung, Operationen, Zufall, Fehler |
 | `atlas-kartographer/renderer` | Szene: überall, View: Browser | `buildScene`, `createMapView`, Stiltypen |
-| `window.Atlas` (IIFE) | Browser | beides zusammen |
+| `window.Atlas` (IIFE, `dist/atlas.iife[.min].js`) | Browser, auch ohne npm | Bibliothek wie `atlas-kartographer`, Renderer unter `Atlas.renderer` |
 | `atlas-kartographer-tools` | Node | `openProject`, `saveProject`, `renderPreview`, `createAtlasMcpServer`, CLI |
 
 ## Atlas-Instanz

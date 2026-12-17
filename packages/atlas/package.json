@@ -13,14 +13,18 @@
       "types": "./dist/esm/renderer/index.d.ts",
       "default": "./dist/esm/renderer/index.js"
     },
+    "./atlas.iife.js": "./dist/atlas.iife.js",
+    "./atlas.iife.min.js": "./dist/atlas.iife.min.js",
+    "./manifest.json": "./dist/manifest.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "!dist/demo",
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/browser-build.mjs",
     "typecheck": "tsc -p tsconfig.core.json --noEmit && tsc -p tsconfig.json --noEmit"
   }
 }

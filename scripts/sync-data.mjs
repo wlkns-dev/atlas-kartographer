@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import * as atlas from "../packages/atlas/dist/esm/index.js";
 import { generateExampleAssets } from "./lib/example-assets.mjs";
 import { exampleBundleText, loadExampleState } from "./lib/example-bundle.mjs";
+import { renderDemo } from "./lib/demo.mjs";
 import {
   generateJsonSchemas,
   generateOperationsSchema,
@@ -69,3 +70,11 @@ for (const [path, bytes] of Object.entries(generateExampleAssets(loadExampleStat
   writeIfChanged(join(example, path), bytes);
 }
 writeIfChanged(join(example, "exports", "neutral-archipelago.bundle.json"), exampleBundleText(example, atlas));
+// Offline demo referencing the browser build (run `npm run build` before opening it).
+writeIfChanged(
+  join(example, "demo.html"),
+  renderDemo({
+    atlas: { src: "../../packages/atlas/dist/atlas.iife.js" },
+    bundle: readFileSync(join(example, "exports", "neutral-archipelago.bundle.json"), "utf8"),
+  }),
+);

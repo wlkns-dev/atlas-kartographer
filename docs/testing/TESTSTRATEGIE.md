@@ -14,7 +14,7 @@
 | Vorschau | Vitest | SVG exakt, PNG mit Pixeltoleranz, resvg vs. Chromium | v0.2/v0.4 |
 | Browser/UI | Playwright (`--trace off` in CI) | Renderer-Interaktion (Zoom, Verschieben, Touch, Tastatur), Editor-Workflows | v0.2/v0.5 |
 | Architektur | Vitest-Skript | Importrichtungen, kein `Math.random`/`Date.now` in Core/Runtime | v0.1 |
-| Distribution | Skript | IIFE-Größe, kein `</script>`, Laden per `file://` ohne Netzwerk | v0.2 |
+| Distribution | Skript und Tests (seit ATLAS-010) | IIFE-Größe ≤ 60 KB gzip, kein `</script>`, globales `Atlas` ohne DOM ladbar, eigenständige Demo im Browser | v0.2 |
 
 ## Kritische Bereiche (Brief §23)
 

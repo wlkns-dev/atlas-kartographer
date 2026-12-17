@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import * as atlas from "atlas-kartographer";
 import { generateExampleAssets } from "../scripts/lib/example-assets.mjs";
 import { exampleBundleText, loadExampleState } from "../scripts/lib/example-bundle.mjs";
+import { renderDemo } from "../scripts/lib/demo.mjs";
 
 const dir = fileURLToPath(new URL("../examples/neutral-archipelago/", import.meta.url));
 
@@ -45,5 +46,14 @@ describe("neutral-archipelago", () => {
       expect(Buffer.compare(readFileSync(join(dir, path)), Buffer.from(atlas.fromDataUri(uri).bytes)), path).toBe(0);
     }
     expect(atlas.computeRevision(r.state)).toBe(atlas.computeRevision(state));
+  });
+
+  it("the offline demo page is up to date (run `npm run schemas`)", () => {
+    const expected = renderDemo({
+      atlas: { src: "../../packages/atlas/dist/atlas.iife.js" },
+      bundle: readFileSync(join(dir, "exports/neutral-archipelago.bundle.json"), "utf8"),
+    });
+    expect(readFileSync(join(dir, "demo.html"), "utf8")).toBe(expected);
+    expect(() => renderDemo({ atlas: { inline: "x='</script>'" }, bundle: "{}" })).toThrow(/script/);
   });
 });

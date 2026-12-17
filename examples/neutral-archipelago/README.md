@@ -12,7 +12,8 @@ Synthetisches Referenzprojekt ohne Bezug zu einem Spiel. Es dient als Testgrundl
 | Hintergrundbilder je Region (SVG), Stadtpanorama, PNG-Icon für Wegpunkte | `assets/` |
 | Operations-Batch (Objekt anlegen und umbenennen) | `operations/add-lighthouse.ops.json` |
 | Gesamtes Projekt als ein Bundle mit eingebetteten Bildern | `exports/neutral-archipelago.bundle.json` |
+| Offline-Demo (nach `npm run build` per `file://` öffnen) | `demo.html` |
 
-**Erzeugte Dateien.** Die Bilder in `assets/` und das Bundle in `exports/` werden aus den Kartendaten erzeugt (`npm run schemas`, Generator: `scripts/lib/example-assets.mjs`). Die Inseln im Bild sind deshalb exakt die Flächen vom Typ `land`. Nicht von Hand bearbeiten: Ein Test schlägt fehl, wenn die eingecheckten Dateien veraltet sind.
+**Erzeugte Dateien.** Die Bilder in `assets/`, das Bundle in `exports/` und `demo.html` werden aus den Kartendaten erzeugt (`npm run schemas`, Generator: `scripts/lib/example-assets.mjs`). Die Inseln im Bild sind deshalb exakt die Flächen vom Typ `land`. Nicht von Hand bearbeiten: Ein Test schlägt fehl, wenn die eingecheckten Dateien veraltet sind.
 
 Alle Daten und Bilder sind synthetisch und ohne Bezug zu einem Spiel.

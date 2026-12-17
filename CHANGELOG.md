@@ -8,6 +8,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 - Schemas sind jetzt generiert und eigenständig, `schemas/common.schema.json` entfällt. Beispiel-JSON ist kanonisch formatiert (ADR-0009, Nachtrag).
 
 ### Added
+- ATLAS-010: Browser-Build `dist/atlas.iife.js` und `dist/atlas.iife.min.js` (globales `Atlas`, Renderer unter `Atlas.renderer`, 28 KB gzip) mit `dist/manifest.json` (Größe, SHA-256). Größenbudget und Einbettbarkeit werden im Build und in Tests geprüft. Offline-Demo `examples/neutral-archipelago/demo.html` und eigenständige Fassung `dist/demo/neutral-archipelago.html` (Auswahl, Detailkarte, Raster, IDs, Operation mit Undo).
 - ATLAS-009: `createMapView` mit Kamera (Ziehen, Rad um den Zeiger, Pinch, Tastatur), Hover, Fokus, Auswahl, Aktivierung und Kameraereignissen, geschichteten Zuständen (`setObjectStates`), Teil-Updates mit Fokuserhalt, Größenanpassung, `fit` auf Karte, Region, Objekte oder Gebiete, `hitTest`, `setState`/`setMap`/`destroy`. Browsertests mit Playwright (Chromium) in der CI.
 
 ### Changed

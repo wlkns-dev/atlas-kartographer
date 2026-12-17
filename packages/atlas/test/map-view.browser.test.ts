@@ -265,3 +265,40 @@ describe("MapView in the browser", () => {
     expect(await page.evaluate(() => document.getElementById("map")!.children.length)).toBe(0);
   });
 });
+
+describe("offline demo (self-contained, library inlined)", () => {
+  it("runs, passes the self-test and supports operations, undo and the detail map", async () => {
+    const { bundleBrowser } = await import("../scripts/browser-build.mjs");
+    const { renderDemo, readExampleBundle } = await import("../../../scripts/lib/demo.mjs");
+    const { min } = await bundleBrowser();
+    const errors: string[] = [];
+    const p = page as Page & { on(e: string, fn: (x: { message: string }) => void): void };
+    p.on("pageerror", (e) => errors.push(e.message));
+    await page.setContent(renderDemo({ atlas: { inline: min }, bundle: readExampleBundle() }));
+    const read = () =>
+      page.evaluate(() => ({
+        selftest: document.getElementById("selftest")!.textContent,
+        error: document.getElementById("error")!.textContent,
+        waypoints: document.querySelectorAll('[data-atlas-type="waypoint"][data-atlas-kind="object"]').length,
+        undo: (document.getElementById("undo") as HTMLButtonElement).disabled,
+        map: document.querySelector("#map svg")?.getAttribute("data-atlas-map"),
+      }));
+    expect(await read()).toEqual({
+      selftest: "self-test ok (17 checks)",
+      error: "",
+      waypoints: 1,
+      undo: true,
+      map: "archipelago",
+    });
+    await page.evaluate(() => document.getElementById("add")!.click());
+    expect((await read()).waypoints).toBe(2);
+    await page.evaluate(() => document.getElementById("undo")!.click());
+    expect(await read()).toMatchObject({ waypoints: 1, undo: true });
+    await page.evaluate(() =>
+      (window as unknown as { atlasDemo: { view: MapView } }).atlasDemo.view.select("northhaven"),
+    );
+    await page.evaluate(() => (document.querySelector("[data-open]") as HTMLElement).click());
+    expect((await read()).map).toBe("harbor-town");
+    expect(errors).toEqual([]);
+  }, 60_000);
+});

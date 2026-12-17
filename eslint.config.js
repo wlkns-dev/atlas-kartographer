@@ -23,6 +23,7 @@ export default tseslint.config(
       "*.ts",
       "test/**/*.ts",
       "packages/*/test/**/*.ts",
+      "packages/*/scripts/**/*.mjs",
       "packages/tools/src/**/*.ts",
     ],
     languageOptions: {

@@ -2,7 +2,7 @@
 
 Eigenständiges, KI-fähiges 2D-Kartenframework für Spiele: Kartenmodell, Koordinaten, Objekte, Gebiete, räumliche Abfragen, reproduzierbare Platzierung, SVG-Renderer, Editor, CLI und MCP-Server.
 
-> **Status: Architektur freigegeben, Monorepo-Gerüst steht (ATLAS-002).** Fachliche Funktionen folgen ab ATLAS-003. Der aktuelle Stand steht in [STATE.md](STATE.md).
+> **Status: Version 0.1 (Modell, Validierung, Operationen, Bundle) und Renderer mit interaktiver Karte (ATLAS-008 bis ATLAS-010) sind umgesetzt, noch unveröffentlicht.** Der aktuelle Stand steht in [STATE.md](STATE.md).
 
 ## Dokumente
 
@@ -26,6 +26,31 @@ Eigenständiges, KI-fähiges 2D-Kartenframework für Spiele: Kartenmodell, Koord
 ```bash
 npm ci
 npm run ci      # Format, Lint, Typecheck, Schema-Prüfung, Tests mit Coverage, Build
+```
+
+## Demo
+
+```bash
+npm ci
+npm run build
+```
+
+Danach `examples/neutral-archipelago/demo.html` im Browser öffnen (per `file://`, ohne Server). Eine vollständig eigenständige Fassung mit eingebetteter Bibliothek liegt nach dem Build unter `packages/atlas/dist/demo/neutral-archipelago.html`.
+
+## Einbinden ohne npm
+
+`packages/atlas/dist/atlas.iife.min.js` ist eine einzelne Datei mit dem globalen `Atlas` (ca. 28 KB gzip). Sie kann per `<script src>` geladen oder direkt in eine HTML-Datei eingebettet werden. Version, Größe und SHA-256 stehen in `dist/manifest.json`.
+
+```html
+<script src="atlas.iife.min.js"></script>
+<script>
+  const read = Atlas.readBundle(bundleJson);
+  const view = Atlas.renderer.createMapView(document.getElementById("map"), read.state, {
+    map: "archipelago",
+    assets: (path) => read.assets[path],
+  });
+  view.on("activate", (e) => console.log("activated", e.id));
+</script>
 ```
 
 ## Grundsätze
