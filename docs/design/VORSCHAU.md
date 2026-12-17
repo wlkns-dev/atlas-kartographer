@@ -1,5 +1,7 @@
 # Konzept visuelle Vorschau
 
+Umgesetzt in ATLAS-014 (`renderPreview`, `previewProject` in `atlas-kartographer-tools`, siehe API.md). Spike-Ergebnisse: Nachtrag zu ADR-0006.
+
 Grundlage: ADR-0005 (Szene = reines SVG), ADR-0006 (resvg).
 
 ## Pipeline
@@ -17,9 +19,9 @@ Projekt laden → (optional RuntimeState anwenden) → Kamera bestimmen → buil
 | Option | Wirkung |
 |---|---|
 | Ausschnitt | ganze Karte (`bounds`), Region (`region`), Weltrechteck (`bbox`), Fokus auf Objekte (`fitObjects`) |
-| Auflösung | `width` und/oder `height` in Pixeln, Seitenverhältnis aus dem Ausschnitt, max. 8192 |
+| Auflösung | `width` und/oder `height` in Pixeln, Seitenverhältnis aus dem Ausschnitt, max. 8192, Standard 1024 auf der langen Seite, Rand `padding` 16 px |
 | Ebenen | Ausgewählte Ebenen ein-/ausblenden. Gebiete sind standardmäßig aus, mit `areas: true` werden sie halbtransparent gezeigt |
-| Raster | Weltkoordinatenraster mit Achsenbeschriftung und automatischer Schrittweite (1-2-5-Reihe) oder fester Schrittweite |
+| Raster | Weltkoordinatenraster mit Achsenbeschriftung und automatischer Schrittweite (1-2-5-Reihe, etwa 100 px) oder fester Schrittweite |
 | IDs | Objekt-ID als zusätzliches Label (Monospace, kontrastreich) |
 | Diagnosen | Objekte mit Validierungsbefunden werden rot bzw. orange umrandet und nummeriert, eine Legende listet die Codes |
 | Zustand | optional `runtimeState`, um dynamische Objekte zu zeigen |
@@ -35,4 +37,4 @@ Die Größe des Inline-Bildes ist standardmäßig 1024 px auf der langen Seite (
 
 ## Determinismus
 
-Gleiche Eingaben ergeben ein byte-identisches SVG und ein pixel-identisches PNG auf derselben resvg-Version. Regressionstests vergleichen SVG exakt und PNG mit einer Toleranz (Pixeldifferenz < 0,1 %).
+Gleiche Eingaben ergeben ein byte-identisches SVG und ein pixel-identisches PNG auf derselben resvg-Version. Regressionstests vergleichen SVG exakt und PNG mit einer Toleranz (Pixeldifferenz < 0,1 %). Ein weiterer Test vergleicht resvg mit Chromium (< 1,5 % der Pixel, Unterschiede durch Kantenglättung und Schrift).

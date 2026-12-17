@@ -10,7 +10,7 @@ Grundlagen: ADR-0003 bis ADR-0011. Datenformate: `docs/design/DATENMODELL.md`, `
 | `atlas-kartographer` | überall | `createAtlas`, Typen, Geometrie, Koordinaten, Validierung, Operationen, Zufall, Fehler |
 | `atlas-kartographer/renderer` | Szene: überall, View: Browser | `buildScene`, `createMapView`, Stiltypen |
 | `window.Atlas` (IIFE, `dist/atlas.iife[.min].js`) | Browser, auch ohne npm | Bibliothek wie `atlas-kartographer`, Renderer unter `Atlas.renderer` |
-| `atlas-kartographer-tools` | Node | `openProject`, `createProject` (ATLAS-013), `renderPreview`, `createAtlasMcpServer`, CLI |
+| `atlas-kartographer-tools` | Node | `openProject`, `createProject` (ATLAS-013), `renderPreview`, `previewProject` (ATLAS-014), `createAtlasMcpServer`, CLI |
 
 ## Atlas-Instanz (implementiert in ATLAS-011)
 
@@ -264,6 +264,34 @@ Regeln:
 - **Journal:** `.atlas/journal.jsonl`, eine Zeile je Schreibvorgang `{ time, tool, action, operations?, revisionBefore?, revisionAfter?, files }` (`readJournal` überspringt eine abgerissene letzte Zeile).
 - **Nur lesen:** `readOnly` lehnt Schreibvorgänge mit `ATLAS_ARGUMENT_INVALID` ab; Dry-Runs bleiben erlaubt.
 - Atomar ist jede einzelne Datei, nicht ein Satz mehrerer Dateien: Bricht der Prozess zwischen zwei Dateien ab, meldet das nächste Öffnen die Unstimmigkeit als Diagnose.
+
+## Vorschau (`atlas-kartographer-tools`, implementiert in ATLAS-014)
+
+```ts
+renderPreview(state: ProjectState, options: PreviewOptions, assets?: (path) => Uint8Array | undefined): Promise<PreviewResult>
+previewProject(project: ProjectDirectory, options: PreviewOptions & { save?: boolean = true }): Promise<PreviewResult & { file? }>
+// speichert unter .atlas/previews/<map>-<hash12>.png|svg (auch im Nur-lesen-Modus: Zwischenspeicher, keine Projektdaten)
+
+PreviewOptions = {
+  map; view?: "map" | { region } | { objects: id[] } | { areas: id[] } | Rect;
+  width?; height?;                  // 1…8192, Standard 1024 auf der langen Seite, Seitenverhältnis aus dem Ausschnitt
+  padding? = 16; layers?; areas? = false; backgrounds? = true;
+  grid?: boolean | number;          // true: 1-2-5-Schrittweite (~100 px), mit Achsenbeschriftung
+  ids?; diagnostics?: boolean | Diagnostic[];   // true: validateProject; nummerierte Markierungen + Legende
+  runtimeState?; states?; theme?;
+  format? = "png" | "svg"; renderer? = "resvg" | "browser"; fonts?: string[];
+}
+PreviewResult = { map; width; height; camera; gridStep?;
+                  projection: { worldToPixel: Affine; pixelToWorld: Affine };   // Vorschaupixel ↔ Welt
+                  svg; png?: Uint8Array; legend: { n; id; severity; codes }[]; warnings: string[] }
+niceGridStep(zoom, targetPx?) · previewSize(bounds, o) · rasterizeResvg(svg, fonts?) · rasterizeBrowser(svg, w, h)
+BUNDLED_FONTS · MAX_PREVIEW_SIZE = 8192 · DEFAULT_PREVIEW_SIZE = 1024
+```
+- Die Szene ist `buildSceneModel`/`renderSceneSvg` des Renderers; die Vorschau ergänzt nur Rasterbeschriftung, Diagnosemarken und Legende.
+- Bilder werden als Data-URI eingebettet. Fehlende Bilder ergeben einen Platzhalter und eine Warnung. WebP stellt resvg nicht dar (Warnung; `renderer: "browser"` kann es).
+- resvg lädt keine Systemschriften, sondern Inter und JetBrains Mono aus `packages/tools/fonts` (OFL). Gleiche Eingaben ergeben ein byte-identisches SVG und ein pixelgleiches PNG.
+- `renderer: "browser"` braucht das optionale Paket `playwright`, sonst `ATLAS_ARGUMENT_INVALID`.
+- Fehler: `ATLAS_MAP_UNKNOWN`, `ATLAS_REF_UNKNOWN`/`ATLAS_OBJECT_UNKNOWN` (Ausschnitt), `ATLAS_ARGUMENT_INVALID` (Optionen), `ATLAS_VALIDATION_FAILED` (Laufzeitstand nicht anwendbar).
 
 ## Renderer
 

@@ -14,3 +14,13 @@
 - Abweichungen gegenüber Chromium, gemessen per Pixelvergleich am neutralen Beispiel.
 
 **Konsequenzen.** Die Vorschau funktioniert in CI, MCP und offline ohne Browser. Bei Abweichungen zwischen resvg und Chromium gilt die Browserdarstellung als Referenz. Ein Regressionstest vergleicht beide.
+
+## Nachtrag (2026-12-17, ATLAS-014): Ergebnisse des Spikes
+Die Werkzeugwahl ist bestätigt. Gemessen mit `@resvg/resvg-js` 2.6.2 am neutralen Beispiel:
+- **Geschwindigkeit und Speicher:** 1000 × 600 px in etwa 30 ms; 8000 × 4800 px in etwa 1,5 s bei etwa 215 MB Prozessspeicher. Die Obergrenze von 8192 px bleibt.
+- **WebP:** resvg stellt WebP-Bilder **nicht** dar (transparentes Ergebnis). Die Vorschau zeigt stattdessen den Platzhalter und meldet eine Warnung. Empfehlung für Assets: PNG, JPEG oder SVG. Mit `renderer: "browser"` werden WebP-Bilder dargestellt.
+- **Abweichung zu Chromium:** Pixel mit mehr als 48 Farbstufen Unterschied: 0,09 % ohne Text, 0,5 % mit Beschriftungen (Schrift: mitgeliefertes Inter gegen System-Sans). Der Regressionstest lässt bis 1,5 % zu.
+- **Schriften:** Inter (Regular, Bold) und JetBrains Mono, OFL, liegen in `packages/tools/fonts/`. Systemschriften werden nicht geladen; so ist das PNG auf allen Rechnern gleich.
+- **Bilder** werden vor dem Rastern als Data-URI eingebettet. Das SVG der Vorschau ist damit eigenständig, resvg braucht keinen Dateizugriff.
+- Der Browser-Rasterizer nutzt das optionale Paket `playwright` (optionale Peer-Abhängigkeit) und meldet `ATLAS_ARGUMENT_INVALID`, wenn es fehlt.
+- Die Typprüfung der Tools nutzt zusätzlich die DOM-Typbibliothek, weil `atlas-kartographer/renderer` auch die Typen der MapView enthält. Zur Laufzeit wird kein DOM benutzt.

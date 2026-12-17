@@ -1,9 +1,9 @@
 # STATE
 
-**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-013 abgeschlossen (Version 0.4 begonnen)
+**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-014 abgeschlossen (Version 0.4 läuft)
 
 ## Tatsächlicher Projektstand
-Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Version 0.2 (Renderer) ist mit **Szenenaufbau** (ATLAS-008), interaktiver **MapView** (ATLAS-009) und **Browser-Build mit Offline-Demo** (ATLAS-010) inhaltlich vollständig. Version 0.3 ist mit der **Atlas-Instanz und dem Laufzeit-Overlay** (ATLAS-011) sowie **Abfragen und Platzierung** (ATLAS-012) inhaltlich vollständig. Version 0.4 hat mit den **Projektdateien** (ATLAS-013) im Tools-Paket begonnen. PNG-Vorschau (ATLAS-014), CLI (ATLAS-015), MCP und Editor fehlen noch.
+Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Version 0.2 (Renderer) ist mit **Szenenaufbau** (ATLAS-008), interaktiver **MapView** (ATLAS-009) und **Browser-Build mit Offline-Demo** (ATLAS-010) inhaltlich vollständig. Version 0.3 ist mit der **Atlas-Instanz und dem Laufzeit-Overlay** (ATLAS-011) sowie **Abfragen und Platzierung** (ATLAS-012) inhaltlich vollständig. Version 0.4 hat mit den **Projektdateien** (ATLAS-013) und der **PNG-Vorschau** (ATLAS-014) im Tools-Paket begonnen. CLI (ATLAS-015), MCP und Editor fehlen noch.
 
 | Bereich | Stand |
 |---|---|
@@ -21,7 +21,8 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 | Runtime (Overlay, Objekt-API) | ✅ ATLAS-011 |
 | Abfragen und Platzierung | ✅ ATLAS-012 |
 | Projektdateien | ✅ ATLAS-013 |
-| PNG-Vorschau, CLI | ⏳ ATLAS-014, ATLAS-015 (Version 0.4) |
+| PNG-Vorschau | ✅ ATLAS-014 |
+| CLI | ⏳ ATLAS-015 (nächster Schritt) |
 | Tools, Editor | ⏳ später |
 
 ## Abgeschlossen
@@ -104,28 +105,35 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
   - Asset-Import: Inhalt muss zur Endung passen (PNG, JPEG, WebP, SVG ohne Abhängigkeiten erkannt), Abmessungen, Größenlimit, SVG mit aktivem Inhalt abgelehnt, externe Verweise als Warnung, Überschreibschutz
   - Bundle-Export nur nach `exports/`, Überschreibschutz; Ergebnis entspricht dem eingecheckten Beispiel-Bundle
   - Journal `.atlas/journal.jsonl` für Operationen, Import, Export und Projektanlage
+- **ATLAS-014** (`packages/tools/src/preview`, `packages/tools/fonts`):
+  - Spike bestätigt resvg (Nachtrag ADR-0006): 1000 px in ~30 ms, 8k in ~1,5 s / ~215 MB, **WebP wird nicht dargestellt** (Warnung, Platzhalter), Abweichung zu Chromium 0,09 % ohne bzw. 0,5 % mit Text
+  - `renderPreview`: Ausschnitt, Größe, Raster mit Beschriftung, IDs, Gebiete, Ebenen, Laufzeitstand, nummerierte Diagnosemarken mit Legende, Projektionsparameter; Bilder als Data-URI, SVG eigenständig
+  - `previewProject`: Assets über die Sandbox, Ablage `.atlas/previews/<map>-<hash>.png|svg`
+  - Mitgelieferte Schriften Inter und JetBrains Mono (OFL), keine Systemschriften → deterministische PNGs
+  - Optionaler Browser-Rasterizer über `playwright`; Regressionstest resvg ↔ Chromium
+  - Tests: Golden-SVG exakt, Golden-PNG mit Toleranz, Stichproben an projizierten Pixeln, Sichtprüfung
 
 ## Offene Aufgaben
 - OD-03 Lizenz (Projektinhaber). Bis dahin keine LICENSE-Datei und keine Veröffentlichung auf npm
 - OD-05 Wer baut den Adapter in Gold & Gischt (für v0.8)
 - Referenzbilder liefern (`references/README.md`), spätestens für v0.7
 - Freigabe der Versionen 0.1 und 0.2: Ein Release (Versionsnummer, Tag, Branch `main`, OD-07) ist Sache des Projektinhabers
-- Arbeitspakete ATLAS-014 ff.
+- Arbeitspakete ATLAS-015 ff.
 - CLI-Kommando `atlas selftest` (entsteht mit dem CLI)
 
 ## Bekannte Probleme / Einschränkungen
 - TypeScript ist auf 6.0 gepinnt, weil typescript-eslint TS 7 noch nicht unterstützt (Nachtrag ADR-0002).
 - Der Pfad „Dokument wurde migriert“ (`migratedFrom`) in `readDocument` ist erst mit Schema-Version 2 testbar. Der Migrationsmechanismus selbst ist mit eingeschleusten Schritten getestet.
 - `ATLAS_OBJECT_OVERLAP` (Info-Diagnose) ist dokumentiert, aber bewusst noch nicht umgesetzt.
-- Die resvg-Eignung ist ungeprüft (Spike ATLAS-014).
-- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 013) und noch nicht nach `develop` gemergt.
+- resvg stellt WebP-Bilder nicht dar (Vorschau zeigt Platzhalter und warnt; im Browser-Renderer und in der MapView funktioniert WebP).
+- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 014) und noch nicht nach `develop` gemergt.
 
 ## Architekturentscheidungen
 ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (TypeScript-Version), ADR-0009 (ID-Bereich pro Karte, generierte Schemas, keine Rundung).
 
-## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-013)
+## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-014)
 - Format, Lint, Typecheck (inkl. DOM-frei), Schema-Prüfung und Build: ✅
-- Vitest: 481 Tests ✅ (davon 14 im Browser), darunter:
+- Vitest: 495 Tests ✅ (davon 15 mit Chromium), darunter:
   - Eigenschaftstests der Koordinaten (feste Seeds)
   - Vertragstest Core ⇔ Ajv: Beispiele, Negativfälle, 600 Mutationen, Operations-Batches, keine Abweichung
   - Generierte Schemas entsprechen den eingecheckten
@@ -137,9 +145,10 @@ ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (T
   - Browser-Build: Budget, Einbettbarkeit, globales `Atlas`; eigenständige Demo im Browser
   - Runtime: Overlay-Regeln, Ereignisse, Snapshot-Rundreise mit dem Beispiel-Laufzeitstand, atomares `restore`, `expire`; MapView folgt dem Overlay im Browser
   - Abfragen und Platzierung: Golden-Datei, Determinismus, Gültigkeit aller gezogenen Positionen
+  - Vorschau: Golden-SVG und -PNG, resvg ↔ Chromium unter 1,5 % Pixelabweichung
   - Projektdateien in Temp-Verzeichnissen: Schreiben, Dry-Run/Fehler byte-identisch, externe Änderungen, Path-Traversal- und Symlink-Suite, Asset-Import, Export gleich Beispiel-Bundle
 - Coverage gesamt: Statements 98,9 %, Branches 95,0 %
-- Schwellen (aktiv): `core/geometry` 95 %, `core/coords` 95 %, `core/model` 90 % (ist 91,9 % Branches), `ops` 90 % (ist 92,3 % Branches), `renderer/scene` 90 % (ist über 90 % Branches), `renderer/view` 90 % (ist 100 %), `runtime` 90 % (ist 95,6 % Branches in `atlas.ts`, 97,6 % in `query.ts`), `tools/project` 90 %
+- Schwellen (aktiv): `core/geometry` 95 %, `core/coords` 95 %, `core/model` 90 % (ist 91,9 % Branches), `ops` 90 % (ist 92,3 % Branches), `renderer/scene` 90 % (ist über 90 % Branches), `renderer/view` 90 % (ist 100 %), `runtime` 90 % (ist 95,6 % Branches in `atlas.ts`, 97,6 % in `query.ts`), `tools/project` 90 %, `tools/preview` 90 % (ist 94,7 % Branches)
 
 ## Nächster empfohlener Schritt
-**ATLAS-014 PNG-Vorschau** (Version 0.4): Spike zur Rasterisierung (resvg, ADR-0006) und `renderPreview` im Tools-Paket auf Basis von `buildScene`, Ausgabe nach `.atlas/`. Danach CLI (ATLAS-015). Davor bitte die offenen Freigaben prüfen (Release 0.1 bis 0.3, Lizenz).
+**ATLAS-015 CLI** (Version 0.4): Befehle aus `docs/design/CLI.md` (`project init`, `validate`, `inspect`, Objekte/Gebiete/Regionen über Operationen, `asset add`, `preview`, `export`/`import`, `selftest`) mit Exit-Codes und `--json`, aufgebaut auf `openProject` und `previewProject`. Davor bitte die offenen Freigaben prüfen (Release 0.1 bis 0.3, Lizenz).
