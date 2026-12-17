@@ -724,3 +724,131 @@ polyline.ae-draft {
   justify-content: flex-start;
   align-items: baseline;
 }
+
+/* ---- test mode (ATLAS-019) */
+
+.ae-testing .ae-map {
+  box-shadow: inset 0 0 0 3px var(--ae-warning);
+}
+
+.ae-test-banner {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border-radius: var(--ae-radius);
+  background: color-mix(in srgb, var(--ae-warning) 15%, transparent);
+  color: var(--ae-text);
+  font-size: 12px;
+}
+
+.ae-checks {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.ae-checks legend {
+  color: var(--ae-muted);
+  font-size: 12px;
+  margin-bottom: 2px;
+  padding: 0;
+}
+
+.ae-test-result p,
+.ae-test-probe p {
+  margin: 4px 0;
+}
+
+.ae-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+}
+
+.ae-checklist .ae-muted {
+  font-family: var(--ae-mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.ae-ok {
+  color: var(--ae-ok);
+}
+
+.ae-error {
+  color: var(--ae-error);
+}
+
+.ae-cond-region {
+  fill: rgb(46 139 87 / 0.06);
+  stroke: var(--ae-ok);
+  stroke-width: 2;
+  stroke-dasharray: 8 4;
+}
+
+.ae-cond-include {
+  fill: rgb(46 139 87 / 0.22);
+  stroke: var(--ae-ok);
+  stroke-width: 1.5;
+}
+
+.ae-cond-exclude {
+  fill: rgb(198 47 59 / 0.22);
+  stroke: var(--ae-error);
+  stroke-width: 1.5;
+}
+
+.ae-cond-distance {
+  fill: rgb(198 47 59 / 0.08);
+  stroke: var(--ae-error);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.ae-probe {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.ae-probe.ae-ok {
+  fill: var(--ae-ok);
+}
+
+.ae-probe.ae-error {
+  fill: var(--ae-error);
+}
+
+/* ---- validation list */
+
+.ae-validation-dialog {
+  width: min(720px, 92vw);
+}
+
+.ae-diag-scroll {
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.ae-jump {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ae-jump:hover {
+  background: var(--ae-accent-soft);
+}
+
+.ae-hint {
+  font-size: 12px;
+}

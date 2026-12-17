@@ -15,6 +15,11 @@ import { T } from "./text.js";
 
 export interface PanelContext {
   readonly store: EditorStore;
+  /** Test mode: lists show the merged runtime state, definitions are read-only. */
+  readonly testing: boolean;
+  /** The map as displayed (with the test overlay in test mode). */
+  displayMap(): MapDefinition | undefined;
+  toggleLayer(id: string): void;
   /** Current search filter of the object and area lists. */
   readonly filter: Filter;
   /** Layer that receives new objects. */
@@ -69,7 +74,10 @@ export function renderLeft(el: HTMLElement, ctx: PanelContext): void {
   const { store } = ctx;
   const state = store.state;
   if (!state) return;
-  const map = currentMap(store);
+  const map = ctx.displayMap();
+  const editable = !ctx.testing;
+  const add = (label: string, action: string, onclick: () => void) =>
+    editable ? addButton(label, action, onclick) : undefined;
   const flagged = new Map<string, string>();
   for (const d of store.diagnostics) {
     if (d.id !== undefined && (d.map === undefined || d.map === store.map) && flagged.get(d.id) !== "error")
@@ -116,7 +124,7 @@ export function renderLeft(el: HTMLElement, ctx: PanelContext): void {
           ),
         ),
       ),
-      addButton(T.panels.addMap, "add-map", () => ctx.addMap()),
+      add(T.panels.addMap, "add-map", () => ctx.addMap()),
     ),
   );
   if (!map) return;
@@ -138,30 +146,29 @@ export function renderLeft(el: HTMLElement, ctx: PanelContext): void {
         h("span", { class: "ae-item-name" }, l.name),
         h("span", { class: "ae-item-detail" }, l.visible === false ? T.panels.hidden : l.id),
       ),
-      iconButton(l.visible === false ? "◌" : "●", T.panels.toggleLayer, "layer-visible", () =>
-        ctx.apply(
-          [{ op: "layer.update", map: map.id, id: l.id, set: { visible: l.visible === false ? null : false } }],
-          T.history.layerVisible(l.name),
-        ),
-      ),
-      iconButton(
-        "↑",
-        T.panels.layerUp,
-        "layer-up",
-        () => ctx.apply(moveLayer(map, l.id, 1), T.history.layerOrder(l.name)),
-        i === 0,
-      ),
-      iconButton(
-        "↓",
-        T.panels.layerDown,
-        "layer-down",
-        () => ctx.apply(moveLayer(map, l.id, -1), T.history.layerOrder(l.name)),
-        i === layers.length - 1,
-      ),
-      iconButton("✎", T.panels.renameLayer, "layer-rename", () => ctx.renameLayer(l.id)),
-      iconButton("×", T.panels.removeLayer, "layer-remove", () =>
-        ctx.apply([{ op: "layer.remove", map: map.id, id: l.id }], T.history.layerRemove(l.name)),
-      ),
+      iconButton(l.visible === false ? "◌" : "●", T.panels.toggleLayer, "layer-visible", () => ctx.toggleLayer(l.id)),
+      ...(editable
+        ? [
+            iconButton(
+              "↑",
+              T.panels.layerUp,
+              "layer-up",
+              () => ctx.apply(moveLayer(map, l.id, 1), T.history.layerOrder(l.name)),
+              i === 0,
+            ),
+            iconButton(
+              "↓",
+              T.panels.layerDown,
+              "layer-down",
+              () => ctx.apply(moveLayer(map, l.id, -1), T.history.layerOrder(l.name)),
+              i === layers.length - 1,
+            ),
+            iconButton("✎", T.panels.renameLayer, "layer-rename", () => ctx.renameLayer(l.id)),
+            iconButton("×", T.panels.removeLayer, "layer-remove", () =>
+              ctx.apply([{ op: "layer.remove", map: map.id, id: l.id }], T.history.layerRemove(l.name)),
+            ),
+          ]
+        : []),
     );
   const { objects, areas } = filterItems(map, ctx.filter);
   const filtering = !!(ctx.filter.query?.trim() || ctx.filter.type);
@@ -171,13 +178,13 @@ export function renderLeft(el: HTMLElement, ctx: PanelContext): void {
       T.panels.regions,
       map.regions.length,
       list(map.regions, (r) => itemButton(r.id, r.name, r.background ? "Bild" : "", () => ctx.focusRegion(r.id))),
-      addButton(T.panels.addRegion, "add-region", () => ctx.addRegion()),
+      add(T.panels.addRegion, "add-region", () => ctx.addRegion()),
     ),
     section(
       T.panels.layers,
       map.layers.length,
       list(layers, layerRow),
-      addButton(T.panels.addLayer, "add-layer", () => ctx.addLayer()),
+      add(T.panels.addLayer, "add-layer", () => ctx.addLayer()),
     ),
     section(
       T.panels.objects,

@@ -587,3 +587,147 @@ describe("editor tools", { timeout: 30_000 }, () => {
     ).toEqual(["east", "west", "ferne-inseln", "reef", "storm-belt"]);
   });
 });
+
+// ---- ATLAS-019: test mode and validation list
+
+describe("editor test mode", { timeout: 30_000 }, () => {
+  it("places test objects in an isolated overlay and checks positions", async () => {
+    await openExample();
+    const revision = await ed<string>("e.store.revision");
+    await click('[data-action="test-mode"]');
+    expect(await page.getAttribute('[data-action="test-mode"]', "aria-pressed")).toBe("true");
+    expect(await text(".ae-right")).toContain("gelangen nicht in die Kartendefinition");
+    expect(await page.isDisabled('[data-tool="marker"]')).toBe(true);
+    expect(await page.isDisabled('[data-tool="move"]')).toBe(false);
+    expect(await page.$$eval(".ae-left .ae-add", (els: Element[]) => els.length)).toBe(0);
+
+    // Conditions and random positions
+    await page.check('[data-condition="notInAreaTypes"] input[value="land"]');
+    await page.fill('[data-field="min-distance"]', "50");
+    await page.press('[data-field="min-distance"]', "Tab");
+    expect(await page.$$eval(".ae-overlay .ae-cond-exclude", (els: Element[]) => els.length)).toBe(3);
+    expect(await page.$$eval(".ae-overlay .ae-cond-distance", (els: Element[]) => els.length)).toBe(4);
+    await page.fill('[data-field="count"]', "6");
+    await page.selectOption('[data-field="test-type"]', "waypoint");
+    await click('[data-action="test-generate"]');
+    expect(await text(".ae-test-result")).toContain("6 von 6 platziert");
+    const ids = await ed<string[]>('e.test().testObjects("archipelago").map((o) => o.id)');
+    expect(ids).toHaveLength(6);
+    expect(await page.$$eval(".ae-test-objects [data-test-id]", (els: Element[]) => els.length)).toBe(6);
+    expect(await page.$$eval(".ae-left [data-id]", (els: Element[]) => els.length)).toBeGreaterThan(10);
+    expect(await ed<number>("e.store.state.maps[0].objects.length")).toBe(5);
+    // Impossible conditions are explained
+    await page.check('[data-condition="inAreaTypes"] input[value="land"]');
+    await click('[data-action="test-generate"]');
+    expect(await text(".ae-test-result")).toContain("Abgewiesen durch");
+    await page.uncheck('[data-condition="inAreaTypes"] input[value="land"]');
+
+    // Probe: a click on free water inside an island → violates "not in land"
+    await clickWorld([790, 300]);
+    expect(await text(".ae-test-probe")).toContain("verletzt");
+    expect(await page.isVisible('.ae-test-probe [data-constraint="notInAreaTypes"].ae-error')).toBe(true);
+    expect(await page.isVisible(".ae-overlay .ae-probe.ae-error")).toBe(true);
+    await page.uncheck('[data-condition="notInAreaTypes"] input[value="land"]');
+    await page.fill('[data-field="min-distance"]', "0");
+    await page.press('[data-field="min-distance"]', "Tab");
+    expect(await text(".ae-test-probe")).toContain("erfüllt");
+    await click(".ae-right .ae-panel-title"); // leave the form field: Esc in a field does not reach the map
+    await page.keyboard.press("Escape");
+    expect(await page.isVisible(".ae-overlay .ae-probe")).toBe(false);
+    await page.uncheck('[data-field="show-conditions"]');
+
+    // Move a test object; static objects stay
+    await click('[data-tool="move"]');
+    const first = await ed<any>(`e.test().map("archipelago").objects.get(${JSON.stringify(ids[0])})`);
+    const to: [number, number] = [first.geometry.coordinates[0] + 30, first.geometry.coordinates[1] + 20];
+    await dragWorld(first.geometry.coordinates, to);
+    near(
+      (await ed<any>(`e.test().map("archipelago").objects.get(${JSON.stringify(ids[0])})`)).geometry.coordinates,
+      to,
+    );
+    await dragWorld([180, 140], [250, 250]);
+    expect(await text(".ae-notice")).toContain("nicht verschieben");
+    expect((await object("northhaven")).geometry.coordinates).toEqual([180, 140]);
+
+    // Visibility, remove, delete key; definitions locked
+    await click(`.ae-test-objects [data-test-id="${ids[1]}"]`);
+    await click('[data-action="test-visible"]');
+    expect(await ed<boolean>(`e.test().map("archipelago").objects.get(${JSON.stringify(ids[1])}).visible`)).toBe(false);
+    await click('[data-action="test-remove"]');
+    await click(`.ae-test-objects [data-test-id="${ids[2]}"]`);
+    await page.keyboard.press("Delete");
+    expect(await ed<number>('e.test().testObjects("archipelago").length')).toBe(4);
+    await click('.ae-left [data-id="eastport"]');
+    expect(await text(".ae-test-selection")).toContain("statisch");
+    await click('[data-action="test-visible"]');
+    expect(await ed<boolean>('e.test().map("archipelago").objects.get("eastport").visible')).toBe(false);
+    await page.keyboard.press("Delete");
+    expect(await ed<any>('e.test().map("archipelago").objects.get("eastport")')).toBeDefined();
+    await click('[data-layer="paths"] [data-action="layer-visible"]');
+    expect(await ed<any>('e.test().map("archipelago").layers.list().find((l) => l.id === "paths").visible')).toBe(
+      false,
+    );
+    await page.keyboard.press("Control+z");
+    expect(await text(".ae-notice")).toContain("gesperrt");
+
+    // Saving writes the definitions only
+    await page.evaluate(() => ((window as any).__pickDir = "testmode"));
+    await click('[data-action="save"]');
+    await page.waitForFunction(() => window.atlasEditor!.store.project?.source?.kind === "directory");
+    const saved = await opfsText("maps/archipelago.map.json", "testmode");
+    expect(saved).not.toContain("Test 1");
+    expect(saved).toContain('"eastport"');
+    expect(saved).not.toContain('"visible": false');
+    expect(await ed<number>('e.test().testObjects("archipelago").length')).toBe(4);
+
+    // Reset and leave (key T)
+    await click('[data-action="test-reset"]');
+    expect(await ed<number>('e.test().testObjects("archipelago").length')).toBe(0);
+    await click('[data-action="test-generate"]');
+    await page.keyboard.press("t");
+    expect(await ed<any>("e.test()")).toBeNull();
+    expect(await ed<string>("e.store.revision")).toBe(revision);
+    expect(await ed<boolean>("e.store.dirty")).toBe(false);
+    expect(await page.$$eval(".ae-left [data-id]", (els: Element[]) => els.length)).toBe(5 + 2 + 5); // objects, regions, areas of the definition
+    expect(await page.isDisabled('[data-tool="marker"]')).toBe(false);
+    expect(await page.isVisible('.ae-right [data-field="name"]')).toBe(true);
+    // Test mode again: a fresh overlay
+    await page.keyboard.press("t");
+    expect(await ed<number>('e.test().testObjects("archipelago").length')).toBe(0);
+    await click('[data-action="test-exit"]');
+    expect(await ed<any>("e.test()")).toBeNull();
+  });
+
+  it("lists findings and jumps to them", async () => {
+    await openExample();
+    await page.evaluate(() =>
+      window.atlasEditor!.store.apply([
+        {
+          op: "object.update",
+          map: "archipelago",
+          id: "eastport",
+          set: { geometry: { type: "Point", coordinates: [5000, 250] } },
+        },
+        { op: "map.update", map: "harbor-town", set: { bounds: { x: 0, y: 0, width: 10, height: 10 } } },
+      ]),
+    );
+    await click(".ae-validation");
+    const jumps = await page.$$eval("dialog[open] [data-jump]", (els: Element[]) =>
+      els.map((e) => e.getAttribute("data-jump")),
+    );
+    expect(jumps).toContain("archipelago/eastport");
+    const other = jumps.find((j: string) => j.startsWith("harbor-town/"))!;
+    expect(other).toBeDefined();
+    await click(`dialog[open] [data-jump="${other}"]`);
+    await page.waitForFunction(() => window.atlasEditor!.store.map === "harbor-town");
+    expect(await ed<string>("e.store.selection")).toBe(other.split("/")[1]);
+    await click(".ae-validation");
+    await click('dialog[open] [data-jump="archipelago/eastport"]');
+    await page.waitForFunction(() => window.atlasEditor!.store.selection === "eastport");
+    expect(await ed<string>("e.store.map")).toBe("archipelago");
+    expect(await page.inputValue('.ae-right [data-field="name"]')).toBe("Eastport");
+    await click(".ae-validation");
+    await dialogButton("ok");
+    expect(await ed<string>("e.store.selection")).toBe("eastport");
+  });
+});

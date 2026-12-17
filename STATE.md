@@ -1,9 +1,9 @@
 # STATE
 
-**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-018 abgeschlossen (Version 0.5 läuft)
+**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-019 abgeschlossen (Version 0.5 inhaltlich vollständig)
 
 ## Tatsächlicher Projektstand
-Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Version 0.2 (Renderer) ist mit **Szenenaufbau** (ATLAS-008), interaktiver **MapView** (ATLAS-009) und **Browser-Build mit Offline-Demo** (ATLAS-010) inhaltlich vollständig. Version 0.3 ist mit der **Atlas-Instanz und dem Laufzeit-Overlay** (ATLAS-011) sowie **Abfragen und Platzierung** (ATLAS-012) inhaltlich vollständig. Version 0.4 hat mit den **Projektdateien** (ATLAS-013), der **PNG-Vorschau** (ATLAS-014), der **CLI** (ATLAS-015) und dem **MCP-Server** (ATLAS-016) im Tools-Paket inhaltlich vollständig. Version 0.5 hat das **Editor-Grundgerüst** (ATLAS-017) und die **Editor-Werkzeuge** (ATLAS-018); der Testmodus fehlt noch.
+Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Version 0.2 (Renderer) ist mit **Szenenaufbau** (ATLAS-008), interaktiver **MapView** (ATLAS-009) und **Browser-Build mit Offline-Demo** (ATLAS-010) inhaltlich vollständig. Version 0.3 ist mit der **Atlas-Instanz und dem Laufzeit-Overlay** (ATLAS-011) sowie **Abfragen und Platzierung** (ATLAS-012) inhaltlich vollständig. Version 0.4 hat mit den **Projektdateien** (ATLAS-013), der **PNG-Vorschau** (ATLAS-014), der **CLI** (ATLAS-015) und dem **MCP-Server** (ATLAS-016) im Tools-Paket inhaltlich vollständig. Version 0.5 ist mit **Editor-Grundgerüst** (ATLAS-017), **Editor-Werkzeugen** (ATLAS-018) und **Testmodus mit Validierungsliste** (ATLAS-019) inhaltlich vollständig.
 
 | Bereich | Stand |
 |---|---|
@@ -26,7 +26,8 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 | MCP-Server | ✅ ATLAS-016 |
 | Editor-Grundgerüst | ✅ ATLAS-017 |
 | Editor-Werkzeuge | ✅ ATLAS-018 |
-| Editor-Testmodus | ⏳ ATLAS-019 (nächster Schritt) |
+| Editor-Testmodus | ✅ ATLAS-019 |
+| Agenten-Skill & Workflow | ⏳ ATLAS-020 (nächster Schritt) |
 
 ## Abgeschlossen
 - **ATLAS-001**: Brief, Analyse Gold & Gischt, ADR-0001 bis ADR-0012 (angenommen), API-, MCP- und CLI-Entwürfe, Datenmodell, Koordinatenkonzept, Schemas, neutrales Beispiel, Integrationsvertrag (freigegeben), Roadmap, Teststrategie, Quality Gates, Risiken
@@ -142,13 +143,20 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
   - Projekte ohne passende Typen bekommen beim ersten Element einen Standardtyp (`marker`, `line`, `shape`, `area`)
   - Fehlerbehebung in der MapView: Gebietsauswahl bleibt bei `setState` erhalten
   - Nicht enthalten (später oder bei Bedarf): Objekttypen und Stile im Editor konfigurieren, Verknüpfungen (`links`) bearbeiten, Karten löschen, Mehrfachauswahl, Einrasten an anderen Objekten
+- **ATLAS-019** (`packages/editor`):
+  - Testmodus (Taste T) auf eigener Atlas-Instanz (`TestSession`): Testobjekte nur im Laufzeit-Overlay, Kartendefinition gesperrt, Speichern schreibt nur Definitionen (Browsertest prüft die Datei)
+  - Bedingungen (Regionen, Gebietstypen in/nicht in, Mindestabstand je Typ) als Platzierungsbedingungen der Laufzeit-API, auf der Karte sichtbar; Zufallspositionen mit Startwert, Ablehnungsgründe; Positionsprüfung per Klick mit Einzelergebnissen
+  - Testobjekte verschieben, ein-/ausblenden, entfernen; statische Objekte und Ebenen per Override ein-/ausblenden; Zurücksetzen
+  - Validierungsliste mit Sprung zum Befund (auch auf andere Karten)
+  - Fehlende Standardebene eines Typs: Testobjekte landen auf der obersten Ebene
 
 ## Offene Aufgaben
 - OD-03 Lizenz (Projektinhaber). Bis dahin keine LICENSE-Datei und keine Veröffentlichung auf npm
 - OD-05 Wer baut den Adapter in Gold & Gischt (für v0.8)
 - Referenzbilder liefern (`references/README.md`), spätestens für v0.7
 - Freigabe der Versionen 0.1 bis 0.4: Ein Release (Versionsnummer, Tag, Branch `main`, OD-07) ist Sache des Projektinhabers
-- Arbeitspakete ATLAS-019 ff.
+- Arbeitspakete ATLAS-020 ff.
+- Freigabe von Version 0.5 (Editor) durch den Projektinhaber
 - Objekttypen und Marker-Stile im Editor konfigurieren (Brief §15) ist noch offen; bisher nur über JSON, CLI oder MCP
 
 ## Bekannte Probleme / Einschränkungen
@@ -156,14 +164,14 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 - Der Pfad „Dokument wurde migriert“ (`migratedFrom`) in `readDocument` ist erst mit Schema-Version 2 testbar. Der Migrationsmechanismus selbst ist mit eingeschleusten Schritten getestet.
 - `ATLAS_OBJECT_OVERLAP` (Info-Diagnose) ist dokumentiert, aber bewusst noch nicht umgesetzt.
 - resvg stellt WebP-Bilder nicht dar (Vorschau zeigt Platzhalter und warnt; im Browser-Renderer und in der MapView funktioniert WebP).
-- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 018) und noch nicht nach `develop` gemergt.
+- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 019) und noch nicht nach `develop` gemergt.
 
 ## Architekturentscheidungen
 ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (TypeScript-Version), ADR-0009 (ID-Bereich pro Karte, generierte Schemas, keine Rundung).
 
-## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-018)
+## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-019)
 - Format, Lint, Typecheck (inkl. DOM-frei), Schema-Prüfung und Build: ✅
-- Vitest: 620 Tests ✅ (davon 25 mit Chromium), darunter:
+- Vitest: 631 Tests ✅ (davon 27 mit Chromium), darunter:
   - Eigenschaftstests der Koordinaten (feste Seeds)
   - Vertragstest Core ⇔ Ajv: Beispiele, Negativfälle, 600 Mutationen, Operations-Batches, keine Abweichung
   - Generierte Schemas entsprechen den eingecheckten
@@ -176,12 +184,12 @@ ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (T
   - Runtime: Overlay-Regeln, Ereignisse, Snapshot-Rundreise mit dem Beispiel-Laufzeitstand, atomares `restore`, `expire`; MapView folgt dem Overlay im Browser
   - Abfragen und Platzierung: Golden-Datei, Determinismus, Gültigkeit aller gezogenen Positionen
   - Vorschau: Golden-SVG und -PNG, resvg ↔ Chromium unter 1,5 % Pixelabweichung
-  - Editor: Laden/Speichern, Geometrie, Operationen, Undo/Redo und Bildimport in Node; Oberfläche, Dateiablauf und alle Werkzeuge mit echten Maus- und Tastatureingaben in Chromium; Bundle-Download byte-gleich mit dem CLI-Export
+  - Editor: Laden/Speichern, Geometrie, Operationen, Undo/Redo, Bildimport und Testmodus in Node; Oberfläche, Dateiablauf und alle Werkzeuge mit echten Maus- und Tastatureingaben in Chromium; Bundle-Download byte-gleich mit dem CLI-Export
   - MCP: alle Tools über den SDK-Client (gültig, Schemafehler, fachlicher Fehler, Dry-Run byte-identisch), Batch-Atomarität, Path-Traversal, Resources, STDIO nur JSON-RPC auch bei Debug-Logs, Agentenworkflow Brief §19; Smoke-Test des gebauten `atlas-mcp`
   - CLI: alle Befehle, Exit-Codes, `--json`, `--dry-run` byte-identisch, Überschreibschutz, Import/Export-Rundreise, Determinismus von `position random`
   - Projektdateien in Temp-Verzeichnissen: Schreiben, Dry-Run/Fehler byte-identisch, externe Änderungen, Path-Traversal- und Symlink-Suite, Asset-Import, Export gleich Beispiel-Bundle
-- Coverage gesamt: Statements 98,1 %, Branches 93,5 %
+- Coverage gesamt: Statements 98,2 %, Branches 93,7 %
 - Schwellen (aktiv): `core/geometry` 95 %, `core/coords` 95 %, `core/model` 90 % (ist 91,9 % Branches), `ops` 90 % (ist 92,3 % Branches), `renderer/scene` 90 % (ist über 90 % Branches), `renderer/view` 90 % (ist 100 %), `runtime` 90 % (ist 95,6 % Branches in `atlas.ts`, 97,6 % in `query.ts`), `tools/project` 90 %, `tools/preview` 90 % (ist 94,7 % Branches), `tools/cli` 80 % Branches / 90 % Zeilen (ist 83,4 % / 96 % in `commands.ts`), `tools/mcp` 85 % Branches / 90 % Zeilen (ist 91,1 % / 97,1 %), `editor/src` 90 % (ohne `ui/`, das in Chromium läuft)
 
 ## Nächster empfohlener Schritt
-**ATLAS-019 Editor-Testmodus & Validierung** (Version 0.5): isoliertes Laufzeit-Overlay im Editor, Zufallspositionen (ATLAS-012), sichtbare Bedingungen und eine Validierungsliste mit Sprung zum Befund. Davor bitte die offenen Freigaben prüfen (Release 0.1 bis 0.4, Lizenz).
+**ATLAS-020 Agenten-Skill & Workflow** (Version 0.6): `docs/mcp/SKILL.md`, ein durchgehender Agenten-Workflow über den MCP-Server und ein Beispieltranskript. Davor bitte die offenen Freigaben prüfen (Releases 0.1 bis 0.5, Lizenz).

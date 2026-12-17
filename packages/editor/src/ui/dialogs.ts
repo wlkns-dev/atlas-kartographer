@@ -206,3 +206,62 @@ export function formDialog(
     dialog.showModal();
   });
 }
+
+/**
+ * The validation list: every finding, errors first; findings with a map and
+ * an id are buttons. Resolves to the finding to jump to, or null.
+ */
+export function validationDialog(title: string, diagnostics: readonly Diagnostic[]): Promise<Diagnostic | null> {
+  const dialog = modal();
+  dialog.classList.add("ae-validation-dialog");
+  const order = { error: 0, warning: 1, info: 2 } as Record<string, number>;
+  const sorted = [...diagnostics].sort((a, b) => (order[a.severity] ?? 3) - (order[b.severity] ?? 3));
+  return new Promise((resolve) => {
+    let result: Diagnostic | null = null;
+    const item = (d: Diagnostic) => {
+      const body = [
+        h("code", {}, d.code),
+        " ",
+        d.message,
+        h("span", { class: "ae-muted" }, ` ${[d.map, d.id].filter(Boolean).join(" · ") || d.file || ""}`),
+        d.hint ? h("div", { class: "ae-muted ae-hint" }, d.hint) : null,
+      ];
+      const jumpable = d.map !== undefined && d.id !== undefined;
+      return h(
+        "li",
+        { class: `ae-diag ae-${d.severity}` },
+        jumpable
+          ? h(
+              "button",
+              {
+                type: "button",
+                class: "ae-jump",
+                "data-jump": `${d.map}/${d.id}`,
+                title: T.dialog.jump,
+                onclick: () => {
+                  result = d;
+                  dialog.close();
+                },
+              },
+              ...body,
+            )
+          : h("div", {}, ...body),
+      );
+    };
+    dialog.append(
+      h("h2", {}, title),
+      h("ul", { class: "ae-diag-list ae-diag-scroll" }, ...sorted.map(item)),
+      h(
+        "div",
+        { class: "ae-dialog-buttons" },
+        h(
+          "button",
+          { type: "button", class: "ae-primary", "data-value": "ok", onclick: () => dialog.close() },
+          T.dialog.ok,
+        ),
+      ),
+    );
+    dialog.addEventListener("close", () => resolve(result), { once: true });
+    dialog.showModal();
+  });
+}

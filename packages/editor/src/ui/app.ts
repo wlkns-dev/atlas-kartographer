@@ -32,12 +32,14 @@ import {
 } from "../edit/ops.js";
 import { bundleSource, directorySource, type ProjectSource } from "../project/source.js";
 import { EditorStore } from "../store.js";
-import { choose, diagnosticsList, formDialog, message, newProjectDialog } from "./dialogs.js";
+import { choose, diagnosticsList, formDialog, message, newProjectDialog, validationDialog } from "./dialogs.js";
 import { clear, h } from "./dom.js";
 import { currentMap, renderLeft, renderRight, type PanelContext } from "./panels.js";
 import type { Platform } from "./platform.js";
 import { T } from "./text.js";
 import { createTools, isDrawTool, TOOLS, type ToolId, type Tools } from "./tools.js";
+import { TestSession } from "../test-mode.js";
+import { renderTestPanel, type TestPanel, type TestPanelState } from "./test-panel.js";
 
 export interface EditorOptions {
   readonly platform: Platform;
@@ -47,6 +49,8 @@ export interface EditorOptions {
 
 export interface Editor {
   readonly store: EditorStore;
+  /** The test session while the test mode is on. */
+  test(): TestSession | null;
   readonly actions: EditorActions;
   readonly tools: Tools;
   /** The current map view (null without a map). */
@@ -69,6 +73,8 @@ export interface EditorActions {
   redo(): void;
   /** Deletes the selected object, area or region. */
   deleteSelection(): void;
+  /** Enters or leaves the isolated test mode. */
+  toggleTestMode(): void;
 }
 
 const MEDIA_TYPES: Readonly<Record<string, string>> = {
@@ -197,6 +203,10 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     button("+", T.view.zoomIn, "zoom-in", () => zoomBy(1.25)),
     button("⤢", T.view.fit, "fit", () => view?.fit()),
   );
+  const testButton = button(T.test.mode, T.test.modeTitle, "test-mode", () => actions.toggleTestMode(), {
+    disabled: true,
+    "aria-pressed": "false",
+  });
   const toolbar = h(
     "header",
     { class: "ae-toolbar" },
@@ -205,6 +215,7 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     saveGroup,
     editGroup,
     toolGroup,
+    h("div", { class: "ae-group" }, testButton),
   );
   const filter: { query: string; type: string } = { query: "", type: "" };
   const searchInput = h("input", {
@@ -328,7 +339,7 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
       zoom.textContent = "–";
       return;
     }
-    view = createMapView(mapHost, state, { map, assets: assetHref, idPrefix: "ae-map" });
+    view = createMapView(mapHost, displayState()!, { map, assets: assetHref, idPrefix: "ae-map" });
     view.on("select", (e) => {
       if (syncing) return;
       // Drawing tools click into the map: keep the store's selection.
@@ -354,6 +365,10 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
   let activeLayer: string | null = null;
   function applyOps(ops: readonly Operation[], label: string): boolean {
     if (!store.state || ops.length === 0) return false;
+    if (session) {
+      notify(T.test.locked);
+      return false;
+    }
     const r = store.apply(ops, label);
     if (!r.ok) {
       notify(T.edit.failed(r.error.message));
@@ -424,6 +439,26 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
 
   const ctx: PanelContext = {
     store,
+    get testing() {
+      return session !== null;
+    },
+    displayMap() {
+      return session && store.map ? session.map(store.map).view() : currentMap(store);
+    },
+    toggleLayer(id) {
+      const map = currentMap(store);
+      const layer = map?.layers.find((l) => l.id === id);
+      if (!map || !layer) return;
+      if (session) {
+        session.toggleLayer(map.id, id);
+        testChanged();
+        return;
+      }
+      ctx.apply(
+        [{ op: "layer.update", map: map.id, id, set: { visible: layer.visible === false ? null : false } }],
+        T.history.layerVisible(layer.name),
+      );
+    },
     get filter(): Filter {
       return filter;
     },
@@ -554,6 +589,111 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
       if (op && found) applyOps([op], T.history.remove(found.item.name));
     },
   };
+  // ---- test mode (ATLAS-019): a separate Atlas instance; the store is never changed
+  let session: TestSession | null = null;
+  let testPanel: TestPanel | null = null;
+  let testPanelMap: string | null = null;
+  const testState: TestPanelState = {
+    conditions: {},
+    count: 5,
+    seed: "1",
+    type: "",
+    showConditions: true,
+    result: null,
+    probe: null,
+  };
+  const displayState = () => session?.state() ?? store.state;
+  function testChanged() {
+    if (session && store.map && testState.probe) {
+      testState.probe = {
+        point: testState.probe.point,
+        check: session.validate(store.map, testState.probe.point, testState.conditions),
+      };
+    }
+    if (view && session) view.setState(session.state());
+    renderPanels();
+    tools.refresh();
+  }
+  const SVG = "http://www.w3.org/2000/svg";
+  function svgEl(tag: string, attrs: Record<string, string | number>): SVGElement {
+    const el = document.createElementNS(SVG, tag) as SVGElement;
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    return el;
+  }
+  function decorate(screen: (p: Vec2) => Vec2): SVGElement[] {
+    if (!session || !store.map || !view) return [];
+    const out: SVGElement[] = [];
+    if (testState.showConditions) {
+      const shapes = session.shapes(store.map, testState.conditions);
+      const scale = view.getCamera().zoom;
+      const path = (rings: readonly (readonly Vec2[])[]) =>
+        rings.map((r) => `M${r.map((p) => screen(p).join(",")).join("L")}Z`).join("");
+      for (const r of shapes.regions) {
+        const [x, y] = screen([r.x, r.y]);
+        out.push(svgEl("rect", { x, y, width: r.width * scale, height: r.height * scale, class: "ae-cond-region" }));
+      }
+      for (const rings of shapes.include) out.push(svgEl("path", { d: path(rings), class: "ae-cond-include" }));
+      for (const rings of shapes.exclude) out.push(svgEl("path", { d: path(rings), class: "ae-cond-exclude" }));
+      for (const c of shapes.circles) {
+        const [cx, cy] = screen(c.center);
+        out.push(svgEl("circle", { cx, cy, r: c.radius * scale, class: "ae-cond-distance", "data-around": c.id }));
+      }
+    }
+    if (testState.probe) {
+      const [cx, cy] = screen(testState.probe.point);
+      out.push(
+        svgEl("circle", { cx, cy, r: 7, class: `ae-probe ${testState.probe.check.valid ? "ae-ok" : "ae-error"}` }),
+      );
+    }
+    return out;
+  }
+  function renderTestRight() {
+    if (!session || !store.map) return;
+    if (testPanel && testPanelMap === store.map) {
+      testPanel.update();
+      return;
+    }
+    testPanelMap = store.map;
+    testPanel = renderTestPanel(right, {
+      session,
+      map: store.map,
+      state: testState,
+      selection: () => store.selection,
+      select: (id) => store.select(id),
+      changed: testChanged,
+      generate() {
+        if (!session || !store.map) return;
+        const r = session.generate(
+          store.map,
+          testState.conditions,
+          { count: testState.count, ...(testState.type ? { type: testState.type } : {}) },
+          testState.seed || undefined,
+        );
+        testState.result = r;
+        notify(T.test.placed(r.created.length, r.requested, r.attempts));
+        testChanged();
+      },
+      toggleVisible(id) {
+        if (session && store.map && session.toggleVisible(store.map, id)) testChanged();
+      },
+      remove(id) {
+        if (session && store.map && session.remove(store.map, id)) {
+          store.select(null);
+          testChanged();
+        }
+      },
+      reset() {
+        session?.reset();
+        testState.result = null;
+        testState.probe = null;
+        if (store.selection && store.map && !currentMap(store)?.objects.some((o) => o.id === store.selection))
+          store.select(null);
+        testChanged();
+      },
+      exit: () => actions.toggleTestMode(),
+    });
+  }
+
   const tools = createTools({
     store,
     view: () => view,
@@ -563,6 +703,26 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     activeLayer: () => activeLayer,
     apply: applyOps,
     notify,
+    test: {
+      active: () => session !== null,
+      movable: (id) =>
+        session && store.map && session.isTestObject(store.map, id)
+          ? session.map(store.map).objects.get(id)
+          : undefined,
+      move(id, geometry) {
+        if (!session || !store.map || !session.move(store.map, id, geometry)) return;
+        view?.setState(session.state());
+        testPanel?.update();
+      },
+      probe(p) {
+        if (!session || !store.map) return;
+        store.select(null);
+        testState.probe = { point: p, check: session.validate(store.map, p, testState.conditions) };
+        testPanel?.update();
+        tools.refresh();
+      },
+      decorate,
+    },
   });
 
   // ---- rendering
@@ -574,12 +734,18 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     saveButton.disabled = !p;
     saveAsButton.disabled = !p || !platform.pickDirectory;
     downloadButton.disabled = !p;
-    for (const b of toolButtons) b.disabled = !store.map;
-    undoButton.disabled = !store.canUndo;
-    redoButton.disabled = !store.canRedo;
+    for (const b of toolButtons)
+      b.disabled = !store.map || (!!session && b.dataset.tool !== "select" && b.dataset.tool !== "move");
+    testButton.disabled = !store.map;
+    testButton.setAttribute("aria-pressed", session ? "true" : "false");
+    testButton.classList.toggle("ae-active", !!session);
+    app.classList.toggle("ae-testing", !!session);
+    undoButton.disabled = !store.canUndo || !!session;
+    redoButton.disabled = !store.canRedo || !!session;
     undoButton.title = T.edit.undoTitle(store.undoLabel);
     redoButton.title = T.edit.redoTitle(store.redoLabel);
-    deleteButton.disabled = !store.selection;
+    deleteButton.disabled =
+      !store.selection || (!!session && !(store.map && session.isTestObject(store.map, store.selection)));
     sourceInfo.textContent = !p
       ? ""
       : p.source?.kind === "directory"
@@ -599,8 +765,28 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     validation.className = `ae-validation${errors ? " ae-error" : warnings ? " ae-warning" : ""}`;
   }
   validation.addEventListener("click", () => {
-    if (store.diagnostics.length) void message(validation.textContent ?? "", diagnosticsList(store.diagnostics, 50));
+    if (!store.diagnostics.length) return;
+    void run(async () => {
+      const d = await validationDialog(
+        `${T.dialog.validationTitle}: ${validation.textContent ?? ""}`,
+        store.diagnostics,
+      );
+      if (d) jumpTo(d.map!, d.id!);
+    });
   });
+  /** Shows a finding: its map, the item selected and in view. */
+  function jumpTo(mapId: string, id: string) {
+    if (!store.state?.maps.some((m) => m.id === mapId)) return;
+    if (store.map !== mapId) store.setMap(mapId);
+    const map = currentMap(store)!;
+    const found = itemOf(map, id);
+    if (found?.kind === "region") ctx.focusRegion(id);
+    else if (found) ctx.focusItem(id);
+    else {
+      store.select(null);
+      notify(`${id} (${mapId})`);
+    }
+  }
   /**
    * Re-renders the sidebars. After an edit from the panels, the properties
    * panel showing the same item is kept (its inputs already show the edit and
@@ -628,6 +814,10 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     );
     filterType.value = filter.type;
     renderLeft(leftBody, ctx);
+    if (session) {
+      renderTestRight();
+      return;
+    }
     const key = `${store.map}/${store.selection}`;
     if (key === rightKey && (panelEdit || right.contains(document.activeElement))) {
       rightStale = true;
@@ -641,6 +831,7 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
   right.addEventListener("focusout", () => setTimeout(refreshStaleRight, 0));
 
   store.on("open", () => {
+    if (session) leaveTest();
     rebuildAssets();
     setTool("select");
   });
@@ -652,7 +843,7 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     tools.refresh();
   });
   store.on("change", () => {
-    if (view && store.state) view.setState(store.state);
+    if (view && store.state) view.setState(displayState()!);
     renderPanels();
     renderChrome();
     renderTypeSelect();
@@ -770,9 +961,50 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
       if (label !== null) notify(T.edit.redone(label));
     },
     deleteSelection() {
-      if (store.selection) ctx.deleteItem(store.selection);
+      const id = store.selection;
+      if (!id) return;
+      if (session) {
+        if (store.map && session.remove(store.map, id)) {
+          store.select(null);
+          testChanged();
+        }
+        return;
+      }
+      ctx.deleteItem(id);
+    },
+    toggleTestMode() {
+      if (session) {
+        leaveTest();
+        return;
+      }
+      if (!store.state || !store.map) return;
+      tools.cancel();
+      setTool("select");
+      session = new TestSession(store.state, testState.seed || 1);
+      testState.result = null;
+      testState.probe = null;
+      testPanel = null;
+      notify(T.test.banner);
+      view?.setState(session.state());
+      renderPanels();
+      renderChrome();
+      tools.refresh();
     },
   };
+  function leaveTest() {
+    session = null;
+    testPanel = null;
+    testState.probe = null;
+    testState.result = null;
+    const map = currentMap(store);
+    if (store.selection && map && !itemOf(map, store.selection)) store.select(null);
+    rightKey = "";
+    if (view && store.state) view.setState(store.state);
+    notify("");
+    renderPanels();
+    renderChrome();
+    tools.refresh();
+  }
 
   // ---- keyboard and leaving
   const TOOL_KEYS: Record<string, ToolId> = { v: "select", m: "move", p: "marker", l: "line", g: "area" };
@@ -788,6 +1020,9 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
       } else if (key === "o") {
         e.preventDefault();
         void run(actions.openDirectory);
+      } else if (session && !typing && (key === "z" || key === "y")) {
+        e.preventDefault();
+        notify(T.test.locked);
       } else if (!typing && store.state && ((key === "z" && e.shiftKey) || key === "y")) {
         e.preventDefault();
         actions.redo();
@@ -799,7 +1034,13 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     }
     if (typing || e.altKey || !store.map) return;
     if (e.key === "Escape") {
-      if (!tools.cancel()) store.select(null);
+      if (session && testState.probe) {
+        testState.probe = null;
+        testPanel?.update();
+        tools.refresh();
+      } else if (!tools.cancel()) store.select(null);
+    } else if (e.key.toLowerCase() === "t" && !e.shiftKey) {
+      actions.toggleTestMode();
     } else if (e.key === "Enter" && tools.draft.length) {
       e.preventDefault();
       tools.finish();
@@ -807,7 +1048,8 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
       e.preventDefault();
       actions.deleteSelection();
     } else if (TOOL_KEYS[e.key.toLowerCase()] && !e.shiftKey) {
-      setTool(TOOL_KEYS[e.key.toLowerCase()]!);
+      const tool = TOOL_KEYS[e.key.toLowerCase()]!;
+      if (!session || tool === "select" || tool === "move") setTool(tool);
     }
   };
   const onLeave = (e: BeforeUnloadEvent) => {
@@ -823,6 +1065,7 @@ export function mountEditor(root: HTMLElement, options: EditorOptions): Editor {
     store,
     actions,
     tools,
+    test: () => session,
     view: () => view,
     destroy() {
       window.removeEventListener("keydown", onKey);

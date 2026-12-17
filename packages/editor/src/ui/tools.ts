@@ -7,7 +7,7 @@
  * @since 0.5.0
  */
 
-import { applyOperations, type Geometry, type Operation, type Vec2 } from "atlas-kartographer";
+import { applyOperations, type Geometry, type MapObject, type Operation, type Vec2 } from "atlas-kartographer";
 import type { MapView } from "atlas-kartographer/renderer";
 import {
   gridStep,
@@ -42,6 +42,19 @@ export interface ToolHost {
   activeLayer(): string | null;
   apply(ops: readonly Operation[], label: string): boolean;
   notify(text: string): void;
+  /** Test mode (ATLAS-019): drags move test objects in the session, clicks check positions. */
+  readonly test?: TestHost;
+}
+
+export interface TestHost {
+  active(): boolean;
+  /** A test object of the current map (static objects cannot be moved at runtime). */
+  movable(id: string): MapObject | undefined;
+  move(id: string, geometry: Geometry): void;
+  /** A click on free map space (world coordinates). */
+  probe(p: Vec2): void;
+  /** Overlay elements for the conditions and the checked position. */
+  decorate(screen: (p: Vec2) => Vec2): SVGElement[];
 }
 
 export interface Tools {
@@ -105,12 +118,19 @@ export function createTools(host: ToolHost): Tools {
   };
   const step = () => gridStep(currentMap(store)?.bounds ?? { x: 0, y: 0, width: 1000, height: 1000 });
   const toWorld = (p: Vec2): Vec2 => snapPoint(host.view()!.screenToWorld(p), step());
+  const testing = () => host.test?.active() === true;
 
   // ---- previews: a copy of the state with the dragged geometry
   function preview(geometry: Geometry | null) {
     const view = host.view();
     const map = currentMap(store);
     if (!view || !map || !drag) return;
+    if (testing()) {
+      // The session is the sandbox: move directly, nothing to commit.
+      if (geometry) host.test!.move(drag.id, geometry);
+      render();
+      return;
+    }
     drag.geometry = geometry;
     drag.previewed = true;
     const op = geometry ? setGeometry(map, drag.id, geometry) : null;
@@ -124,6 +144,10 @@ export function createTools(host: ToolHost): Tools {
     overlay.classList.remove("ae-dragging");
     const map = currentMap(store);
     if (!d || !map) return;
+    if (testing()) {
+      render();
+      return;
+    }
     const op = d.geometry ? setGeometry(map, d.id, d.geometry) : null;
     if (op) host.apply([op], d.kind === "move" ? T.history.move(d.name) : T.history.vertex(d.name));
     else if (d.previewed) {
@@ -140,6 +164,10 @@ export function createTools(host: ToolHost): Tools {
     const map = currentMap(store);
     if (!view || !map) return;
     const screen = (p: Vec2) => view.worldToScreen(p);
+    if (testing()) {
+      overlay.append(...host.test!.decorate(screen));
+      return;
+    }
     if (tool === "line" || tool === "area") {
       const pts = [...draft, ...(cursor ? [cursor] : [])].map(screen);
       if (pts.length >= 2) {
@@ -260,6 +288,24 @@ export function createTools(host: ToolHost): Tools {
     const view = host.view()!;
     const map = currentMap(store);
     const id = view.hitTest(p, 3);
+    if (testing()) {
+      if (!id) return;
+      const o = host.test!.movable(id);
+      if (!o) {
+        host.notify(T.test.notMovable);
+        return;
+      }
+      e.stopPropagation();
+      e.preventDefault();
+      store.select(id);
+      drag = { kind: "move", id, name: o.name, original: o.geometry, start: view.screenToWorld(p), geometry: null };
+      try {
+        container.setPointerCapture(e.pointerId);
+      } catch {
+        // synthetic events have no active pointer
+      }
+      return;
+    }
     const found = id && map ? itemOf(map, id) : null;
     if (!found || found.kind === "region") return;
     e.stopPropagation();
@@ -299,10 +345,14 @@ export function createTools(host: ToolHost): Tools {
     }
     const start = down;
     down = null;
-    if (!start || !isDrawTool(tool) || !host.view()) return;
+    if (!start || !host.view()) return;
     const p = local(e);
     if (Math.hypot(p[0] - start[0], p[1] - start[1]) > CLICK_DISTANCE) return; // panned
-    click(p);
+    if (testing()) {
+      if (!host.view()!.hitTest(p, 3)) host.test!.probe(toWorld(p));
+      return;
+    }
+    if (isDrawTool(tool)) click(p);
   };
   const onDblClick = (e: MouseEvent) => {
     if (tool === "line" || tool === "area") {
