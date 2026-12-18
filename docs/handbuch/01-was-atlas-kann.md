@@ -44,12 +44,13 @@ Atlas gibt keine Größen vor: Koordinatenraum, Seitenverhältnis, Bildgrößen,
 
 **Darstellung**
 - SVG-Szene (auch ohne Browser, z. B. für Vorschaubilder).
+- Steuerbilder: Masken, Linienbilder und Segmentbilder in beliebiger Größe und beliebigem Seitenverhältnis, ohne Beschriftung und Marker, als Vorlage für Bildgeneratoren oder als Spielmaske ([Kapitel 7](07-steuerbilder.md)).
 - Interaktive Karte im Browser: Zoom, Verschieben, Maus, Touch, Tastatur, Hover, Fokus, Auswahl, Aktivierung, Kamera an Karte, Region oder Objekte anpassen.
 - Browser-Datei ohne Abhängigkeiten (`atlas.iife.min.js`, etwa 35 KB gzip), läuft offline per `file://`.
 
 **Werkzeuge**
 - Kommandozeile `atlas` für alle Bearbeitungen, Prüfung (`validate --strict` für die CI), Vorschau als PNG/SVG, Export und Import.
-- MCP-Server `atlas-mcp`: 20 Tools für KI-Agenten, Vorschau als Bild, Probelauf (`dryRun`), Schutz vor gleichzeitigen Änderungen, Sandbox.
+- MCP-Server `atlas-mcp`: 21 Tools für KI-Agenten, Vorschau als Bild, Probelauf (`dryRun`), Schutz vor gleichzeitigen Änderungen, Sandbox.
 - Editor im Browser: zeichnen, bearbeiten, Undo/Redo, Ebenen, Regionen, Bildimport, Testmodus für Zufallspositionen, Validierungsliste.
 
 ## Was Atlas nicht macht
@@ -58,7 +59,7 @@ Atlas gibt keine Größen vor: Koordinatenraum, Seitenverhältnis, Bildgrößen,
 - **Keine Wegfindung:** Routen sind gezeichnete Linien. Ob und wie man reisen kann, entscheidet das Spiel.
 - **Keine Kachelkarten und kein Kartenserver:** Atlas arbeitet mit Bildern je Region, offline, ohne Backend.
 - **Keine Engine-Laufzeit außerhalb von JavaScript:** Das Datenformat ist engine-neutral (JSON Schema), eine Godot- oder Unity-Bibliothek gibt es nicht.
-- **Kein unterschiedlicher Maßstab in x und y:** Die Kamera vergrößert in beiden Richtungen gleich (Abstände bleiben korrekt). Ein gestreckter Modus kommt nur bei Bedarf.
+- **Kein unterschiedlicher Maßstab in x und y:** Die Kamera vergrößert in beiden Richtungen gleich (Abstände bleiben korrekt). Ein gestreckter Modus kommt nur bei Bedarf. Steuerbilder können gestreckt werden (`fit: "stretch"`).
 
 ## Feste Grenzen (nur zum Schutz)
 

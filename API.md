@@ -293,6 +293,36 @@ BUNDLED_FONTS · MAX_PREVIEW_SIZE = 8192 · DEFAULT_PREVIEW_SIZE = 1024
 - `renderer: "browser"` braucht das optionale Paket `playwright`, sonst `ATLAS_ARGUMENT_INVALID`.
 - Fehler: `ATLAS_MAP_UNKNOWN`, `ATLAS_REF_UNKNOWN`/`ATLAS_OBJECT_UNKNOWN` (Ausschnitt), `ATLAS_ARGUMENT_INVALID` (Optionen), `ATLAS_VALIDATION_FAILED` (Laufzeitstand nicht anwendbar).
 
+## Steuerbilder (implementiert in ATLAS-027)
+
+```ts
+// atlas-kartographer/renderer, DOM-frei
+buildControlImage(state: ProjectState, options: ControlImageOptions): ControlImage
+controlProjection(section: Rect, { width?, height?, fit? }): { width; height; fit; worldToPixel: Affine }
+ControlImageOptions = {
+  map; kind? = "mask" | "lines" | "segments"; view?: FitTarget;   // Ausschnitt wie bei der Vorschau
+  width?; height?;                  // 1…8192; ohne Angabe 1024 auf der langen Seite, eine Seite: die andere folgt
+  fit? = "contain" | "cover" | "stretch";   // nur wenn beide Seiten gegeben sind
+  areaTypes?: string[];             // Standard: alle Gebietstypen der Karte (Projektreihenfolge), spätere oben
+  objectTypes?: string[];           // Standard: keine; Flächen und Linien, nie Punkte
+  lineWidth? = 2; invert? = false; antialias?;   // antialias Standard: nur bei "lines"
+  colors?: Record<type, "#rrggbb">; background? = "#000000";   // nur "segments"
+}
+ControlImage = { map; kind; width; height; fit; section: Rect; worldBounds: Rect;
+                 placement: { type: "rect"; bounds: Rect };
+                 projection: { worldToPixel; pixelToWorld }; background;
+                 legend: { type; source: "area" | "object"; color; count }[]; svg; warnings }
+CONTROL_KINDS · CONTROL_FITS · CONTROL_PALETTE · MAX_CONTROL_SIZE = 8192 · DEFAULT_CONTROL_SIZE = 1024
+
+// atlas-kartographer-tools
+renderControlImage(state, options & { format? = "png" | "svg" }): Promise<ControlImage & { png? }>
+controlImageProject(project, options & { save? = true }): Promise<… & { file? }>   // .atlas/previews/<map>-<kind>-<hash12>.png
+```
+- Nur die Kartendefinition, kein Laufzeitzustand. Gebiete werden unabhängig von `visible` gezeichnet.
+- Ohne Kantenglättung (`shape-rendering="crispEdges"`) enthält das PNG genau Vorder- und Hintergrundfarbe bzw. die Segmentfarben.
+- `worldBounds` ist auf 1e-9 gerundet. Ein daraus erzeugtes Bild wird mit `placement: { type: "affine", matrix: [w, 0, 0, h, x, y] }` Hintergrund einer Region.
+- Fehler: `ATLAS_MAP_UNKNOWN`, `ATLAS_REF_UNKNOWN` (Typ nicht im Projekt, Ausschnittsziel unbekannt), `ATLAS_OBJECT_UNKNOWN`, `ATLAS_ARGUMENT_INVALID` (Optionen). Typen ohne Formen auf der Karte und ausgelassene Punktobjekte ergeben Warnungen.
+
 ## CLI (`atlas-kartographer-tools`, implementiert in ATLAS-015)
 
 Befehle, Optionen und Exit-Codes: `docs/design/CLI.md`. Programmatisch:

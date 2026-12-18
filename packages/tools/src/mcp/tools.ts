@@ -22,7 +22,7 @@ import {
   type Vec2,
 } from "atlas-kartographer";
 import { z } from "zod";
-import { previewProject } from "../preview/index.js";
+import { controlImageProject, previewProject } from "../preview/index.js";
 import type { ProjectDirectory } from "../project/index.js";
 import { assetSize, atlasFor, exportProjectCopy, initProject, inspectProject, mapOf, uniqueId } from "../workflows.js";
 import {
@@ -105,6 +105,31 @@ const invalid = (message: string, hint?: string) =>
 
 const defined = <T extends Record<string, unknown>>(o: T): Partial<T> =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
+
+/** Stores a rendered image as resource atlas://previews/{name} and returns it as MCP content. */
+function imageOutcome(
+  session: McpSession,
+  revision: string,
+  stem: string,
+  r: { readonly svg: string; readonly png?: Uint8Array; readonly file?: string },
+): ToolOutcome {
+  const format = r.png ? "png" : "svg";
+  const name = r.file?.split("/").pop() ?? `${stem}-${session.previews.size + 1}.${format}`.replace(/[^\w.-]/g, "-");
+  const uri = `atlas://previews/${name}`;
+  session.previews.delete(uri);
+  session.previews.set(uri, { uri, name, mimeType: r.png ? "image/png" : "image/svg+xml", data: r.png ?? r.svg });
+  while (session.previews.size > MAX_STORED_PREVIEWS) session.previews.delete(session.previews.keys().next().value!);
+  const { svg: _svg, png: _png, ...meta } = r;
+  void _svg;
+  void _png;
+  return {
+    revision,
+    result: { ...meta, resource: uri },
+    content: r.png
+      ? [{ type: "image", data: Buffer.from(r.png).toString("base64"), mimeType: "image/png" }]
+      : [{ type: "text", text: r.svg }],
+  };
+}
 
 interface WriteArgs {
   readonly dryRun?: boolean;
@@ -202,6 +227,17 @@ type Space = (typeof coordinateSpaces)[number];
 
 // ---------------------------------------------------------------------------
 // tools
+
+const viewInput = z
+  .union([
+    z.literal("map"),
+    z.object({ region: id }).strict(),
+    z.object({ objects: z.array(id).min(1) }).strict(),
+    z.object({ areas: z.array(id).min(1) }).strict(),
+    rect,
+  ])
+  .optional()
+  .describe("what to fit: 'map' (default), { region }, { objects }, { areas } or a world rectangle");
 
 export const TOOLS: readonly ToolDefinition[] = [
   {
@@ -661,16 +697,7 @@ export const TOOLS: readonly ToolDefinition[] = [
       "Render a PNG (or SVG) preview of a map or a part of it, returned as image. Options: grid with world coordinates, ids, areas, numbered diagnostic markers. projection.worldToPixel/pixelToWorld convert between world and preview pixels. Saved under .atlas/previews/ and as resource atlas://previews/{file}.",
     input: {
       map: id,
-      view: z
-        .union([
-          z.literal("map"),
-          z.object({ region: id }).strict(),
-          z.object({ objects: z.array(id).min(1) }).strict(),
-          z.object({ areas: z.array(id).min(1) }).strict(),
-          rect,
-        ])
-        .optional()
-        .describe("what to fit: 'map' (default), { region }, { objects }, { areas } or a world rectangle"),
+      view: viewInput,
       width: z.number().int().min(16).max(4096).optional().describe("pixels (default 1000)"),
       height: z.number().int().min(16).max(4096).optional(),
       layers: z.array(id).optional(),
@@ -691,30 +718,57 @@ export const TOOLS: readonly ToolDefinition[] = [
         diagnostics: diagnostics === true ? project.diagnostics() : false,
         save: !session.readOnly,
       });
-      const format = r.png ? "png" : "svg";
-      const name =
-        r.file?.split("/").pop() ??
-        `${String(args.map)}-${session.previews.size + 1}.${format}`.replace(/[^\w.-]/g, "-");
-      const uri = `atlas://previews/${name}`;
-      session.previews.delete(uri);
-      session.previews.set(uri, {
-        uri,
-        name,
-        mimeType: r.png ? "image/png" : "image/svg+xml",
-        data: r.png ?? r.svg,
+      return imageOutcome(session, project.revision(), String(args.map), r);
+    },
+  },
+  {
+    name: "atlas_control_image",
+    title: "Control image",
+    description:
+      "Render a control image of a map or a part of it without labels, markers, styles or backgrounds: 'mask' (selected shapes white on black), 'lines' (outlines and lines) or 'segments' (one colour per type, legend in the result). Any pixel size and aspect ratio; fit decides how the section fills it. worldBounds/placement give the world rectangle the image covers, so a picture generated from it (e.g. with ControlNet) can be added as region background with that placement. Saved under .atlas/previews/ and as resource atlas://previews/{file}.",
+    input: {
+      map: id,
+      kind: z.enum(["mask", "lines", "segments"]).optional().describe("mask (default), lines or segments"),
+      view: viewInput,
+      width: z
+        .number()
+        .int()
+        .min(1)
+        .max(8192)
+        .optional()
+        .describe("pixels; one side given: the other follows the section"),
+      height: z.number().int().min(1).max(8192).optional(),
+      fit: z
+        .enum(["contain", "cover", "stretch"])
+        .optional()
+        .describe("with width and height: contain (default, letterbox), cover (crop) or stretch (distort)"),
+      areaTypes: z.array(id).optional().describe("area types to draw, later on top (default: all on the map)"),
+      objectTypes: z.array(id).optional().describe("object types to draw: polygons and lines, never points"),
+      lineWidth: z.number().positive().max(256).optional().describe("pixels (default 2)"),
+      invert: z.boolean().optional().describe("mask/lines: black on white"),
+      antialias: z.boolean().optional().describe("default: only for lines"),
+      colors: z
+        .record(z.string(), z.string().regex(/^#[0-9a-fA-F]{6}$/))
+        .optional()
+        .describe("segments: type → #rrggbb"),
+      background: z
+        .string()
+        .regex(/^#[0-9a-fA-F]{6}$/)
+        .optional()
+        .describe("segments: background (default #000000)"),
+      format: z.enum(["png", "svg"]).optional(),
+    },
+    writes: false,
+    annotations: READ,
+    async run(session, args) {
+      const project = await session.project();
+      const { view, ...rest } = args as Record<string, unknown>;
+      const r = await controlImageProject(project, {
+        ...(defined(rest) as { map: string }),
+        ...(view !== undefined ? { view: view as "map" } : {}),
+        save: !session.readOnly,
       });
-      while (session.previews.size > MAX_STORED_PREVIEWS)
-        session.previews.delete(session.previews.keys().next().value!);
-      const { svg: _svg, png: _png, ...meta } = r;
-      void _svg;
-      void _png;
-      return {
-        revision: project.revision(),
-        result: { ...meta, resource: uri },
-        content: r.png
-          ? [{ type: "image", data: Buffer.from(r.png).toString("base64"), mimeType: "image/png" }]
-          : [{ type: "text", text: r.svg }],
-      };
+      return imageOutcome(session, project.revision(), `${String(args.map)}-${r.kind}`, r);
     },
   },
   {

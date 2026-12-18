@@ -4,7 +4,7 @@
  * start the real server with a project, and every tool is documented.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -165,5 +165,42 @@ describe("handbook: MCP setup (06-mcp.md)", () => {
       expect(help).toContain(option);
       expect(page).toContain(option);
     }
+  });
+});
+
+describe("handbook: control images (07-steuerbilder.md)", () => {
+  let dir = "";
+  afterAll(async () => {
+    if (dir) await rm(dir, { recursive: true, force: true });
+  });
+
+  it("every documented command runs on a copy of the Karibik example and prints what the page shows", async () => {
+    dir = await mkdtemp(join(tmpdir(), "atlas-docs-027-"));
+    await cp(join(root, "examples/karibik"), join(dir, "examples/karibik"), { recursive: true });
+    const page = read("docs/handbuch/07-steuerbilder.md");
+    const textBlocks = blocks(page).filter((b) => b.lang === "text");
+    const lines = textBlocks.flatMap((b) => b.code.split("\n")).filter((l) => l.startsWith("atlas "));
+    expect(lines.length).toBeGreaterThanOrEqual(6);
+    const outputs: string[] = [];
+    for (const line of lines) {
+      if (line.includes("gemalt.png") && !existsSync(join(dir, "gemalt.png")))
+        await copyFile(join(dir, "land.png"), join(dir, "gemalt.png"));
+      let out = "";
+      let err = "";
+      const code = await runCli(words(line).slice(1), {
+        stdout: (s) => void (out += s),
+        stderr: (s) => void (err += s),
+        cwd: dir,
+      });
+      expect(`${line} → ${code} ${err}`).toBe(`${line} → 0 `);
+      outputs.push(out);
+    }
+    // The printed output block equals the real output of the first command.
+    const shown = textBlocks
+      .find((b) => b.code.startsWith("wrote "))!
+      .code.trim()
+      .split("\n");
+    const real = outputs[0]!.trim().split("\n");
+    expect(real.map((l, i) => (i === 0 ? l.replace(dir, "…") : l))).toEqual(shown);
   });
 });

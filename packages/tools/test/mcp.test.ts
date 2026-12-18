@@ -90,7 +90,7 @@ describe("mcp: server setup", () => {
     const { client } = await connect(p);
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(TOOLS.map((t) => t.name).sort());
-    expect(tools).toHaveLength(20);
+    expect(tools).toHaveLength(21);
     for (const t of tools) {
       expect(t.annotations?.readOnlyHint, t.name).toBeTypeOf("boolean");
       expect(t.annotations?.destructiveHint, t.name).toBeTypeOf("boolean");

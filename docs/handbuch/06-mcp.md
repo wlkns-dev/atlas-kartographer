@@ -25,6 +25,7 @@ Wie ein Assistent damit arbeitet, steht im Skill [`docs/mcp/SKILL.md`](../mcp/SK
 | Viele Änderungen auf einmal, Typen und Stile | `atlas_batch` (bis 500 Operationen, alles oder nichts) |
 | Koordinaten und Positionen | `atlas_coords_transform`, `atlas_position_validate`, `atlas_position_random` |
 | Prüfen, ansehen, liefern | `atlas_validate`, `atlas_map_preview`, `atlas_export` |
+| Masken und Linienbilder für Bildgeneratoren | `atlas_control_image` ([Kapitel 7](07-steuerbilder.md)) |
 
 Resources: `atlas://project`, `atlas://maps/{map}`, `atlas://maps/{map}/objects`, `atlas://maps/{map}/areas`, `atlas://types`, `atlas://schemas/{name}`, `atlas://validation`, `atlas://previews/{file}`, `atlas://guide`.
 

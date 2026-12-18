@@ -47,6 +47,10 @@ atlas validate [--strict]                         # warnings → Exit 1
 atlas preview <map> [-o out.png] [--region r | --bbox x,y,w,h | --objects a,b] [--width 1600] [--height]
               [--layers a,b] [--grid | --grid-step n] [--ids] [--areas] [--diagnostics] [--state file]
               [--format png|svg] [--renderer resvg|browser]
+atlas control-image <map> [-o out.png] [--kind mask|lines|segments] [--region r | --bbox x,y,w,h | --objects a,b]
+              [--width n] [--height n] [--fit contain|cover|stretch] [--area-types a,b] [--object-types a,b]
+              [--line-width n] [--invert] [--antialias | --no-antialias] [--colors type=#rrggbb,…]
+              [--background #rrggbb] [--format png|svg]        # ATLAS-027
 atlas export [--format project|bundle] [--embed-assets] [-o exports/...]
 atlas import <file> [--format bundle] [-p <zielverzeichnis>]
 atlas selftest
