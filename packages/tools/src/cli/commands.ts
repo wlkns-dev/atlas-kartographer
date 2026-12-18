@@ -29,7 +29,14 @@ import {
   type Vec2,
 } from "atlas-kartographer";
 import type { Logger } from "atlas-kartographer";
-import { previewProject } from "../preview/index.js";
+import { controlImageProject, previewProject } from "../preview/index.js";
+import {
+  CONTROL_FITS,
+  CONTROL_KINDS,
+  type ControlFit,
+  type ControlKind,
+  type FitTarget,
+} from "atlas-kartographer/renderer";
 import { assetSize, atlasFor, exportProjectCopy, initProject, inspectProject, mapOf, uniqueId } from "../workflows.js";
 import { hashFile, writeFileAtomic, writeProjectFromBundle, type ProjectDirectory } from "../project/index.js";
 import {
@@ -95,6 +102,10 @@ export interface Command {
 const str = (ctx: CommandContext, key: string): string | undefined => ctx.opts[key] as string | undefined;
 const flag = (ctx: CommandContext, key: string): boolean => ctx.opts[key] === true;
 const many = (ctx: CommandContext, key: string): string[] => (ctx.opts[key] as string[] | undefined) ?? [];
+const defined = <T extends Record<string, unknown>>(o: T): { [K in keyof T]?: Exclude<T[K], undefined> } =>
+  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as {
+    [K in keyof T]?: Exclude<T[K], undefined>;
+  };
 const required = (ctx: CommandContext, key: string): string => {
   const v = str(ctx, key);
   if (v === undefined) throw usage(`'${ctx.name}' needs --${key}`);
@@ -282,6 +293,35 @@ const regionOptions: Record<string, OptionSpec> = {
   matrix: { type: "string", description: "a,b,c,d,e,f for --placement affine" },
   points: { type: "string", description: "control points JSON for --placement points" },
 };
+
+/** Section options shared by preview and control-image. */
+function parseView(ctx: CommandContext): FitTarget {
+  const views = ["region", "bbox", "objects"].filter((k) => str(ctx, k) !== undefined);
+  if (views.length > 1) throw usage("use only one of --region, --bbox, --objects");
+  return str(ctx, "region") !== undefined
+    ? { region: str(ctx, "region")! }
+    : str(ctx, "bbox") !== undefined
+      ? parseRect(str(ctx, "bbox")!, "--bbox")
+      : str(ctx, "objects") !== undefined
+        ? { objects: parseList(str(ctx, "objects"))! }
+        : "map";
+}
+
+/** Writes an image to a user-chosen file (overwrite needs --yes, nothing written with --dry-run). */
+async function writeOut(ctx: CommandContext, out: string, data: string | Uint8Array): Promise<string> {
+  const file = resolve(ctx.cwd, out);
+  if ((await hashFile(file)) !== null && !ctx.yes) {
+    throw new AtlasError("ATLAS_WRITE_WOULD_OVERWRITE", `'${out}' already exists`, {
+      details: { file: out },
+      hint: "Pass --yes to replace it.",
+    });
+  }
+  if (!ctx.dryRun) {
+    await mkdir(dirname(file), { recursive: true });
+    await writeFileAtomic(file, data);
+  }
+  return file;
+}
 
 export const COMMANDS: readonly Command[] = [
   {
@@ -813,16 +853,7 @@ export const COMMANDS: readonly Command[] = [
     },
     async run(ctx) {
       const project = await ctx.project({ readOnly: true });
-      const views = ["region", "bbox", "objects"].filter((k) => str(ctx, k) !== undefined);
-      if (views.length > 1) throw usage("use only one of --region, --bbox, --objects");
-      const view =
-        str(ctx, "region") !== undefined
-          ? { region: str(ctx, "region")! }
-          : str(ctx, "bbox") !== undefined
-            ? parseRect(str(ctx, "bbox")!, "--bbox")
-            : str(ctx, "objects") !== undefined
-              ? { objects: parseList(str(ctx, "objects"))! }
-              : ("map" as const);
+      const view = parseView(ctx);
       const out = str(ctx, "out");
       const format = (str(ctx, "format") ?? (out?.toLowerCase().endsWith(".svg") ? "svg" : "png")) as "png" | "svg";
       let runtimeState: RuntimeState | undefined;
@@ -865,20 +896,8 @@ export const COMMANDS: readonly Command[] = [
         r = await previewProject(project, options);
         file = resolve(project.root, r.file!);
       } else {
-        file = resolve(ctx.cwd, out);
         r = await previewProject(project, { ...options, save: false });
-        const data = r.png ?? r.svg;
-        const existing = await hashFile(file);
-        if (existing !== null && !ctx.yes) {
-          throw new AtlasError("ATLAS_WRITE_WOULD_OVERWRITE", `'${out}' already exists`, {
-            details: { file: out },
-            hint: "Pass --yes to replace it.",
-          });
-        }
-        if (!ctx.dryRun) {
-          await mkdir(dirname(file), { recursive: true });
-          await writeFileAtomic(file, data);
-        }
+        file = await writeOut(ctx, out, r.png ?? r.svg);
       }
       const { svg: _svg, png: _png, ...meta } = r;
       void _svg;
@@ -887,6 +906,98 @@ export const COMMANDS: readonly Command[] = [
         result: { ...meta, file },
         lines: [
           `${ctx.dryRun && out !== undefined ? "would write" : "wrote"} ${file} (${r.width}×${r.height})`,
+          ...r.warnings.map((w) => `warning: ${w}`),
+        ],
+      };
+    },
+  },
+  {
+    name: "control-image",
+    summary: "export a control image (mask, lines or segments) without labels and markers",
+    usage:
+      "atlas control-image <map> [-o out.png] [--kind mask|lines|segments] [--region r | --bbox x,y,w,h | --objects a,b] [--width n] [--height n] [--fit contain|cover|stretch] [--area-types a,b] [--object-types a,b] [--line-width n] [--invert] [--antialias|--no-antialias] [--colors type=#rrggbb,…] [--background #rrggbb] [--format png|svg]",
+    args: [1, 1],
+    options: {
+      out: { type: "string", short: "o", description: "output file (default: .atlas/previews/)" },
+      kind: { type: "string", description: "mask (default), lines or segments" },
+      region: { type: "string", description: "section: a region" },
+      bbox: { type: "string", description: "section: a world rectangle x,y,w,h" },
+      objects: { type: "string", description: "section: objects (comma-separated ids)" },
+      width: { type: "string", description: "width in pixels (1 to 8192)" },
+      height: { type: "string", description: "height in pixels (1 to 8192)" },
+      fit: { type: "string", description: "with width and height: contain (default), cover or stretch" },
+      "area-types": { type: "string", description: "area types to draw (default: all on the map)" },
+      "object-types": { type: "string", description: "object types to draw (polygons and lines)" },
+      "line-width": { type: "string", description: "line width in pixels (default 2)" },
+      invert: { type: "boolean", description: "black on white" },
+      antialias: { type: "boolean", description: "smooth edges (default only for lines)" },
+      "no-antialias": { type: "boolean", description: "exact colours, no smoothing" },
+      colors: { type: "string", description: "segments: type=#rrggbb, comma-separated" },
+      background: { type: "string", description: "segments: background colour #rrggbb" },
+      format: { type: "string", description: "png (default) or svg" },
+    },
+    async run(ctx) {
+      const project = await ctx.project({ readOnly: true });
+      const out = str(ctx, "out");
+      if (flag(ctx, "antialias") && flag(ctx, "no-antialias"))
+        throw usage("use only one of --antialias, --no-antialias");
+      const kind = str(ctx, "kind");
+      if (kind !== undefined && !CONTROL_KINDS.includes(kind as ControlKind))
+        throw usage(`--kind must be one of: ${CONTROL_KINDS.join(", ")}`);
+      const fit = str(ctx, "fit");
+      if (fit !== undefined && !CONTROL_FITS.includes(fit as ControlFit))
+        throw usage(`--fit must be one of: ${CONTROL_FITS.join(", ")}`);
+      let colors: Record<string, string> | undefined;
+      if (str(ctx, "colors") !== undefined) {
+        colors = {};
+        for (const pair of parseList(str(ctx, "colors"))!) {
+          const m = /^([^=]+)=(.+)$/.exec(pair);
+          if (!m) throw usage(`--colors expects type=#rrggbb, got '${pair}'`);
+          colors[m[1]!] = m[2]!;
+        }
+      }
+      const int = (name: string) =>
+        str(ctx, name) !== undefined ? parseNumber(str(ctx, name)!, `--${name}`, { integer: true, min: 1 }) : undefined;
+      const format = (str(ctx, "format") ?? (out?.toLowerCase().endsWith(".svg") ? "svg" : "png")) as "png" | "svg";
+      const options = {
+        map: ctx.args[0]!,
+        view: parseView(ctx),
+        format,
+        ...defined({
+          kind: kind as ControlKind | undefined,
+          width: int("width"),
+          height: int("height"),
+          fit: fit as ControlFit | undefined,
+          areaTypes: parseList(str(ctx, "area-types")),
+          objectTypes: parseList(str(ctx, "object-types")),
+          lineWidth:
+            str(ctx, "line-width") !== undefined
+              ? parseNumber(str(ctx, "line-width")!, "--line-width", { min: 0 })
+              : undefined,
+          invert: flag(ctx, "invert") || undefined,
+          antialias: flag(ctx, "antialias") ? true : flag(ctx, "no-antialias") ? false : undefined,
+          colors,
+          background: str(ctx, "background"),
+        }),
+      };
+      let file: string;
+      let r;
+      if (out === undefined) {
+        r = await controlImageProject(project, options);
+        file = resolve(project.root, r.file!);
+      } else {
+        r = await controlImageProject(project, { ...options, save: false });
+        file = await writeOut(ctx, out, r.png ?? r.svg);
+      }
+      const { svg: _svg, png: _png, ...meta } = r;
+      void _svg;
+      void _png;
+      return {
+        result: { ...meta, file },
+        lines: [
+          `${ctx.dryRun && out !== undefined ? "would write" : "wrote"} ${file} (${r.width}×${r.height}, ${r.kind})`,
+          `covers world x=${r.worldBounds.x} y=${r.worldBounds.y} width=${r.worldBounds.width} height=${r.worldBounds.height}`,
+          `placement: --placement affine --matrix ${[r.worldBounds.width, 0, 0, r.worldBounds.height, r.worldBounds.x, r.worldBounds.y].join(",")}`,
           ...r.warnings.map((w) => `warning: ${w}`),
         ],
       };

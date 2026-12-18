@@ -21,6 +21,7 @@ Human documentation is in German (`docs/handbuch/`); the agent skill, schemas an
 
 ## Agents using the command line
 
+- [Control images: masks, line and segment images for image generators](docs/handbuch/07-steuerbilder.md) (German); MCP tool `atlas_control_image`, CLI `atlas control-image`.
 - [CLI guide](docs/handbuch/04-cli.md) and [CLI reference](docs/design/CLI.md); `atlas --help`, `atlas <command> --help`, `--json` for machine-readable output.
 
 ## Examples

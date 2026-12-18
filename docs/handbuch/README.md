@@ -12,6 +12,7 @@ Atlas ist ein eigenständiges Framework für 2D-Spielkarten: Kartendaten als JSO
 | Karten per Skript oder in der CI bearbeiten und prüfen | [4. Kommandozeile](04-cli.md) |
 | Karten mit der Maus zeichnen | [5. Editor](05-editor.md) |
 | Karten von einer KI bauen lassen (Claude, Codex, Copilot, Gemini …) | [6. MCP-Server](06-mcp.md) |
+| Masken oder Linienbilder als Vorlage für Bildgeneratoren erzeugen | [7. Steuerbilder](07-steuerbilder.md) |
 
 **Für KI-Agenten:** Einstieg ist [`llms.txt`](../../llms.txt) im Wurzelverzeichnis. Wer über MCP arbeitet, liest den Skill [`docs/mcp/SKILL.md`](../mcp/SKILL.md) (auch als Resource `atlas://guide`). Ein vollständiger Beispielablauf steht in [`docs/mcp/TRANSCRIPT.md`](../mcp/TRANSCRIPT.md).
 

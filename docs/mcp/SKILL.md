@@ -65,6 +65,16 @@ A complete run of these steps with every call and result is in [`TRANSCRIPT.md`]
 - **Pixels in the preview:** to turn a pixel of the preview into a world position, call `atlas_coords_transform { from: "preview", to: "world", previewProjection: result.projection.worldToPixel, points }`.
 - Previews are kept as resources `atlas://previews/{file}`.
 
+## Control images (masks for image generators)
+
+`atlas_control_image` renders only shapes: no labels, markers, styles or backgrounds.
+
+- **`kind`:** `"mask"` (selected shapes white on black), `"lines"` (outlines and lines) or `"segments"` (one colour per type; `result.legend` maps type → colour).
+- **Selection:** `areaTypes` (default: all on the map, later on top) and `objectTypes` (polygons and lines; points are never drawn).
+- **Size:** any `width`/`height` up to 8192. With both, `fit` decides: `"contain"` (default, letterbox), `"cover"` (crop) or `"stretch"`.
+- **`result.worldBounds`** is the world rectangle the whole image covers. A picture generated from the image is placed back as region background with `placement: { type: "affine", matrix: [width, 0, 0, height, x, y] }` of these bounds.
+- Use it when the user wants a template for an image generator (e.g. ControlNet) or a mask for a game engine.
+
 ## Write safely
 
 - **`dryRun: true`** shows `changes` and `diagnostics` without writing. Its `revision` is the revision the change **would** produce.

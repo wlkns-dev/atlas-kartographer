@@ -33,9 +33,10 @@ Abweichungen gegenüber dem Brief, jeweils mit Begründung:
 | `atlas_position_random` | – | – | gültige Zufallsposition(en), Seed als Parameter, deterministisch |
 | `atlas_validate` | – | – | vollständiger Validierungsbericht |
 | `atlas_map_preview` | (Datei in `.atlas/`) | – | PNG-Vorschau (siehe `docs/design/VORSCHAU.md`) |
+| `atlas_control_image` | (Datei in `.atlas/`) | – | Steuerbild ohne Beschriftung und Marker: Maske, Linien oder Segmente, beliebige Größe (ATLAS-027) |
 | `atlas_export` | ✓ (nur `exports/`) | ✓ | kanonisches Projekt oder Bundle exportieren |
 
-Zusammen sind das 20 Tools (der Entwurf zählte 19). Jedes Tool ist annotiert (`readOnlyHint`, `destructiveHint`, `idempotentHint`).
+Zusammen sind das 21 Tools (der Entwurf zählte 19; `atlas_control_image` kam mit ATLAS-027 hinzu). Jedes Tool ist annotiert (`readOnlyHint`, `destructiveHint`, `idempotentHint`).
 
 ## Gemeinsame Konventionen
 

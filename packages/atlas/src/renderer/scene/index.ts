@@ -15,3 +15,4 @@ export function buildScene(input: SceneInput): string {
 export * from "./model.js";
 export * from "./style.js";
 export { renderSceneSvg, escapeXml } from "./svg.js";
+export * from "./control.js";
