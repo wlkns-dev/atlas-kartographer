@@ -147,6 +147,12 @@
         "coordinates": [31, 46]
       },
       "region": "karibik-main",
+      "links": [
+        {
+          "rel": "detail",
+          "map": "stadt-port-royal"
+        }
+      ],
       "metadata": {
         "gameId": "ort_port_royal",
         "gebiet": "Jamaika",

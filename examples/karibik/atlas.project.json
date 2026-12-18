@@ -8,9 +8,26 @@
     {
       "id": "karibik",
       "file": "maps/karibik.map.json"
+    },
+    {
+      "id": "stadt-port-royal",
+      "file": "maps/stadt-port-royal.map.json"
     }
   ],
   "objectTypes": [
+    {
+      "id": "bank",
+      "name": "Bank",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "gebaeude",
+      "metadata": {
+        "gameType": "Bank"
+      }
+    },
     {
       "id": "inland-town",
       "name": "Ort im Landesinneren",
@@ -19,6 +36,58 @@
       ],
       "defaultLayer": "places",
       "style": "inland-town"
+    },
+    {
+      "id": "kai",
+      "name": "Kai",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "gebaeude",
+      "metadata": {
+        "gameType": "Kai"
+      }
+    },
+    {
+      "id": "kirche",
+      "name": "Kirche",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "gebaeude",
+      "metadata": {
+        "gameType": "Kirche"
+      }
+    },
+    {
+      "id": "lagerhaus",
+      "name": "Lagerhaus",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "gebaeude",
+      "metadata": {
+        "gameType": "Lagerhaus"
+      }
+    },
+    {
+      "id": "markt",
+      "name": "Markt",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "gebaeude",
+      "metadata": {
+        "gameType": "Markt"
+      }
     },
     {
       "id": "mission",
@@ -39,6 +108,32 @@
       "style": "port"
     },
     {
+      "id": "residenz",
+      "name": "Residenz",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "gebaeude",
+      "metadata": {
+        "gameType": "Residenz"
+      }
+    },
+    {
+      "id": "rote-perle",
+      "name": "Rote Perle",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "gebaeude",
+      "metadata": {
+        "gameType": "Rote Perle"
+      }
+    },
+    {
       "id": "route",
       "name": "Route",
       "geometry": [
@@ -48,6 +143,19 @@
       "style": "route"
     },
     {
+      "id": "schneiderei",
+      "name": "Schneiderei",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "gebaeude",
+      "metadata": {
+        "gameType": "Schneiderei"
+      }
+    },
+    {
       "id": "ship",
       "name": "Schiff",
       "geometry": [
@@ -55,6 +163,45 @@
       ],
       "defaultLayer": "missions",
       "style": "ship"
+    },
+    {
+      "id": "stadttor",
+      "name": "Stadttor",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "gebaeude",
+      "metadata": {
+        "gameType": "Stadttor"
+      }
+    },
+    {
+      "id": "taverne",
+      "name": "Taverne",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "taverne",
+      "metadata": {
+        "gameType": "Taverne"
+      }
+    },
+    {
+      "id": "werft",
+      "name": "Werft",
+      "geometry": [
+        "Point",
+        "Polygon"
+      ],
+      "defaultLayer": "buildings",
+      "style": "gebaeude",
+      "metadata": {
+        "gameType": "Werft"
+      }
     }
   ],
   "areaTypes": [
@@ -71,6 +218,15 @@
       "id": "reef",
       "name": "Riff",
       "style": "reef"
+    },
+    {
+      "id": "street",
+      "name": "Straße",
+      "style": "street"
+    },
+    {
+      "id": "water",
+      "name": "Wasser"
     }
   ],
   "styles": {
@@ -78,6 +234,56 @@
       "fill": {
         "color": "#8e9aa6",
         "opacity": 0.3
+      }
+    },
+    "gebaeude": {
+      "marker": {
+        "shape": "square",
+        "size": 12,
+        "fill": "#8a4b2a",
+        "stroke": "#ffffff",
+        "strokeWidth": 2
+      },
+      "line": {
+        "stroke": "#8a4b2a",
+        "width": 2
+      },
+      "fill": {
+        "color": "#8a4b2a",
+        "opacity": 0.2
+      },
+      "label": {
+        "show": "always",
+        "size": 12,
+        "color": "#1d1d1d",
+        "halo": "#ffffff"
+      },
+      "states": {
+        "closed": {
+          "marker": {
+            "fill": "#8e8e8e"
+          },
+          "fill": {
+            "color": "#8e8e8e"
+          }
+        },
+        "hover": {
+          "marker": {
+            "stroke": "#e0a526"
+          },
+          "fill": {
+            "opacity": 0.4
+          }
+        },
+        "selected": {
+          "marker": {
+            "stroke": "#e0a526",
+            "strokeWidth": 3
+          },
+          "line": {
+            "stroke": "#e0a526"
+          }
+        }
       }
     },
     "inland-town": {
@@ -199,6 +405,45 @@
         "fill": "#2b2b2b",
         "stroke": "#ffffff",
         "strokeWidth": 1.5
+      }
+    },
+    "street": {
+      "fill": {
+        "color": "#c9a46b",
+        "opacity": 0.25
+      }
+    },
+    "taverne": {
+      "marker": {
+        "shape": "circle",
+        "size": 13,
+        "fill": "#7a2e6b",
+        "stroke": "#ffffff",
+        "strokeWidth": 2
+      },
+      "label": {
+        "show": "always",
+        "size": 12,
+        "color": "#1d1d1d",
+        "halo": "#ffffff"
+      },
+      "states": {
+        "closed": {
+          "marker": {
+            "fill": "#8e8e8e"
+          }
+        },
+        "hover": {
+          "marker": {
+            "stroke": "#e0a526"
+          }
+        },
+        "selected": {
+          "marker": {
+            "stroke": "#e0a526",
+            "strokeWidth": 3
+          }
+        }
       }
     }
   }

@@ -175,6 +175,71 @@ describe("karibik", () => {
     const text = readFileSync(join(kdir, "exports/karibik.bundle.json"), "utf8");
     expect(text).toBe(exampleBundleText(kdir, atlas));
     const r = atlas.readBundle(text);
-    expect(r.ok && Object.keys(r.assets)).toEqual(["assets/seekarte.svg"]);
+    expect(r.ok && Object.keys(r.assets).sort()).toEqual(["assets/port-royal.svg", "assets/seekarte.svg"]);
+  });
+});
+
+/** Port Royal town view (ATLAS-022): buildings of the game, own coordinate space, linked to the world map. */
+describe("karibik: stadt-port-royal", () => {
+  const kdir = fileURLToPath(new URL("../examples/karibik/", import.meta.url));
+  const state = loadExampleState(kdir) as { project: atlas.ProjectDefinition; maps: atlas.MapDefinition[] };
+  const town = state.maps.find((m) => m.id === "stadt-port-royal")!;
+  const world = state.maps.find((m) => m.id === "karibik")!;
+  // welt18.json (buildings of ort_port_royal, in game order) and the six hero slots of ui.js town().
+  const GAME = [
+    ["haus_port_royal_h", "Kai", [16, 78]],
+    ["haus_port_royal_m", "Markt", [47, 56]],
+    ["tav_0001", "Taverne", [80, 43]],
+    ["haus_port_royal_w", "Werft", [31, 42]],
+    ["haus_port_royal_b", "Bank", [65, 81]],
+    ["haus_port_royal_l", "Lagerhaus", [88, 75]],
+    ["haus_port_royal_k", "Kirche", null],
+    ["haus_port_royal_g", "Stadttor", null],
+    ["tav_0013", "Taverne", null],
+  ] as const;
+  const gameType = (typeId: string) => state.project.objectTypes?.find((t) => t.id === typeId)?.metadata?.["gameType"];
+
+  it("uses the scene space 0,0,1200,360 and links both ways with the world map", () => {
+    expect(town.bounds).toEqual({ x: 0, y: 0, width: 1200, height: 360 });
+    expect(town.parent).toEqual({ map: "karibik", object: "ort_port_royal" });
+    expect(world.objects.find((o) => o.id === "ort_port_royal")?.links).toEqual([
+      { rel: "detail", map: "stadt-port-royal" },
+    ]);
+  });
+
+  it("holds every building of Port Royal with game id, game type and hero slot", () => {
+    expect(town.objects.map((o) => o.id).sort()).toEqual(GAME.map((g) => g[0]).sort());
+    for (const [id, type, slot] of GAME) {
+      const o = town.objects.find((x) => x.id === id)!;
+      expect(gameType(o.type), id).toBe(type);
+      expect(o.metadata?.["gameId"]).toBe(id);
+      expect(o.metadata?.["heroSlot"] ?? null).toEqual(slot);
+    }
+  });
+
+  it("buildings stand on land inside the scene, the quay touches the water", () => {
+    const water = town.areas.filter((a) => a.type === "water");
+    for (const o of town.objects) {
+      const g = o.geometry;
+      expect(atlas.geometryIntersectsRect(g, town.bounds), o.id).toBe(true);
+      if (g.type === "Point")
+        expect(
+          water.some((a) => atlas.pointInPolygon(g.coordinates, a.geometry)),
+          o.id,
+        ).toBe(false);
+    }
+    const kai = town.objects.find((o) => o.type === "kai")!;
+    expect(kai.geometry.type).toBe("Polygon");
+    expect(water.some((a) => atlas.geometryIntersectsPolygon(kai.geometry, a.geometry))).toBe(true);
+  });
+
+  it("an activated building yields its game id (query at the building position)", () => {
+    const a = atlas.createAtlas();
+    expect(a.loadProject(state.project, state.maps)).toEqual([]);
+    const tavern = town.objects.find((o) => o.id === "tav_0001")!;
+    const hits = a
+      .map("stadt-port-royal")
+      .objects.query({ within: { circle: { center: tavern.geometry.coordinates as atlas.Vec2, radius: 1 } } });
+    expect(hits.map((o) => o.metadata?.["gameId"])).toEqual(["tav_0001"]);
   });
 });
