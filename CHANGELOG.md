@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-18
+
+Erstes Release, vom Projektinhaber freigegeben. Fasst die Versionen 0.1 bis 0.6 der Roadmap zusammen (ATLAS-001 bis ATLAS-020). Nur als Git-Tag `v0.6.0` auf `main`, keine Veröffentlichung auf npm, solange die Lizenz offen ist (OD-03).
+
 ### Fixed
 - MCP: Die Fehlermeldung bei fehlendem Projekt enthielt den absoluten Pfad des Projektverzeichnisses. Sie nennt jetzt nur projektrelative Pfade (gefunden mit ATLAS-020).
 - MapView: `setState` hob die Auswahl eines Gebiets auf, obwohl es noch existierte (nur Objekte wurden berücksichtigt). Jetzt bleiben ausgewählte Objekte und Gebiete erhalten, solange sie existieren (gefunden mit ATLAS-018).

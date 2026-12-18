@@ -10,9 +10,9 @@ Freigabe am 2026-12-17: Architektur und Integrationsvertrag sind freigegeben. Di
 | OD-02 | **angenommen**: neue Reihenfolge (Runtime und Automation vor Editor) |
 | OD-03 | **offen**: Lizenz bleibt Entscheidung des Projektinhabers. Bis dahin gibt es keine LICENSE-Datei und keine Veröffentlichung |
 | OD-04 | **angenommen**: Paketnamen. Veröffentlichung auf npm erst nach Klärung von OD-03 |
-| OD-05 | **offen**: Wer baut den Adapter im Spiel? (benötigt für v0.8) |
+| OD-05 | **entschieden (2026-12-18)**: Das Spiel-Team baut den Adapter im Spiel-Repo. Atlas liefert Bundle, Bibliothek und das Integrationsbeispiel (ATLAS-023) als Vorlage |
 | OD-06 | **angenommen** |
-| OD-07 | **angenommen** |
+| OD-07 | **angenommen**, umgesetzt am 2026-12-18: `main` mit Release `v0.6.0` (vom Projektinhaber freigegeben), Weiterentwicklung auf `develop` |
 | OD-08 | **angenommen** |
 
 ### Ursprüngliche Vorlage
