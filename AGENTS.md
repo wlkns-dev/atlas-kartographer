@@ -7,6 +7,8 @@ Verbindlich für alle KI-Agenten in diesem Repository.
 2. `ARCHITECTURE.md` und die ADRs, die den Bereich betreffen
 3. Das Arbeitspaket in `ROADMAP.md`
 
+Wer Atlas nur benutzt (nicht weiterentwickelt), beginnt bei `llms.txt` und `docs/handbuch/`.
+
 ## Regeln
 - **Mandat:** Nur am freigegebenen Arbeitspaket arbeiten. Keine Releases, keine Merges nach `main`. Branch `feature/atlas-0xx-<kurz>` von `develop` aus.
 - **Gold & Gischt** (`wlkns-dev/gold-gischt`) nur lesen und niemals ändern. Keine Spielbegriffe (Hafen, Schatz, Mission …) in Core, Runtime oder Renderer.

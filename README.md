@@ -2,12 +2,16 @@
 
 Eigenständiges, KI-fähiges 2D-Kartenframework für Spiele: Kartenmodell, Koordinaten, Objekte, Gebiete, räumliche Abfragen, reproduzierbare Platzierung, SVG-Renderer, Editor, CLI und MCP-Server.
 
-> **Status: Version 0.1 (Modell, Validierung, Operationen, Bundle) und Renderer mit interaktiver Karte (ATLAS-008 bis ATLAS-010) sind umgesetzt, noch unveröffentlicht.** Der aktuelle Stand steht in [STATE.md](STATE.md).
+> **Stand: Release 0.6.0** (Bibliothek, Renderer, Laufzeit, CLI, MCP-Server, Editor, Agenten-Skill), noch nicht auf npm. Der aktuelle Stand steht in [STATE.md](STATE.md).
+
+**Einstieg:** [Handbuch](docs/handbuch/README.md) – was Atlas kann, Installation, Einbindung, Kommandozeile, Editor, MCP-Server und dessen Einrichtung in Claude, Codex, Copilot und Gemini. Für KI-Agenten: [llms.txt](llms.txt).
 
 ## Dokumente
 
 | Thema | Dokument |
 |---|---|
+| Handbuch (für Menschen) | [docs/handbuch/](docs/handbuch/README.md) |
+| Einstieg für KI-Agenten | [llms.txt](llms.txt), [docs/mcp/SKILL.md](docs/mcp/SKILL.md) |
 | Auftrag | [docs/PROJECT-BRIEF.md](docs/PROJECT-BRIEF.md) |
 | Stand / nächster Schritt | [STATE.md](STATE.md) |
 | Architektur | [ARCHITECTURE.md](ARCHITECTURE.md), [docs/adr/](docs/adr/README.md) |

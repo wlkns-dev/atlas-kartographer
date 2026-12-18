@@ -1,0 +1,36 @@
+# Atlas Kartographer
+
+> Atlas is a standalone framework for 2D game maps in TypeScript. Maps are validated JSON (projects, maps, regions with background images, layers, typed objects, typed areas). A dependency-free library loads, queries, places (seeded random positions with constraints), edits (atomic operations with undo) and renders them (SVG, interactive map view, offline). Tools: a CLI (`atlas`), a browser editor and an MCP server (`atlas-mcp`) for AI agents. Game logic (travel time, costs, rules) stays with the consuming game.
+
+Human documentation is in German (`docs/handbuch/`); the agent skill, schemas and code are in English. Atlas is not on npm yet: build it from the repository (`npm ci && npm run build`, Node 20+).
+
+## Agents working through MCP
+
+- [Agent skill (start here)](docs/mcp/SKILL.md): model, workflow, safe writes (dryRun, expectedRevision), error codes, recipes. Also served by the server as resource `atlas://guide`.
+- [Example session](docs/mcp/TRANSCRIPT.md): a complete, generated MCP session with real inputs, outputs and previews.
+- [MCP contract](docs/mcp/MCP-VERTRAG.md): tools, resources, envelope, security (German).
+- [MCP setup for Claude Code, Claude Desktop, Codex, VS Code, Gemini CLI, Cursor](docs/handbuch/06-mcp.md) (German, configs are plain JSON/TOML).
+
+## Agents writing code against the library
+
+- [Public API](API.md): `createAtlas`, map handles (objects, areas, positions, coords), runtime overlay, operations, renderer (German prose, TypeScript signatures).
+- [Library guide with tested examples](docs/handbuch/03-bibliothek.md)
+- [Game integration template](examples/integration/README.md): adapter `examples/integration/adapter.js`.
+- [JSON Schemas](schemas/): `project`, `map`, `runtime-state`, `bundle`, `operations`.
+- [Data model](docs/design/DATENMODELL.md) and [coordinates](docs/design/KOORDINATEN.md)
+
+## Agents using the command line
+
+- [CLI guide](docs/handbuch/04-cli.md) and [CLI reference](docs/design/CLI.md); `atlas --help`, `atlas <command> --help`, `--json` for machine-readable output.
+
+## Examples
+
+- [Neutral example project](examples/neutral-archipelago/README.md)
+- [Karibik reference project (sea chart and town view)](examples/karibik/README.md)
+
+## Optional
+
+- [Handbook overview (German)](docs/handbuch/README.md)
+- [Architecture](ARCHITECTURE.md) and [decisions](docs/adr/README.md)
+- [Contributor rules](AGENTS.md)
+- [Current state and roadmap](STATE.md), [ROADMAP.md](ROADMAP.md)

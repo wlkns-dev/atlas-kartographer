@@ -8,3 +8,4 @@ exports/
 .DS_Store
 test-results/
 playwright-report/
+local-packages/

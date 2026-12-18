@@ -437,3 +437,36 @@ describe("integration example Gold & Gischt (adapter template, ATLAS-023)", () =
     expect(requests.filter((u) => !u.startsWith("about:") && !u.startsWith("data:"))).toEqual([]);
   }, 60_000);
 });
+
+describe("handbook example docs/handbuch/beispiele/karte.html (ATLAS-028)", () => {
+  it("shows the Karibik sea chart, highlights the current place and reacts to clicks", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { bundleBrowser } = await import("../scripts/browser-build.mjs");
+    const { readKaribikBundle } = await import("../../../scripts/lib/integration.mjs");
+    const { min } = await bundleBrowser();
+    const page0 = readFileSync(new URL("../../../docs/handbuch/beispiele/karte.html", import.meta.url), "utf8");
+    const bundle = JSON.stringify(JSON.parse(readKaribikBundle())).replace(/</g, "\\u003c");
+    const html = page0
+      .replace('<script src="atlas.iife.min.js"></script>', () => `<script>${min}</script>`)
+      .replace(/>\s*BUNDLE\s*</, () => `>${bundle}<`);
+    expect(html).not.toContain("BUNDLE");
+    const errors: string[] = [];
+    (page as Page & { on(e: string, fn: (x: { message: string }) => void): void }).on("pageerror", (e) =>
+      errors.push(e.message),
+    );
+    await page.setContent(html);
+    const state = await page.evaluate(() => ({
+      map: document.querySelector("#karte svg")?.getAttribute("data-atlas-map"),
+      current: document.querySelector('[data-atlas-id="ort_port_royal"]')?.getAttribute("data-atlas-state"),
+    }));
+    expect(state.map).toBe("karibik");
+    expect(state.current).toContain("current");
+    const c = await page.evaluate(() => {
+      const r = document.querySelector('[data-atlas-id="ort_tortuga"]')!.getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2] as const;
+    });
+    await page.mouse.click(c[0], c[1]);
+    expect(await page.evaluate(() => document.title)).toBe("Tortuga");
+    expect(errors).toEqual([]);
+  }, 60_000);
+});
