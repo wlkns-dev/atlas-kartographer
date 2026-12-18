@@ -21,6 +21,7 @@ Eigenständiges, KI-fähiges 2D-Kartenframework für Spiele: Kartenmodell, Koord
 | Tests, Quality Gates | [docs/testing/](docs/testing/) |
 | Risiken, offene Entscheidungen | [docs/RISIKEN-UND-ENTSCHEIDUNGEN.md](docs/RISIKEN-UND-ENTSCHEIDUNGEN.md) |
 | Beispiel | [examples/neutral-archipelago](examples/neutral-archipelago/README.md) |
+| Referenzbeispiel Karibik (Gold & Gischt) | [examples/karibik](examples/karibik/README.md) |
 
 ## Prüfen
 

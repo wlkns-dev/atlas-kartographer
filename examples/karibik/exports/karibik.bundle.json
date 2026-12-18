@@ -1,0 +1,898 @@
+{
+  "$schema": "../../../schemas/bundle.schema.json",
+  "schemaVersion": 1,
+  "format": "atlas-bundle",
+  "project": {
+    "schemaVersion": 1,
+    "id": "karibik",
+    "name": "Karibik",
+    "description": "Referenzprojekt Seekarte nach dem Integrationsvertrag Gold & Gischt. Ortsdaten aus dem Spiel (welt18.json), Kartenbild ist ein generierter Platzhalter.",
+    "maps": [
+      {
+        "id": "karibik",
+        "file": "maps/karibik.map.json"
+      }
+    ],
+    "objectTypes": [
+      {
+        "id": "inland-town",
+        "name": "Ort im Landesinneren",
+        "geometry": [
+          "Point"
+        ],
+        "defaultLayer": "places",
+        "style": "inland-town"
+      },
+      {
+        "id": "mission",
+        "name": "Mission",
+        "geometry": [
+          "Point"
+        ],
+        "defaultLayer": "missions",
+        "style": "mission"
+      },
+      {
+        "id": "port",
+        "name": "Hafen",
+        "geometry": [
+          "Point"
+        ],
+        "defaultLayer": "places",
+        "style": "port"
+      },
+      {
+        "id": "route",
+        "name": "Route",
+        "geometry": [
+          "LineString"
+        ],
+        "defaultLayer": "routes",
+        "style": "route"
+      },
+      {
+        "id": "ship",
+        "name": "Schiff",
+        "geometry": [
+          "Point"
+        ],
+        "defaultLayer": "missions",
+        "style": "ship"
+      }
+    ],
+    "areaTypes": [
+      {
+        "id": "fog",
+        "name": "Nebel",
+        "style": "fog"
+      },
+      {
+        "id": "land",
+        "name": "Land"
+      },
+      {
+        "id": "reef",
+        "name": "Riff",
+        "style": "reef"
+      }
+    ],
+    "styles": {
+      "fog": {
+        "fill": {
+          "color": "#8e9aa6",
+          "opacity": 0.3
+        }
+      },
+      "inland-town": {
+        "marker": {
+          "shape": "square",
+          "size": 11,
+          "fill": "#6b4f2a",
+          "stroke": "#ffffff",
+          "strokeWidth": 2
+        },
+        "label": {
+          "show": "always",
+          "size": 12,
+          "color": "#1d1d1d",
+          "halo": "#f4ecd8"
+        },
+        "states": {
+          "current": {
+            "marker": {
+              "size": 15,
+              "fill": "#e0a526"
+            }
+          },
+          "hover": {
+            "marker": {
+              "stroke": "#e0a526"
+            }
+          },
+          "selected": {
+            "marker": {
+              "stroke": "#e0a526",
+              "strokeWidth": 3
+            }
+          }
+        }
+      },
+      "landweg": {
+        "line": {
+          "stroke": "#6b4f2a",
+          "width": 2,
+          "dash": [2, 3],
+          "cap": "round"
+        }
+      },
+      "mission": {
+        "marker": {
+          "shape": "pin",
+          "size": 18,
+          "fill": "#c0392b",
+          "stroke": "#ffffff",
+          "strokeWidth": 1.5
+        },
+        "label": {
+          "show": "hover",
+          "size": 12,
+          "color": "#1d1d1d",
+          "halo": "#ffffff"
+        }
+      },
+      "port": {
+        "marker": {
+          "shape": "circle",
+          "size": 12,
+          "fill": "#1f3b57",
+          "stroke": "#ffffff",
+          "strokeWidth": 2
+        },
+        "label": {
+          "show": "always",
+          "size": 12,
+          "color": "#1d1d1d",
+          "halo": "#f4ecd8"
+        },
+        "states": {
+          "current": {
+            "marker": {
+              "size": 17,
+              "fill": "#e0a526",
+              "stroke": "#1f3b57"
+            }
+          },
+          "hover": {
+            "marker": {
+              "stroke": "#e0a526"
+            }
+          },
+          "selected": {
+            "marker": {
+              "stroke": "#e0a526",
+              "strokeWidth": 3
+            }
+          }
+        }
+      },
+      "reef": {
+        "line": {
+          "stroke": "#d9534f",
+          "width": 1,
+          "dash": [3, 3]
+        },
+        "fill": {
+          "color": "#d9534f",
+          "opacity": 0.18
+        }
+      },
+      "route": {
+        "line": {
+          "stroke": "#b5651d",
+          "width": 2.5,
+          "dash": [6, 4],
+          "cap": "round",
+          "join": "round"
+        }
+      },
+      "ship": {
+        "marker": {
+          "shape": "diamond",
+          "size": 12,
+          "fill": "#2b2b2b",
+          "stroke": "#ffffff",
+          "strokeWidth": 1.5
+        }
+      }
+    }
+  },
+  "maps": [
+    {
+      "schemaVersion": 1,
+      "id": "karibik",
+      "name": "Karibische See",
+      "description": "Weltkarte im Spielraum 0–100 (Integrationsvertrag §3). Die Ortskoordinaten sind die Spielkoordinaten und dürfen sich nicht ändern.",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 100
+      },
+      "regions": [
+        {
+          "id": "karibik-main",
+          "name": "Karibik",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 100,
+            "height": 100
+          },
+          "background": {
+            "asset": "assets/seekarte.svg",
+            "width": 1600,
+            "height": 1600,
+            "placement": {
+              "type": "rect",
+              "bounds": {
+                "x": 0,
+                "y": 0,
+                "width": 100,
+                "height": 100
+              }
+            }
+          }
+        }
+      ],
+      "layers": [
+        {
+          "id": "areas",
+          "name": "Gebiete",
+          "order": 0,
+          "visible": true
+        },
+        {
+          "id": "routes",
+          "name": "Routen",
+          "order": 1,
+          "visible": true
+        },
+        {
+          "id": "places",
+          "name": "Orte",
+          "order": 2,
+          "visible": true
+        },
+        {
+          "id": "missions",
+          "name": "Missionen",
+          "order": 3,
+          "visible": true
+        }
+      ],
+      "objects": [
+        {
+          "id": "ort_cala_azul",
+          "type": "port",
+          "name": "Cala Azul",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [13, 43]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_cala_azul",
+            "gebiet": "Fischerdorf",
+            "slot": 10
+          }
+        },
+        {
+          "id": "ort_havanna",
+          "type": "port",
+          "name": "Havanna",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [14, 24]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_havanna",
+            "gebiet": "Kuba",
+            "slot": 2
+          }
+        },
+        {
+          "id": "ort_maracaibo",
+          "type": "port",
+          "name": "Maracaibo",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [56, 86]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_maracaibo",
+            "gebiet": "Venezuela",
+            "slot": 6
+          }
+        },
+        {
+          "id": "ort_nassau",
+          "type": "port",
+          "name": "Nassau",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [35, 12]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_nassau",
+            "gebiet": "Bahamas",
+            "slot": 4
+          }
+        },
+        {
+          "id": "ort_nebelschlucht",
+          "type": "port",
+          "name": "Nebelschlucht",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [87, 57]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_nebelschlucht",
+            "gebiet": "Versteckte Bucht",
+            "slot": 11
+          }
+        },
+        {
+          "id": "ort_port_royal",
+          "type": "port",
+          "name": "Port Royal",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [31, 46]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_port_royal",
+            "gebiet": "Jamaika",
+            "slot": 0
+          }
+        },
+        {
+          "id": "ort_portobelo",
+          "type": "port",
+          "name": "Portobelo",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [17, 85]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_portobelo",
+            "gebiet": "Panama",
+            "slot": 8
+          }
+        },
+        {
+          "id": "ort_san_juan",
+          "type": "port",
+          "name": "San Juan",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [84, 38]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_san_juan",
+            "gebiet": "Puerto Rico",
+            "slot": 5
+          }
+        },
+        {
+          "id": "ort_santiago",
+          "type": "port",
+          "name": "Santiago de Cuba",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [39, 24]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_santiago",
+            "gebiet": "Kuba",
+            "slot": 7
+          }
+        },
+        {
+          "id": "ort_spanish_town",
+          "type": "inland-town",
+          "name": "Spanish Town",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [22, 59]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_spanish_town",
+            "gebiet": "Jamaika",
+            "slot": 1
+          }
+        },
+        {
+          "id": "ort_tortuga",
+          "type": "port",
+          "name": "Tortuga",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [58, 36]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_tortuga",
+            "gebiet": "Hispaniola",
+            "slot": 3
+          }
+        },
+        {
+          "id": "ort_willemstad",
+          "type": "port",
+          "name": "Willemstad",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [71, 68]
+          },
+          "region": "karibik-main",
+          "metadata": {
+            "gameId": "ort_willemstad",
+            "gebiet": "Curaçao",
+            "slot": 9
+          }
+        },
+        {
+          "id": "route-landweg-port-royal",
+          "type": "route",
+          "name": "Landweg Port Royal – Spanish Town",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [31, 46],
+              [28.5, 50],
+              [25, 54.5],
+              [22, 59]
+            ]
+          },
+          "style": "landweg",
+          "interactive": false,
+          "metadata": {
+            "art": "land"
+          }
+        }
+      ],
+      "areas": [
+        {
+          "id": "land-andros",
+          "type": "land",
+          "name": "Andros",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [28, 8],
+                [30, 7.8],
+                [30.6, 12],
+                [29, 15],
+                [27.6, 13],
+                [28, 8]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-aruba",
+          "type": "land",
+          "name": "Aruba",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [62.5, 66.5],
+                [64, 66],
+                [64.6, 67.2],
+                [63.2, 67.6],
+                [62.5, 66.5]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-bonaire",
+          "type": "land",
+          "name": "Bonaire",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [78, 68],
+                [79.5, 67.4],
+                [80.2, 69],
+                [78.8, 69.8],
+                [78, 68]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-curacao",
+          "type": "land",
+          "name": "Curaçao",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [67, 67],
+                [70, 66],
+                [73.5, 66.4],
+                [75.5, 67.8],
+                [74.5, 69.2],
+                [71.5, 68.6],
+                [68.5, 68.8],
+                [66.6, 68.2],
+                [67, 67]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-eleuthera",
+          "type": "land",
+          "name": "Eleuthera",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [40, 7],
+                [41.2, 7.4],
+                [42, 11],
+                [41.5, 14],
+                [40.6, 13],
+                [40.8, 10],
+                [40, 7]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-festland",
+          "type": "land",
+          "name": "Festland",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [0, 58.5],
+                [4, 64],
+                [8, 72],
+                [10, 78],
+                [14, 82.5],
+                [17.6, 85.6],
+                [21, 88.5],
+                [26, 91.5],
+                [31, 92.5],
+                [36, 90],
+                [41, 86.5],
+                [46, 83],
+                [50, 81.5],
+                [53, 82.5],
+                [54.2, 85.5],
+                [55.2, 87.5],
+                [56.6, 87.6],
+                [57.4, 85.5],
+                [57, 82.5],
+                [59, 80.8],
+                [63, 82.5],
+                [67, 82],
+                [72, 80.5],
+                [78, 81],
+                [84, 83],
+                [90, 84.5],
+                [95, 86.5],
+                [100, 88],
+                [100, 100],
+                [0, 100],
+                [0, 58.5]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-florida",
+          "type": "land",
+          "name": "Florida",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [0, 0],
+                [20, 0],
+                [21.5, 6],
+                [22, 12],
+                [20.5, 15.5],
+                [18, 13],
+                [15, 9],
+                [11, 6.5],
+                [5, 7],
+                [0, 8.5],
+                [0, 0]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-hispaniola",
+          "type": "land",
+          "name": "Hispaniola",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [44, 39.8],
+                [46, 38.8],
+                [48, 38.2],
+                [52, 38.4],
+                [55, 38.6],
+                [58, 39],
+                [62, 38.6],
+                [66, 38.8],
+                [70, 39.6],
+                [73, 40.5],
+                [72.5, 42.5],
+                [69, 43],
+                [66, 44.5],
+                [62, 43.6],
+                [58, 44.4],
+                [54, 43],
+                [51, 42],
+                [47.5, 41.5],
+                [45, 40.8],
+                [44, 39.8]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-jamaika",
+          "type": "land",
+          "name": "Jamaika",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [16, 57],
+                [18, 53],
+                [22, 50],
+                [26, 47.5],
+                [29.5, 45.4],
+                [32, 45.2],
+                [33.2, 46.6],
+                [31.5, 48.5],
+                [29, 51.5],
+                [27, 55.5],
+                [25.5, 59.5],
+                [23, 62.5],
+                [19.5, 63],
+                [16.5, 61],
+                [16, 57]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-kuba",
+          "type": "land",
+          "name": "Kuba",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [3, 28],
+                [5, 26],
+                [9, 24.2],
+                [14, 23.3],
+                [19, 22],
+                [25, 20.5],
+                [31, 19],
+                [37, 18.2],
+                [43, 19],
+                [47, 21],
+                [45, 22.6],
+                [41, 23.6],
+                [39, 24.6],
+                [36, 25],
+                [31, 24.8],
+                [26, 25.5],
+                [21, 26.6],
+                [16, 27],
+                [12, 27.5],
+                [8, 29],
+                [4, 29.6],
+                [3, 28]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-nebelinsel",
+          "type": "land",
+          "name": "Nebelinsel",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [82, 55],
+                [85, 53],
+                [89, 53.5],
+                [91, 55.5],
+                [89.6, 55.8],
+                [87.4, 55.9],
+                [85.8, 57],
+                [87.4, 58.2],
+                [89.8, 58.6],
+                [90.5, 59.5],
+                [88, 61.5],
+                [84, 61],
+                [82.2, 58.5],
+                [82, 55]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-new-providence",
+          "type": "land",
+          "name": "New Providence",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [32.5, 11.6],
+                [35, 11.2],
+                [37.5, 11.3],
+                [38.6, 12.6],
+                [37.2, 14.6],
+                [34, 14.4],
+                [32.3, 13],
+                [32.5, 11.6]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-puerto-rico",
+          "type": "land",
+          "name": "Puerto Rico",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [78, 38.7],
+                [81, 38.2],
+                [84, 37.4],
+                [87, 37.4],
+                [89.5, 38],
+                [89.2, 40.5],
+                [86, 41.2],
+                [82, 41],
+                [78.6, 40.4],
+                [78, 38.7]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-tortuga",
+          "type": "land",
+          "name": "Tortuga",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [56, 35.2],
+                [58.5, 34.8],
+                [60.6, 35.3],
+                [60, 36.1],
+                [57.5, 36.5],
+                [56.2, 36],
+                [56, 35.2]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "land-yucatan",
+          "type": "land",
+          "name": "Yucatán",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [0, 33],
+                [4, 33.5],
+                [8, 35],
+                [11, 38],
+                [12.4, 41],
+                [13.6, 43.4],
+                [13, 46.5],
+                [11, 50],
+                [8, 53],
+                [4, 55],
+                [0, 56],
+                [0, 33]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "nebel-nebelinsel",
+          "type": "fog",
+          "name": "Nebelbank",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [78, 51],
+                [86, 49],
+                [94, 52],
+                [95, 60],
+                [90, 65],
+                [81, 64],
+                [77, 58],
+                [78, 51]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "riff-serranilla",
+          "type": "reef",
+          "name": "Serranilla-Riff",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [34, 58],
+                [39, 56.5],
+                [42, 59],
+                [38, 62],
+                [34.5, 61],
+                [34, 58]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "riff-turks",
+          "type": "reef",
+          "name": "Turks-Riffe",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [64, 25],
+                [69, 24],
+                [71, 27],
+                [66, 28.5],
+                [64, 25]
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "assets/seekarte.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAwIiBoZWlnaHQ9IjE2MDAiIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KICA8Y2xpcFBhdGggaWQ9ImZyYW1lIj48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIvPjwvY2xpcFBhdGg+CiAgPGcgY2xpcC1wYXRoPSJ1cmwoI2ZyYW1lKSI+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiNhOWNmZDYiLz4KICA8cGF0aCBkPSJNMCAwIFYxMDAgTTEwIDAgVjEwMCBNMjAgMCBWMTAwIE0zMCAwIFYxMDAgTTQwIDAgVjEwMCBNNTAgMCBWMTAwIE02MCAwIFYxMDAgTTcwIDAgVjEwMCBNODAgMCBWMTAwIE05MCAwIFYxMDAgTTEwMCAwIFYxMDAgTTAgMCBIMTAwIE0wIDEwIEgxMDAgTTAgMjAgSDEwMCBNMCAzMCBIMTAwIE0wIDQwIEgxMDAgTTAgNTAgSDEwMCBNMCA2MCBIMTAwIE0wIDcwIEgxMDAgTTAgODAgSDEwMCBNMCA5MCBIMTAwIE0wIDEwMCBIMTAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM4ZmI4YzIiIHN0cm9rZS13aWR0aD0iMC4xMiIvPgogIDxwYXRoIGQ9Ik0zMS45IDkwLjUyIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTc5LjM0IDQyLjEgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNTUuMjEgODQuOTQgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTkuNyAxMS43MyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE04Mi44NyAxMS44NyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0yNC4wNiAxOC4yNCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE02Ni4yNiAxOS4wOSBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0xNy41IDIwLjE0IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTY5Ljg0IDE5Ljc4IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTc5LjMzIDMuOTEgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNODcuNjYgNDkuMiBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE05Ni42MiA0Ny44NyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE03Ny41MiA0Mi4zMiBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE05OC45MiA2NC42OCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0xNy45MiA2NC43NyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE03Ny43MyA1Ljc5IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTE4LjM0IDY1Ljc0IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTI1LjMyIDg3Ljg3IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTgxLjMzIDcuNDUgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNODIuOSA2My4yOCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0yOS41MSA3Ni4zNSBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE00NC4zMyA3NS4yMyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE00OS40MyA3OC42IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTM0LjgzIDc5Ljc3IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTc0LjA0IDY1LjAyIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTE0LjU1IDI5LjU3IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTMyLjIzIDYxLjYgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMjMuODMgODUuNjMgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMTguOTEgNjMuMjkgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMTYuOTkgMzcuMzUgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNjMuODQgMTUuNTggcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNzEuMjMgNjMuMDMgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNODkuODIgNDkuNDMgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNTQuNDIgMjIuODcgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNDcuNjggNjMuMjYgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNzcuNzYgNjUuMjUgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNODEuMDEgOS4xNCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE05NC40OSAzMC4xMyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0zOS4yNyAzNi43MyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0yNC4xNyA4MS42MiBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE03My40IDcxLjE3IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTY2LjM4IDQuNDUgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTEuNzUgMzUuODMgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNzUuMDIgNDguMDIgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNzQuOTQgNTkuOTEgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNODUuOTYgMTYuODEgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNzcuOCAxOC41MSBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE03My43NSAyMy42IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTU3LjU5IDI0LjkyIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTgzLjE3IDc5LjYyIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTYxLjM2IDQ5LjM1IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTYwLjc2IDYwLjkxIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTQ5LjkgMjEuOTYgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNzQuMjkgNDYuMjQgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNzguODUgNzUuNTEgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTUuMzkgMjEuMSBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0xMi43NyA3My40MyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE01NS41NSA3Mi4xNSBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE00OS4yMiAyNi4yOCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE03Ny43OSA1NS4zOCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0zNC42NSA4NS4xNSBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE05Ny43IDgyLjA3IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTIxLjYgODAuMzcgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTYuNDMgNjEuNTQgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMzUuODQgNjcuMzEgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMzQuNjggNDIuMDUgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTAuNDYgNDYuMyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE02LjQ4IDYxLjk3IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTM2LjA1IDM5LjYxIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTkxLjUxIDM2Ljk1IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTE2LjEyIDE5LjQ5IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTgyLjExIDQ4LjkgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNDMuODUgNjQuMjIgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNDIuMDEgNDUuNjYgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMC45MSA1OC4wOCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0xNy42NyA2OC41NiBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0yMS4zNiAyMC4wNiBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0xNS41IDgyLjA5IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTYyLjcgNDguNDEgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNjAuNjEgOS4yNyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE05OS4xOCAxNy4xOCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE05My43OSA0Mi4yNiBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE01OS41NSAxMi4wOCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE00OS4zNSAyNS45IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTUyLjE0IDMzLjYzIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTc4LjY1IDY1LjQxIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTU3LjA4IDY4Ljc3IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTQyLjczIDc3LjA5IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTIwLjYyIDY1LjMxIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTUzLjY0IDczLjk5IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTk4LjIzIDc5LjI1IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTYwLjAxIDUuNSBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0yMC4yNiA3MS4xNSBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE00MC43OSA2Ny43OCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE04My40MSAyOC44IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTgxLjI2IDMyLjYxIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTgzLjMxIDMzLjI5IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTYzLjM1IDQ1LjM5IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTQ4LjM3IDM1LjQxIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTQ0LjM2IDQyLjAzIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTc3LjYzIDQ0LjUzIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTkyLjM0IDI5LjM4IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTM1LjI3IDUxLjE4IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTYwLjY4IDEzLjE2IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTcxLjg4IDExLjk5IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTIzLjg0IDM5LjkyIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTg4LjQ2IDY4IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTg3LjIzIDM0LjY1IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTg5LjE4IDEuODEgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNjAuNjQgMS4zNSBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE00LjQ4IDEwLjM2IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTU2LjEyIDguODggcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNzUuNjUgNzAuODkgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNODEuMTYgMTEuNjkgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNzEuNTIgMTcuNDkgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMTguNzYgNzkuNjQgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNjcuMDIgNS4zNCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0yMy44NSAxMC4xMyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0zNC44MiA3My40OCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE05LjY4IDIyLjc3IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTQzLjcyIDQ3LjM0IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTYyLjggMzIuMTcgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNzcuNDcgMTcuMzUgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNjAuMjIgMTEuMjUgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNODkuMDUgNzkuNjMgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMjkuMzEgMzkuNjEgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTYuMjUgMzQuNTEgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTUuNTggNzIuNTIgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOC4yNCA1My40NyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE02MS41MyAxMy44MSBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE02My44NiA4MS4yMiBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0zMS40IDI3LjUgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTAuMiA3Ny4wOCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE05NC4xNCA3NS41NyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE03My42IDYyLjY1IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTYuODEgMTEuODkgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMTMuOTUgNDEuNDkgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNTguMTEgNzAuODggcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTEuNDggMzQuODUgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMzguMjcgMTUuMjIgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTEuNDcgNjQuMjYgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNDkuMzEgNTEuNTkgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMjkuNjUgNDMuNDUgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNDkuOTIgMy43NyBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0xNy4xOCA3My43OCBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE00Mi41IDY2LjggcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTQuMzkgMTEuNDIgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTUuNDUgODMuMTMgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNOTYuMTcgNzcuMjcgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMjIuNTMgNDMuMzIgcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNNDcuNjkgMjAuMzggcTAuNCAtMC40IDAuOCAwIHQwLjggMCBNMTEuMzUgNzIuNiBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE04NC4wOCAxMC4wNiBxMC40IC0wLjQgMC44IDAgdDAuOCAwIE0yMy45NiAxLjgzIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTYyLjY3IDMyLjQ5IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTc0Ljg2IDQyLjUxIHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTU1LjE2IDMzLjc4IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTIxLjI3IDQxLjU1IHEwLjQgLTAuNCAwLjggMCB0MC44IDAgTTEzLjExIDQ3Ljg0IHEwLjQgLTAuNCAwLjggMCB0MC44IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzg2YjRjMCIgc3Ryb2tlLXdpZHRoPSIwLjE1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMjggOCBMMzAgNy44IEwzMC42IDEyIEwyOSAxNSBMMjcuNiAxMyBMMjggOCBaIE02Mi41IDY2LjUgTDY0IDY2IEw2NC42IDY3LjIgTDYzLjIgNjcuNiBMNjIuNSA2Ni41IFogTTc4IDY4IEw3OS41IDY3LjQgTDgwLjIgNjkgTDc4LjggNjkuOCBMNzggNjggWiBNNjcgNjcgTDcwIDY2IEw3My41IDY2LjQgTDc1LjUgNjcuOCBMNzQuNSA2OS4yIEw3MS41IDY4LjYgTDY4LjUgNjguOCBMNjYuNiA2OC4yIEw2NyA2NyBaIE00MCA3IEw0MS4yIDcuNCBMNDIgMTEgTDQxLjUgMTQgTDQwLjYgMTMgTDQwLjggMTAgTDQwIDcgWiBNMCA1OC41IEw0IDY0IEw4IDcyIEwxMCA3OCBMMTQgODIuNSBMMTcuNiA4NS42IEwyMSA4OC41IEwyNiA5MS41IEwzMSA5Mi41IEwzNiA5MCBMNDEgODYuNSBMNDYgODMgTDUwIDgxLjUgTDUzIDgyLjUgTDU0LjIgODUuNSBMNTUuMiA4Ny41IEw1Ni42IDg3LjYgTDU3LjQgODUuNSBMNTcgODIuNSBMNTkgODAuOCBMNjMgODIuNSBMNjcgODIgTDcyIDgwLjUgTDc4IDgxIEw4NCA4MyBMOTAgODQuNSBMOTUgODYuNSBMMTAwIDg4IEwxMDAgMTAwIEwwIDEwMCBMMCA1OC41IFogTTAgMCBMMjAgMCBMMjEuNSA2IEwyMiAxMiBMMjAuNSAxNS41IEwxOCAxMyBMMTUgOSBMMTEgNi41IEw1IDcgTDAgOC41IEwwIDAgWiBNNDQgMzkuOCBMNDYgMzguOCBMNDggMzguMiBMNTIgMzguNCBMNTUgMzguNiBMNTggMzkgTDYyIDM4LjYgTDY2IDM4LjggTDcwIDM5LjYgTDczIDQwLjUgTDcyLjUgNDIuNSBMNjkgNDMgTDY2IDQ0LjUgTDYyIDQzLjYgTDU4IDQ0LjQgTDU0IDQzIEw1MSA0MiBMNDcuNSA0MS41IEw0NSA0MC44IEw0NCAzOS44IFogTTE2IDU3IEwxOCA1MyBMMjIgNTAgTDI2IDQ3LjUgTDI5LjUgNDUuNCBMMzIgNDUuMiBMMzMuMiA0Ni42IEwzMS41IDQ4LjUgTDI5IDUxLjUgTDI3IDU1LjUgTDI1LjUgNTkuNSBMMjMgNjIuNSBMMTkuNSA2MyBMMTYuNSA2MSBMMTYgNTcgWiBNMyAyOCBMNSAyNiBMOSAyNC4yIEwxNCAyMy4zIEwxOSAyMiBMMjUgMjAuNSBMMzEgMTkgTDM3IDE4LjIgTDQzIDE5IEw0NyAyMSBMNDUgMjIuNiBMNDEgMjMuNiBMMzkgMjQuNiBMMzYgMjUgTDMxIDI0LjggTDI2IDI1LjUgTDIxIDI2LjYgTDE2IDI3IEwxMiAyNy41IEw4IDI5IEw0IDI5LjYgTDMgMjggWiBNODIgNTUgTDg1IDUzIEw4OSA1My41IEw5MSA1NS41IEw4OS42IDU1LjggTDg3LjQgNTUuOSBMODUuOCA1NyBMODcuNCA1OC4yIEw4OS44IDU4LjYgTDkwLjUgNTkuNSBMODggNjEuNSBMODQgNjEgTDgyLjIgNTguNSBMODIgNTUgWiBNMzIuNSAxMS42IEwzNSAxMS4yIEwzNy41IDExLjMgTDM4LjYgMTIuNiBMMzcuMiAxNC42IEwzNCAxNC40IEwzMi4zIDEzIEwzMi41IDExLjYgWiBNNzggMzguNyBMODEgMzguMiBMODQgMzcuNCBMODcgMzcuNCBMODkuNSAzOCBMODkuMiA0MC41IEw4NiA0MS4yIEw4MiA0MSBMNzguNiA0MC40IEw3OCAzOC43IFogTTU2IDM1LjIgTDU4LjUgMzQuOCBMNjAuNiAzNS4zIEw2MCAzNi4xIEw1Ny41IDM2LjUgTDU2LjIgMzYgTDU2IDM1LjIgWiBNMCAzMyBMNCAzMy41IEw4IDM1IEwxMSAzOCBMMTIuNCA0MSBMMTMuNiA0My40IEwxMyA0Ni41IEwxMSA1MCBMOCA1MyBMNCA1NSBMMCA1NiBMMCAzMyBaIE0xMDggNDAgTDExMSAzOSBMMTEyLjUgNDEuNSBMMTEwLjUgNDQgTDEwOC4yIDQzIEwxMDggNDAgWiBNMTEwIDUyIEwxMTIgNTEuMiBMMTEzIDU0IEwxMTEuMiA1NiBMMTA5LjggNTQuNSBMMTEwIDUyIFogTTEyMSA2MCBMMTIyLjYgNTkuNiBMMTIzLjIgNjEuNSBMMTIxLjYgNjIuNCBMMTIxIDYwIFogTTEwNCA4NiBMMTEwIDg0LjUgTDExMyA4NyBMMTExIDkxIEwxMDUgOTAuNSBMMTA0IDg2IFogTTEwMCA4OCBMMTA0IDg5LjIgTDEwOSA5Mi41IEwxMTcgOTQuNSBMMTI0IDk1LjUgTDEzMCA5NiBMMTMwIDEwMCBMMTAwIDEwMCBMMTAwIDg4IFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M2ZTJlMiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTI4IDggTDMwIDcuOCBMMzAuNiAxMiBMMjkgMTUgTDI3LjYgMTMgTDI4IDggWiBNNjIuNSA2Ni41IEw2NCA2NiBMNjQuNiA2Ny4yIEw2My4yIDY3LjYgTDYyLjUgNjYuNSBaIE03OCA2OCBMNzkuNSA2Ny40IEw4MC4yIDY5IEw3OC44IDY5LjggTDc4IDY4IFogTTY3IDY3IEw3MCA2NiBMNzMuNSA2Ni40IEw3NS41IDY3LjggTDc0LjUgNjkuMiBMNzEuNSA2OC42IEw2OC41IDY4LjggTDY2LjYgNjguMiBMNjcgNjcgWiBNNDAgNyBMNDEuMiA3LjQgTDQyIDExIEw0MS41IDE0IEw0MC42IDEzIEw0MC44IDEwIEw0MCA3IFogTTAgNTguNSBMNCA2NCBMOCA3MiBMMTAgNzggTDE0IDgyLjUgTDE3LjYgODUuNiBMMjEgODguNSBMMjYgOTEuNSBMMzEgOTIuNSBMMzYgOTAgTDQxIDg2LjUgTDQ2IDgzIEw1MCA4MS41IEw1MyA4Mi41IEw1NC4yIDg1LjUgTDU1LjIgODcuNSBMNTYuNiA4Ny42IEw1Ny40IDg1LjUgTDU3IDgyLjUgTDU5IDgwLjggTDYzIDgyLjUgTDY3IDgyIEw3MiA4MC41IEw3OCA4MSBMODQgODMgTDkwIDg0LjUgTDk1IDg2LjUgTDEwMCA4OCBMMTAwIDEwMCBMMCAxMDAgTDAgNTguNSBaIE0wIDAgTDIwIDAgTDIxLjUgNiBMMjIgMTIgTDIwLjUgMTUuNSBMMTggMTMgTDE1IDkgTDExIDYuNSBMNSA3IEwwIDguNSBMMCAwIFogTTQ0IDM5LjggTDQ2IDM4LjggTDQ4IDM4LjIgTDUyIDM4LjQgTDU1IDM4LjYgTDU4IDM5IEw2MiAzOC42IEw2NiAzOC44IEw3MCAzOS42IEw3MyA0MC41IEw3Mi41IDQyLjUgTDY5IDQzIEw2NiA0NC41IEw2MiA0My42IEw1OCA0NC40IEw1NCA0MyBMNTEgNDIgTDQ3LjUgNDEuNSBMNDUgNDAuOCBMNDQgMzkuOCBaIE0xNiA1NyBMMTggNTMgTDIyIDUwIEwyNiA0Ny41IEwyOS41IDQ1LjQgTDMyIDQ1LjIgTDMzLjIgNDYuNiBMMzEuNSA0OC41IEwyOSA1MS41IEwyNyA1NS41IEwyNS41IDU5LjUgTDIzIDYyLjUgTDE5LjUgNjMgTDE2LjUgNjEgTDE2IDU3IFogTTMgMjggTDUgMjYgTDkgMjQuMiBMMTQgMjMuMyBMMTkgMjIgTDI1IDIwLjUgTDMxIDE5IEwzNyAxOC4yIEw0MyAxOSBMNDcgMjEgTDQ1IDIyLjYgTDQxIDIzLjYgTDM5IDI0LjYgTDM2IDI1IEwzMSAyNC44IEwyNiAyNS41IEwyMSAyNi42IEwxNiAyNyBMMTIgMjcuNSBMOCAyOSBMNCAyOS42IEwzIDI4IFogTTgyIDU1IEw4NSA1MyBMODkgNTMuNSBMOTEgNTUuNSBMODkuNiA1NS44IEw4Ny40IDU1LjkgTDg1LjggNTcgTDg3LjQgNTguMiBMODkuOCA1OC42IEw5MC41IDU5LjUgTDg4IDYxLjUgTDg0IDYxIEw4Mi4yIDU4LjUgTDgyIDU1IFogTTMyLjUgMTEuNiBMMzUgMTEuMiBMMzcuNSAxMS4zIEwzOC42IDEyLjYgTDM3LjIgMTQuNiBMMzQgMTQuNCBMMzIuMyAxMyBMMzIuNSAxMS42IFogTTc4IDM4LjcgTDgxIDM4LjIgTDg0IDM3LjQgTDg3IDM3LjQgTDg5LjUgMzggTDg5LjIgNDAuNSBMODYgNDEuMiBMODIgNDEgTDc4LjYgNDAuNCBMNzggMzguNyBaIE01NiAzNS4yIEw1OC41IDM0LjggTDYwLjYgMzUuMyBMNjAgMzYuMSBMNTcuNSAzNi41IEw1Ni4yIDM2IEw1NiAzNS4yIFogTTAgMzMgTDQgMzMuNSBMOCAzNSBMMTEgMzggTDEyLjQgNDEgTDEzLjYgNDMuNCBMMTMgNDYuNSBMMTEgNTAgTDggNTMgTDQgNTUgTDAgNTYgTDAgMzMgWiBNMTA4IDQwIEwxMTEgMzkgTDExMi41IDQxLjUgTDExMC41IDQ0IEwxMDguMiA0MyBMMTA4IDQwIFogTTExMCA1MiBMMTEyIDUxLjIgTDExMyA1NCBMMTExLjIgNTYgTDEwOS44IDU0LjUgTDExMCA1MiBaIE0xMjEgNjAgTDEyMi42IDU5LjYgTDEyMy4yIDYxLjUgTDEyMS42IDYyLjQgTDEyMSA2MCBaIE0xMDQgODYgTDExMCA4NC41IEwxMTMgODcgTDExMSA5MSBMMTA1IDkwLjUgTDEwNCA4NiBaIE0xMDAgODggTDEwNCA4OS4yIEwxMDkgOTIuNSBMMTE3IDk0LjUgTDEyNCA5NS41IEwxMzAgOTYgTDEzMCAxMDAgTDEwMCAxMDAgTDEwMCA4OCBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNkYWM4OTEiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTI4IDggTDMwIDcuOCBMMzAuNiAxMiBMMjkgMTUgTDI3LjYgMTMgTDI4IDggWiBNNjIuNSA2Ni41IEw2NCA2NiBMNjQuNiA2Ny4yIEw2My4yIDY3LjYgTDYyLjUgNjYuNSBaIE03OCA2OCBMNzkuNSA2Ny40IEw4MC4yIDY5IEw3OC44IDY5LjggTDc4IDY4IFogTTY3IDY3IEw3MCA2NiBMNzMuNSA2Ni40IEw3NS41IDY3LjggTDc0LjUgNjkuMiBMNzEuNSA2OC42IEw2OC41IDY4LjggTDY2LjYgNjguMiBMNjcgNjcgWiBNNDAgNyBMNDEuMiA3LjQgTDQyIDExIEw0MS41IDE0IEw0MC42IDEzIEw0MC44IDEwIEw0MCA3IFogTTAgNTguNSBMNCA2NCBMOCA3MiBMMTAgNzggTDE0IDgyLjUgTDE3LjYgODUuNiBMMjEgODguNSBMMjYgOTEuNSBMMzEgOTIuNSBMMzYgOTAgTDQxIDg2LjUgTDQ2IDgzIEw1MCA4MS41IEw1MyA4Mi41IEw1NC4yIDg1LjUgTDU1LjIgODcuNSBMNTYuNiA4Ny42IEw1Ny40IDg1LjUgTDU3IDgyLjUgTDU5IDgwLjggTDYzIDgyLjUgTDY3IDgyIEw3MiA4MC41IEw3OCA4MSBMODQgODMgTDkwIDg0LjUgTDk1IDg2LjUgTDEwMCA4OCBMMTAwIDEwMCBMMCAxMDAgTDAgNTguNSBaIE0wIDAgTDIwIDAgTDIxLjUgNiBMMjIgMTIgTDIwLjUgMTUuNSBMMTggMTMgTDE1IDkgTDExIDYuNSBMNSA3IEwwIDguNSBMMCAwIFogTTQ0IDM5LjggTDQ2IDM4LjggTDQ4IDM4LjIgTDUyIDM4LjQgTDU1IDM4LjYgTDU4IDM5IEw2MiAzOC42IEw2NiAzOC44IEw3MCAzOS42IEw3MyA0MC41IEw3Mi41IDQyLjUgTDY5IDQzIEw2NiA0NC41IEw2MiA0My42IEw1OCA0NC40IEw1NCA0MyBMNTEgNDIgTDQ3LjUgNDEuNSBMNDUgNDAuOCBMNDQgMzkuOCBaIE0xNiA1NyBMMTggNTMgTDIyIDUwIEwyNiA0Ny41IEwyOS41IDQ1LjQgTDMyIDQ1LjIgTDMzLjIgNDYuNiBMMzEuNSA0OC41IEwyOSA1MS41IEwyNyA1NS41IEwyNS41IDU5LjUgTDIzIDYyLjUgTDE5LjUgNjMgTDE2LjUgNjEgTDE2IDU3IFogTTMgMjggTDUgMjYgTDkgMjQuMiBMMTQgMjMuMyBMMTkgMjIgTDI1IDIwLjUgTDMxIDE5IEwzNyAxOC4yIEw0MyAxOSBMNDcgMjEgTDQ1IDIyLjYgTDQxIDIzLjYgTDM5IDI0LjYgTDM2IDI1IEwzMSAyNC44IEwyNiAyNS41IEwyMSAyNi42IEwxNiAyNyBMMTIgMjcuNSBMOCAyOSBMNCAyOS42IEwzIDI4IFogTTgyIDU1IEw4NSA1MyBMODkgNTMuNSBMOTEgNTUuNSBMODkuNiA1NS44IEw4Ny40IDU1LjkgTDg1LjggNTcgTDg3LjQgNTguMiBMODkuOCA1OC42IEw5MC41IDU5LjUgTDg4IDYxLjUgTDg0IDYxIEw4Mi4yIDU4LjUgTDgyIDU1IFogTTMyLjUgMTEuNiBMMzUgMTEuMiBMMzcuNSAxMS4zIEwzOC42IDEyLjYgTDM3LjIgMTQuNiBMMzQgMTQuNCBMMzIuMyAxMyBMMzIuNSAxMS42IFogTTc4IDM4LjcgTDgxIDM4LjIgTDg0IDM3LjQgTDg3IDM3LjQgTDg5LjUgMzggTDg5LjIgNDAuNSBMODYgNDEuMiBMODIgNDEgTDc4LjYgNDAuNCBMNzggMzguNyBaIE01NiAzNS4yIEw1OC41IDM0LjggTDYwLjYgMzUuMyBMNjAgMzYuMSBMNTcuNSAzNi41IEw1Ni4yIDM2IEw1NiAzNS4yIFogTTAgMzMgTDQgMzMuNSBMOCAzNSBMMTEgMzggTDEyLjQgNDEgTDEzLjYgNDMuNCBMMTMgNDYuNSBMMTEgNTAgTDggNTMgTDQgNTUgTDAgNTYgTDAgMzMgWiBNMTA4IDQwIEwxMTEgMzkgTDExMi41IDQxLjUgTDExMC41IDQ0IEwxMDguMiA0MyBMMTA4IDQwIFogTTExMCA1MiBMMTEyIDUxLjIgTDExMyA1NCBMMTExLjIgNTYgTDEwOS44IDU0LjUgTDExMCA1MiBaIE0xMjEgNjAgTDEyMi42IDU5LjYgTDEyMy4yIDYxLjUgTDEyMS42IDYyLjQgTDEyMSA2MCBaIE0xMDQgODYgTDExMCA4NC41IEwxMTMgODcgTDExMSA5MSBMMTA1IDkwLjUgTDEwNCA4NiBaIE0xMDAgODggTDEwNCA4OS4yIEwxMDkgOTIuNSBMMTE3IDk0LjUgTDEyNCA5NS41IEwxMzAgOTYgTDEzMCAxMDAgTDEwMCAxMDAgTDEwMCA4OCBaIiBmaWxsPSIjOWFhODZlIi8+CiAgPGNpcmNsZSBjeD0iOTMiIGN5PSIxMiIgcj0iMy4yIiBmaWxsPSJub25lIiBzdHJva2U9IiMzZjZhNzgiIHN0cm9rZS13aWR0aD0iMC4xNSIvPgogIDxwYXRoIGQ9Ik05Mi43IDExLjE3IEw5MyA4IEw5My4zIDExLjE3IFogTTkzLjM3IDExLjIgTDk0LjU2IDEwLjQ0IEw5My44IDExLjYzIFogTTkzLjgzIDExLjcgTDk3IDEyIEw5My44MyAxMi4zIFogTTkzLjggMTIuMzcgTDk0LjU2IDEzLjU2IEw5My4zNyAxMi44IFogTTkzLjMgMTIuODMgTDkzIDE2IEw5Mi43IDEyLjgzIFogTTkyLjYzIDEyLjggTDkxLjQ0IDEzLjU2IEw5Mi4yIDEyLjM3IFogTTkyLjE3IDEyLjMgTDg5IDEyIEw5Mi4xNyAxMS43IFogTTkyLjIgMTEuNjMgTDkxLjQ0IDEwLjQ0IEw5Mi42MyAxMS4yIFoiIGZpbGw9IiMzZjZhNzgiIGZpbGwtb3BhY2l0eT0iMC44NSIvPgogIDx0ZXh0IHg9IjkzIiB5PSI3LjQiIGZvbnQtZmFtaWx5PSJzZXJpZiIgZm9udC1zaXplPSIxLjgiIGZpbGw9IiMzZjZhNzgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk48L3RleHQ+CiAgPHRleHQgeD0iOTgiIHk9IjIyIiBmb250LWZhbWlseT0ic2VyaWYiIGZvbnQtc3R5bGU9Iml0YWxpYyIgZm9udC1zaXplPSIyLjYiIGZpbGw9IiMzZjZhNzgiIHRleHQtYW5jaG9yPSJlbmQiPkthcmliaWs8L3RleHQ+CiAgPHRleHQgeD0iOTgiIHk9IjI0LjYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEuMyIgZmlsbD0iIzNmNmE3OCIgdGV4dC1hbmNob3I9ImVuZCI+UGxhdHpoYWx0ZXIsIGF1cyBkZW4gS2FydGVuZGF0ZW4gZXJ6ZXVndDwvdGV4dD4KICA8L2c+Cjwvc3ZnPgo="
+  }
+}

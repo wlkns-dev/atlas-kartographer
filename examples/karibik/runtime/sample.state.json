@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "kind": "atlas-runtime-state",
+  "maps": {
+    "karibik": {
+      "objects": [
+        {
+          "id": "mission-1",
+          "type": "mission",
+          "name": "Treibgut",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [93.26198498951271, 71.91067385720089]
+          },
+          "metadata": {
+            "seed": "mission-1"
+          }
+        },
+        {
+          "id": "plan",
+          "type": "route",
+          "name": "Geplante Reise",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [31, 46],
+              [37, 41.5],
+              [46, 37.2],
+              [54, 37.4],
+              [58, 36],
+              [62, 37.4],
+              [70, 38],
+              [77, 37.6],
+              [84, 38]
+            ]
+          },
+          "interactive": false,
+          "metadata": {
+            "stops": [
+              "ort_tortuga",
+              "ort_san_juan"
+            ]
+          }
+        }
+      ],
+      "overrides": {
+        "ort_port_royal": {
+          "state": "current"
+        }
+      },
+      "layers": {}
+    }
+  }
+}

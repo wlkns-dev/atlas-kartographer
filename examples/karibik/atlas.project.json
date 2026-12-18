@@ -1,0 +1,205 @@
+{
+  "$schema": "../../schemas/project.schema.json",
+  "schemaVersion": 1,
+  "id": "karibik",
+  "name": "Karibik",
+  "description": "Referenzprojekt Seekarte nach dem Integrationsvertrag Gold & Gischt. Ortsdaten aus dem Spiel (welt18.json), Kartenbild ist ein generierter Platzhalter.",
+  "maps": [
+    {
+      "id": "karibik",
+      "file": "maps/karibik.map.json"
+    }
+  ],
+  "objectTypes": [
+    {
+      "id": "inland-town",
+      "name": "Ort im Landesinneren",
+      "geometry": [
+        "Point"
+      ],
+      "defaultLayer": "places",
+      "style": "inland-town"
+    },
+    {
+      "id": "mission",
+      "name": "Mission",
+      "geometry": [
+        "Point"
+      ],
+      "defaultLayer": "missions",
+      "style": "mission"
+    },
+    {
+      "id": "port",
+      "name": "Hafen",
+      "geometry": [
+        "Point"
+      ],
+      "defaultLayer": "places",
+      "style": "port"
+    },
+    {
+      "id": "route",
+      "name": "Route",
+      "geometry": [
+        "LineString"
+      ],
+      "defaultLayer": "routes",
+      "style": "route"
+    },
+    {
+      "id": "ship",
+      "name": "Schiff",
+      "geometry": [
+        "Point"
+      ],
+      "defaultLayer": "missions",
+      "style": "ship"
+    }
+  ],
+  "areaTypes": [
+    {
+      "id": "fog",
+      "name": "Nebel",
+      "style": "fog"
+    },
+    {
+      "id": "land",
+      "name": "Land"
+    },
+    {
+      "id": "reef",
+      "name": "Riff",
+      "style": "reef"
+    }
+  ],
+  "styles": {
+    "fog": {
+      "fill": {
+        "color": "#8e9aa6",
+        "opacity": 0.3
+      }
+    },
+    "inland-town": {
+      "marker": {
+        "shape": "square",
+        "size": 11,
+        "fill": "#6b4f2a",
+        "stroke": "#ffffff",
+        "strokeWidth": 2
+      },
+      "label": {
+        "show": "always",
+        "size": 12,
+        "color": "#1d1d1d",
+        "halo": "#f4ecd8"
+      },
+      "states": {
+        "current": {
+          "marker": {
+            "size": 15,
+            "fill": "#e0a526"
+          }
+        },
+        "hover": {
+          "marker": {
+            "stroke": "#e0a526"
+          }
+        },
+        "selected": {
+          "marker": {
+            "stroke": "#e0a526",
+            "strokeWidth": 3
+          }
+        }
+      }
+    },
+    "landweg": {
+      "line": {
+        "stroke": "#6b4f2a",
+        "width": 2,
+        "dash": [2, 3],
+        "cap": "round"
+      }
+    },
+    "mission": {
+      "marker": {
+        "shape": "pin",
+        "size": 18,
+        "fill": "#c0392b",
+        "stroke": "#ffffff",
+        "strokeWidth": 1.5
+      },
+      "label": {
+        "show": "hover",
+        "size": 12,
+        "color": "#1d1d1d",
+        "halo": "#ffffff"
+      }
+    },
+    "port": {
+      "marker": {
+        "shape": "circle",
+        "size": 12,
+        "fill": "#1f3b57",
+        "stroke": "#ffffff",
+        "strokeWidth": 2
+      },
+      "label": {
+        "show": "always",
+        "size": 12,
+        "color": "#1d1d1d",
+        "halo": "#f4ecd8"
+      },
+      "states": {
+        "current": {
+          "marker": {
+            "size": 17,
+            "fill": "#e0a526",
+            "stroke": "#1f3b57"
+          }
+        },
+        "hover": {
+          "marker": {
+            "stroke": "#e0a526"
+          }
+        },
+        "selected": {
+          "marker": {
+            "stroke": "#e0a526",
+            "strokeWidth": 3
+          }
+        }
+      }
+    },
+    "reef": {
+      "line": {
+        "stroke": "#d9534f",
+        "width": 1,
+        "dash": [3, 3]
+      },
+      "fill": {
+        "color": "#d9534f",
+        "opacity": 0.18
+      }
+    },
+    "route": {
+      "line": {
+        "stroke": "#b5651d",
+        "width": 2.5,
+        "dash": [6, 4],
+        "cap": "round",
+        "join": "round"
+      }
+    },
+    "ship": {
+      "marker": {
+        "shape": "diamond",
+        "size": 12,
+        "fill": "#2b2b2b",
+        "stroke": "#ffffff",
+        "strokeWidth": 1.5
+      }
+    }
+  }
+}

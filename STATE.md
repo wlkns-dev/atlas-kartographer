@@ -1,9 +1,9 @@
 # STATE
 
-**Stand:** 2026-12-17 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-020 abgeschlossen (Version 0.6 inhaltlich vollständig)
+**Stand:** 2026-12-18 · **Version:** 0.1.0-alpha.0 (unveröffentlicht) · **Letztes Arbeitspaket:** ATLAS-021 abgeschlossen (Version 0.7 begonnen)
 
 ## Tatsächlicher Projektstand
-Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Version 0.2 (Renderer) ist mit **Szenenaufbau** (ATLAS-008), interaktiver **MapView** (ATLAS-009) und **Browser-Build mit Offline-Demo** (ATLAS-010) inhaltlich vollständig. Version 0.3 ist mit der **Atlas-Instanz und dem Laufzeit-Overlay** (ATLAS-011) sowie **Abfragen und Platzierung** (ATLAS-012) inhaltlich vollständig. Version 0.4 hat mit den **Projektdateien** (ATLAS-013), der **PNG-Vorschau** (ATLAS-014), der **CLI** (ATLAS-015) und dem **MCP-Server** (ATLAS-016) im Tools-Paket inhaltlich vollständig. Version 0.5 ist mit **Editor-Grundgerüst** (ATLAS-017), **Editor-Werkzeugen** (ATLAS-018) und **Testmodus mit Validierungsliste** (ATLAS-019) inhaltlich vollständig. Version 0.6 ist mit **Agenten-Skill und durchgehendem Agenten-Workflow** (ATLAS-020) inhaltlich vollständig.
+Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Version 0.2 (Renderer) ist mit **Szenenaufbau** (ATLAS-008), interaktiver **MapView** (ATLAS-009) und **Browser-Build mit Offline-Demo** (ATLAS-010) inhaltlich vollständig. Version 0.3 ist mit der **Atlas-Instanz und dem Laufzeit-Overlay** (ATLAS-011) sowie **Abfragen und Platzierung** (ATLAS-012) inhaltlich vollständig. Version 0.4 hat mit den **Projektdateien** (ATLAS-013), der **PNG-Vorschau** (ATLAS-014), der **CLI** (ATLAS-015) und dem **MCP-Server** (ATLAS-016) im Tools-Paket inhaltlich vollständig. Version 0.5 ist mit **Editor-Grundgerüst** (ATLAS-017), **Editor-Werkzeugen** (ATLAS-018) und **Testmodus mit Validierungsliste** (ATLAS-019) inhaltlich vollständig. Version 0.6 ist mit **Agenten-Skill und durchgehendem Agenten-Workflow** (ATLAS-020) inhaltlich vollständig. Version 0.7 hat mit der **Karibik-Referenz** (ATLAS-021) begonnen, das Kartenbild ist bis zur Lieferung der Referenzbilder ein Platzhalter.
 
 | Bereich | Stand |
 |---|---|
@@ -28,7 +28,8 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 | Editor-Werkzeuge | ✅ ATLAS-018 |
 | Editor-Testmodus | ✅ ATLAS-019 |
 | Agenten-Skill & Workflow | ✅ ATLAS-020 |
-| Karibik-Referenz | ⏳ ATLAS-021 (nächster Schritt, braucht Referenzbilder) |
+| Karibik-Referenz | ✅ ATLAS-021 (Kartenbild: Platzhalter) |
+| Port-Royal-Stadtansicht | ⏳ ATLAS-022 (nächster Schritt) |
 
 ## Abgeschlossen
 - **ATLAS-001**: Brief, Analyse Gold & Gischt, ADR-0001 bis ADR-0012 (angenommen), API-, MCP- und CLI-Entwürfe, Datenmodell, Koordinatenkonzept, Schemas, neutrales Beispiel, Integrationsvertrag (freigegeben), Roadmap, Teststrategie, Quality Gates, Risiken
@@ -155,13 +156,20 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
   - Der Skill ist die einzige Quelle von `atlas://guide` (generiert, Test gegen Abweichung und fehlende Tools)
   - `scripts/agent-workflow.mjs`: Brief §19 Schritt 1–11 über einen echten MCP-Client gegen den gebauten `atlas-mcp`, inklusive Fehlversuchen (unbekannter Typ, ungültige Position, Objekt außerhalb) und Korrektur; erzeugt `docs/mcp/TRANSCRIPT.md` und zwei Vorschaubilder, `npm run smoke` prüft die Aktualität
   - Fehlerbehebung im MCP-Server: kein absoluter Pfad in der Meldung „kein Projekt“
+- **ATLAS-021** (`examples/karibik`):
+  - Zwölf Orte aus `welt18.json` (nur gelesen): Spiel-ID = Objekt-ID, Koordinaten 0–100 unverändert, `metadata.slot`/`gebiet`; Spanish Town als `inland-town`, sonst `port`
+  - Landflächen neu gezeichnet (Landpfad des Spiels als Vorlage), so dass Häfen an Küsten liegen; dazu Riffe, Nebelbank, Landweg Port Royal – Spanish Town
+  - Laufzeitstand: aktueller Ort, geplante Reise (auf See), Missionsmarker aus `positions.random` mit Startwert
+  - Erweiterung `inseln-ost` als Operations-Batch: Karte wächst auf 130 Breite, keine Ortskoordinate ändert sich
+  - Platzhalter-Seekarte aus den Landflächen generiert, Bundle mit eingebettetem Bild, `validate --strict` im Smoke-Test
+  - Nicht enthalten: Stadtansicht und `links` zu Stadtkarten (ATLAS-022), Integrations-HTML (ATLAS-023)
 
 ## Offene Aufgaben
 - OD-03 Lizenz (Projektinhaber). Bis dahin keine LICENSE-Datei und keine Veröffentlichung auf npm
 - OD-05 Wer baut den Adapter in Gold & Gischt (für v0.8)
-- Referenzbilder liefern (`references/README.md`), spätestens für v0.7
+- Referenzbilder liefern (`references/README.md`). Die Karibik-Referenz nutzt bis dahin einen Platzhalter; ATLAS-022 (Stadtansicht) braucht `port-royal.webp` optional
 - Freigabe der Versionen 0.1 bis 0.4: Ein Release (Versionsnummer, Tag, Branch `main`, OD-07) ist Sache des Projektinhabers
-- Arbeitspakete ATLAS-021 ff.
+- Arbeitspakete ATLAS-022 ff.
 - Freigabe von Version 0.5 (Editor) und 0.6 (Agenten) durch den Projektinhaber
 - Objekttypen und Marker-Stile im Editor konfigurieren (Brief §15) ist noch offen; bisher nur über JSON, CLI oder MCP
 
@@ -170,20 +178,21 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 - Der Pfad „Dokument wurde migriert“ (`migratedFrom`) in `readDocument` ist erst mit Schema-Version 2 testbar. Der Migrationsmechanismus selbst ist mit eingeschleusten Schritten getestet.
 - `ATLAS_OBJECT_OVERLAP` (Info-Diagnose) ist dokumentiert, aber bewusst noch nicht umgesetzt.
 - resvg stellt WebP-Bilder nicht dar (Vorschau zeigt Platzhalter und warnt; im Browser-Renderer und in der MapView funktioniert WebP).
-- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 020) und noch nicht nach `develop` gemergt.
+- Der Branch `main` existiert noch nicht (OD-07). Die Feature-Branches sind gestapelt (001 → … → 021) und noch nicht nach `develop` gemergt.
 
 ## Architekturentscheidungen
 ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (TypeScript-Version), ADR-0009 (ID-Bereich pro Karte, generierte Schemas, keine Rundung).
 
-## Testergebnisse (2026-12-17, `npm run ci`, nach ATLAS-020)
+## Testergebnisse (2026-12-18, `npm run ci`, nach ATLAS-021)
 - Format, Lint, Typecheck (inkl. DOM-frei), Schema-Prüfung und Build: ✅
-- Vitest: 631 Tests ✅ (davon 27 mit Chromium), darunter:
+- Vitest: 642 Tests ✅ (davon 27 mit Chromium), darunter:
   - Eigenschaftstests der Koordinaten (feste Seeds)
   - Vertragstest Core ⇔ Ajv: Beispiele, Negativfälle, 600 Mutationen, Operations-Batches, keine Abweichung
   - Generierte Schemas entsprechen den eingecheckten
   - Undo-Rundreise für jede Operationsart (gleiche Revision)
   - Zufall gegen unabhängige Referenzwerte, `selfTest()` vollständig grün
   - Beispielbilder und Bundle aktuell, Bundle-Rundreise verlustfrei
+  - Karibik: Spieldaten, Küstenlage, Route auf See, Missionsmarker reproduzierbar und nicht an Land, Erweiterung ohne Koordinatenänderung
   - Szene: Golden-SVGs, Wohlgeformtheit, Stil-, Ebenen-, Kamera- und Platzierungsregeln
   - MapView in Chromium: Hover, Klick, Ziehen, Rad, Pinch, Tastatur, API, Größenänderung
   - Browser-Build: Budget, Einbettbarkeit, globales `Atlas`; eigenständige Demo im Browser
@@ -198,4 +207,4 @@ ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (T
 - Schwellen (aktiv): `core/geometry` 95 %, `core/coords` 95 %, `core/model` 90 % (ist 91,9 % Branches), `ops` 90 % (ist 92,3 % Branches), `renderer/scene` 90 % (ist über 90 % Branches), `renderer/view` 90 % (ist 100 %), `runtime` 90 % (ist 95,6 % Branches in `atlas.ts`, 97,6 % in `query.ts`), `tools/project` 90 %, `tools/preview` 90 % (ist 94,7 % Branches), `tools/cli` 80 % Branches / 90 % Zeilen (ist 83,4 % / 96 % in `commands.ts`), `tools/mcp` 85 % Branches / 90 % Zeilen (ist 91,1 % / 97,1 %), `editor/src` 90 % (ohne `ui/`, das in Chromium läuft)
 
 ## Nächster empfohlener Schritt
-**ATLAS-021 Karibik-Referenz** (Version 0.7): Projekt `examples/karibik` mit Seekarte, 12 Orten, Gebieten, Routenbeispiel und Missionsmarker. Dafür werden die Referenzbilder gebraucht (`references/README.md`). Davor bitte die offenen Freigaben prüfen (Releases 0.1 bis 0.6, Lizenz).
+**ATLAS-022 Port-Royal-Stadtansicht** (Version 0.7): Stadtkarte `stadt-port-royal` (Raum 0,0,1200,360) mit Gebäuden (Spiel-IDs), Verknüpfung vom Ort auf der Weltkarte. Ohne `port-royal.webp` wieder mit erzeugtem Platzhalterbild. Davor bitte die offenen Freigaben prüfen (Releases 0.1 bis 0.6, Lizenz).

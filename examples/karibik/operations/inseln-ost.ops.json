@@ -1,0 +1,262 @@
+{
+  "$schema": "../../../schemas/operations.schema.json",
+  "operations": [
+    {
+      "op": "region.create",
+      "map": "karibik",
+      "value": {
+        "id": "inseln-ost",
+        "name": "Inseln über dem Winde (Erweiterung)",
+        "bounds": {
+          "x": 100,
+          "y": 30,
+          "width": 30,
+          "height": 70
+        },
+        "background": {
+          "asset": "assets/inseln-ost.svg",
+          "width": 480,
+          "height": 1120,
+          "placement": {
+            "type": "rect",
+            "bounds": {
+              "x": 100,
+              "y": 30,
+              "width": 30,
+              "height": 70
+            }
+          }
+        }
+      },
+      "extendBounds": true
+    },
+    {
+      "op": "area.create",
+      "map": "karibik",
+      "value": {
+        "id": "land-guadeloupe",
+        "type": "land",
+        "name": "Guadeloupe",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                108,
+                40
+              ],
+              [
+                111,
+                39
+              ],
+              [
+                112.5,
+                41.5
+              ],
+              [
+                110.5,
+                44
+              ],
+              [
+                108.2,
+                43
+              ],
+              [
+                108,
+                40
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "op": "area.create",
+      "map": "karibik",
+      "value": {
+        "id": "land-martinique",
+        "type": "land",
+        "name": "Martinique",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                110,
+                52
+              ],
+              [
+                112,
+                51.2
+              ],
+              [
+                113,
+                54
+              ],
+              [
+                111.2,
+                56
+              ],
+              [
+                109.8,
+                54.5
+              ],
+              [
+                110,
+                52
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "op": "area.create",
+      "map": "karibik",
+      "value": {
+        "id": "land-barbados",
+        "type": "land",
+        "name": "Barbados",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                121,
+                60
+              ],
+              [
+                122.6,
+                59.6
+              ],
+              [
+                123.2,
+                61.5
+              ],
+              [
+                121.6,
+                62.4
+              ],
+              [
+                121,
+                60
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "op": "area.create",
+      "map": "karibik",
+      "value": {
+        "id": "land-trinidad",
+        "type": "land",
+        "name": "Trinidad",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                104,
+                86
+              ],
+              [
+                110,
+                84.5
+              ],
+              [
+                113,
+                87
+              ],
+              [
+                111,
+                91
+              ],
+              [
+                105,
+                90.5
+              ],
+              [
+                104,
+                86
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "op": "area.create",
+      "map": "karibik",
+      "value": {
+        "id": "land-festland-ost",
+        "type": "land",
+        "name": "Festland (Ost)",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                100,
+                88
+              ],
+              [
+                104,
+                89.2
+              ],
+              [
+                109,
+                92.5
+              ],
+              [
+                117,
+                94.5
+              ],
+              [
+                124,
+                95.5
+              ],
+              [
+                130,
+                96
+              ],
+              [
+                130,
+                100
+              ],
+              [
+                100,
+                100
+              ],
+              [
+                100,
+                88
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "op": "object.create",
+      "map": "karibik",
+      "value": {
+        "id": "ort_bridgetown",
+        "type": "port",
+        "name": "Bridgetown",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            121.4,
+            61.6
+          ]
+        },
+        "region": "inseln-ost",
+        "metadata": {
+          "beispiel": "Erweiterung"
+        }
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import { generateExampleAssets } from "./lib/example-assets.mjs";
 import { exampleBundleText, loadExampleState } from "./lib/example-bundle.mjs";
 import { renderDemo } from "./lib/demo.mjs";
 import { guideModule } from "./lib/agent-guide.mjs";
+import { generateKaribikAssets } from "./lib/karibik-assets.mjs";
 import {
   generateJsonSchemas,
   generateOperationsSchema,
@@ -71,6 +72,15 @@ for (const [path, bytes] of Object.entries(generateExampleAssets(loadExampleStat
   writeIfChanged(join(example, path), bytes);
 }
 writeIfChanged(join(example, "exports", "neutral-archipelago.bundle.json"), exampleBundleText(example, atlas));
+// Karibik reference (ATLAS-021): placeholder charts from the land areas, bundle with embedded images.
+const karibik = join(root, "examples", "karibik");
+{
+  const ops = JSON.parse(readFileSync(join(karibik, "operations", "inseln-ost.ops.json"), "utf8")).operations;
+  for (const [path, bytes] of Object.entries(generateKaribikAssets(loadExampleState(karibik), ops, atlas))) {
+    writeIfChanged(join(karibik, path), bytes);
+  }
+  writeIfChanged(join(karibik, "exports", "karibik.bundle.json"), exampleBundleText(karibik, atlas));
+}
 // Template for `atlas project init --template neutral` (tools package) and the editor example, without $schema.
 {
   const bundle = JSON.parse(readFileSync(join(example, "exports", "neutral-archipelago.bundle.json"), "utf8"));

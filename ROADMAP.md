@@ -40,7 +40,7 @@ Diese Reihenfolge ersetzt die des Briefs (§24 erlaubt die begründete Anpassung
 | ATLAS-018 ✅ | 0.5 | Editor-Werkzeuge | Auswahl, Verschieben, Marker, Linie, Polygon/Gebiet, Eigenschaften, Undo/Redo, Suche/Filter, Ebenen, Regionen, Bildimport | 017 |
 | ATLAS-019 ✅ | 0.5 | Editor-Testmodus & Validierung | isoliertes Overlay, Zufallspositionen, Bedingungen sichtbar, Validierungsliste | 018, 012 |
 | ATLAS-020 ✅ | 0.6 | Agenten-Skill & Workflow | `docs/mcp/SKILL.md`, E2E-Agentenworkflow, Beispieltranskript | 016 |
-| ATLAS-021 | 0.7 | Karibik-Referenz | Projekt `examples/karibik` mit Seekarte, 12 Orten, Gebieten, Routenbeispiel, Missionsmarker | 010, 012, Referenzbilder |
+| ATLAS-021 ✅ | 0.7 | Karibik-Referenz | Projekt `examples/karibik` mit Seekarte, 12 Orten, Gebieten, Routenbeispiel, Missionsmarker | 010, 012, Referenzbilder |
 | ATLAS-022 | 0.7 | Port-Royal-Stadtansicht | Stadtkarte mit Gebäuden, Verknüpfung zur Weltkarte | 021 |
 | ATLAS-023 | 0.7 | Integrationsbeispiel | eigenständige Offline-HTML, die den Adapter-Ansatz zeigt (ohne G&G-Repo zu ändern) | 021, 022 |
 | ATLAS-024 | 0.8 | Integrationsauswertung | Feedback aus realem Einbau, Korrekturen | Einbau im Spiel |

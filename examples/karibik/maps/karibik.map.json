@@ -1,0 +1,685 @@
+{
+  "$schema": "../../../schemas/map.schema.json",
+  "schemaVersion": 1,
+  "id": "karibik",
+  "name": "Karibische See",
+  "description": "Weltkarte im Spielraum 0–100 (Integrationsvertrag §3). Die Ortskoordinaten sind die Spielkoordinaten und dürfen sich nicht ändern.",
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 100,
+    "height": 100
+  },
+  "regions": [
+    {
+      "id": "karibik-main",
+      "name": "Karibik",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 100,
+        "height": 100
+      },
+      "background": {
+        "asset": "assets/seekarte.svg",
+        "width": 1600,
+        "height": 1600,
+        "placement": {
+          "type": "rect",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 100,
+            "height": 100
+          }
+        }
+      }
+    }
+  ],
+  "layers": [
+    {
+      "id": "areas",
+      "name": "Gebiete",
+      "order": 0,
+      "visible": true
+    },
+    {
+      "id": "routes",
+      "name": "Routen",
+      "order": 1,
+      "visible": true
+    },
+    {
+      "id": "places",
+      "name": "Orte",
+      "order": 2,
+      "visible": true
+    },
+    {
+      "id": "missions",
+      "name": "Missionen",
+      "order": 3,
+      "visible": true
+    }
+  ],
+  "objects": [
+    {
+      "id": "ort_cala_azul",
+      "type": "port",
+      "name": "Cala Azul",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [13, 43]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_cala_azul",
+        "gebiet": "Fischerdorf",
+        "slot": 10
+      }
+    },
+    {
+      "id": "ort_havanna",
+      "type": "port",
+      "name": "Havanna",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [14, 24]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_havanna",
+        "gebiet": "Kuba",
+        "slot": 2
+      }
+    },
+    {
+      "id": "ort_maracaibo",
+      "type": "port",
+      "name": "Maracaibo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [56, 86]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_maracaibo",
+        "gebiet": "Venezuela",
+        "slot": 6
+      }
+    },
+    {
+      "id": "ort_nassau",
+      "type": "port",
+      "name": "Nassau",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [35, 12]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_nassau",
+        "gebiet": "Bahamas",
+        "slot": 4
+      }
+    },
+    {
+      "id": "ort_nebelschlucht",
+      "type": "port",
+      "name": "Nebelschlucht",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [87, 57]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_nebelschlucht",
+        "gebiet": "Versteckte Bucht",
+        "slot": 11
+      }
+    },
+    {
+      "id": "ort_port_royal",
+      "type": "port",
+      "name": "Port Royal",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [31, 46]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_port_royal",
+        "gebiet": "Jamaika",
+        "slot": 0
+      }
+    },
+    {
+      "id": "ort_portobelo",
+      "type": "port",
+      "name": "Portobelo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [17, 85]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_portobelo",
+        "gebiet": "Panama",
+        "slot": 8
+      }
+    },
+    {
+      "id": "ort_san_juan",
+      "type": "port",
+      "name": "San Juan",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [84, 38]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_san_juan",
+        "gebiet": "Puerto Rico",
+        "slot": 5
+      }
+    },
+    {
+      "id": "ort_santiago",
+      "type": "port",
+      "name": "Santiago de Cuba",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [39, 24]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_santiago",
+        "gebiet": "Kuba",
+        "slot": 7
+      }
+    },
+    {
+      "id": "ort_spanish_town",
+      "type": "inland-town",
+      "name": "Spanish Town",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [22, 59]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_spanish_town",
+        "gebiet": "Jamaika",
+        "slot": 1
+      }
+    },
+    {
+      "id": "ort_tortuga",
+      "type": "port",
+      "name": "Tortuga",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [58, 36]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_tortuga",
+        "gebiet": "Hispaniola",
+        "slot": 3
+      }
+    },
+    {
+      "id": "ort_willemstad",
+      "type": "port",
+      "name": "Willemstad",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [71, 68]
+      },
+      "region": "karibik-main",
+      "metadata": {
+        "gameId": "ort_willemstad",
+        "gebiet": "Curaçao",
+        "slot": 9
+      }
+    },
+    {
+      "id": "route-landweg-port-royal",
+      "type": "route",
+      "name": "Landweg Port Royal – Spanish Town",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [31, 46],
+          [28.5, 50],
+          [25, 54.5],
+          [22, 59]
+        ]
+      },
+      "style": "landweg",
+      "interactive": false,
+      "metadata": {
+        "art": "land"
+      }
+    }
+  ],
+  "areas": [
+    {
+      "id": "land-andros",
+      "type": "land",
+      "name": "Andros",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [28, 8],
+            [30, 7.8],
+            [30.6, 12],
+            [29, 15],
+            [27.6, 13],
+            [28, 8]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-aruba",
+      "type": "land",
+      "name": "Aruba",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [62.5, 66.5],
+            [64, 66],
+            [64.6, 67.2],
+            [63.2, 67.6],
+            [62.5, 66.5]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-bonaire",
+      "type": "land",
+      "name": "Bonaire",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [78, 68],
+            [79.5, 67.4],
+            [80.2, 69],
+            [78.8, 69.8],
+            [78, 68]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-curacao",
+      "type": "land",
+      "name": "Curaçao",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [67, 67],
+            [70, 66],
+            [73.5, 66.4],
+            [75.5, 67.8],
+            [74.5, 69.2],
+            [71.5, 68.6],
+            [68.5, 68.8],
+            [66.6, 68.2],
+            [67, 67]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-eleuthera",
+      "type": "land",
+      "name": "Eleuthera",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [40, 7],
+            [41.2, 7.4],
+            [42, 11],
+            [41.5, 14],
+            [40.6, 13],
+            [40.8, 10],
+            [40, 7]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-festland",
+      "type": "land",
+      "name": "Festland",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [0, 58.5],
+            [4, 64],
+            [8, 72],
+            [10, 78],
+            [14, 82.5],
+            [17.6, 85.6],
+            [21, 88.5],
+            [26, 91.5],
+            [31, 92.5],
+            [36, 90],
+            [41, 86.5],
+            [46, 83],
+            [50, 81.5],
+            [53, 82.5],
+            [54.2, 85.5],
+            [55.2, 87.5],
+            [56.6, 87.6],
+            [57.4, 85.5],
+            [57, 82.5],
+            [59, 80.8],
+            [63, 82.5],
+            [67, 82],
+            [72, 80.5],
+            [78, 81],
+            [84, 83],
+            [90, 84.5],
+            [95, 86.5],
+            [100, 88],
+            [100, 100],
+            [0, 100],
+            [0, 58.5]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-florida",
+      "type": "land",
+      "name": "Florida",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [0, 0],
+            [20, 0],
+            [21.5, 6],
+            [22, 12],
+            [20.5, 15.5],
+            [18, 13],
+            [15, 9],
+            [11, 6.5],
+            [5, 7],
+            [0, 8.5],
+            [0, 0]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-hispaniola",
+      "type": "land",
+      "name": "Hispaniola",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [44, 39.8],
+            [46, 38.8],
+            [48, 38.2],
+            [52, 38.4],
+            [55, 38.6],
+            [58, 39],
+            [62, 38.6],
+            [66, 38.8],
+            [70, 39.6],
+            [73, 40.5],
+            [72.5, 42.5],
+            [69, 43],
+            [66, 44.5],
+            [62, 43.6],
+            [58, 44.4],
+            [54, 43],
+            [51, 42],
+            [47.5, 41.5],
+            [45, 40.8],
+            [44, 39.8]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-jamaika",
+      "type": "land",
+      "name": "Jamaika",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [16, 57],
+            [18, 53],
+            [22, 50],
+            [26, 47.5],
+            [29.5, 45.4],
+            [32, 45.2],
+            [33.2, 46.6],
+            [31.5, 48.5],
+            [29, 51.5],
+            [27, 55.5],
+            [25.5, 59.5],
+            [23, 62.5],
+            [19.5, 63],
+            [16.5, 61],
+            [16, 57]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-kuba",
+      "type": "land",
+      "name": "Kuba",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [3, 28],
+            [5, 26],
+            [9, 24.2],
+            [14, 23.3],
+            [19, 22],
+            [25, 20.5],
+            [31, 19],
+            [37, 18.2],
+            [43, 19],
+            [47, 21],
+            [45, 22.6],
+            [41, 23.6],
+            [39, 24.6],
+            [36, 25],
+            [31, 24.8],
+            [26, 25.5],
+            [21, 26.6],
+            [16, 27],
+            [12, 27.5],
+            [8, 29],
+            [4, 29.6],
+            [3, 28]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-nebelinsel",
+      "type": "land",
+      "name": "Nebelinsel",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [82, 55],
+            [85, 53],
+            [89, 53.5],
+            [91, 55.5],
+            [89.6, 55.8],
+            [87.4, 55.9],
+            [85.8, 57],
+            [87.4, 58.2],
+            [89.8, 58.6],
+            [90.5, 59.5],
+            [88, 61.5],
+            [84, 61],
+            [82.2, 58.5],
+            [82, 55]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-new-providence",
+      "type": "land",
+      "name": "New Providence",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [32.5, 11.6],
+            [35, 11.2],
+            [37.5, 11.3],
+            [38.6, 12.6],
+            [37.2, 14.6],
+            [34, 14.4],
+            [32.3, 13],
+            [32.5, 11.6]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-puerto-rico",
+      "type": "land",
+      "name": "Puerto Rico",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [78, 38.7],
+            [81, 38.2],
+            [84, 37.4],
+            [87, 37.4],
+            [89.5, 38],
+            [89.2, 40.5],
+            [86, 41.2],
+            [82, 41],
+            [78.6, 40.4],
+            [78, 38.7]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-tortuga",
+      "type": "land",
+      "name": "Tortuga",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [56, 35.2],
+            [58.5, 34.8],
+            [60.6, 35.3],
+            [60, 36.1],
+            [57.5, 36.5],
+            [56.2, 36],
+            [56, 35.2]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "land-yucatan",
+      "type": "land",
+      "name": "Yucatán",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [0, 33],
+            [4, 33.5],
+            [8, 35],
+            [11, 38],
+            [12.4, 41],
+            [13.6, 43.4],
+            [13, 46.5],
+            [11, 50],
+            [8, 53],
+            [4, 55],
+            [0, 56],
+            [0, 33]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "nebel-nebelinsel",
+      "type": "fog",
+      "name": "Nebelbank",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [78, 51],
+            [86, 49],
+            [94, 52],
+            [95, 60],
+            [90, 65],
+            [81, 64],
+            [77, 58],
+            [78, 51]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "riff-serranilla",
+      "type": "reef",
+      "name": "Serranilla-Riff",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [34, 58],
+            [39, 56.5],
+            [42, 59],
+            [38, 62],
+            [34.5, 61],
+            [34, 58]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "riff-turks",
+      "type": "reef",
+      "name": "Turks-Riffe",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [64, 25],
+            [69, 24],
+            [71, 27],
+            [66, 28.5],
+            [64, 25]
+          ]
+        ]
+      }
+    }
+  ]
+}
