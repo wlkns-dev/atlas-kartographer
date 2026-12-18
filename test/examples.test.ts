@@ -11,6 +11,7 @@ import { generateExampleAssets } from "../scripts/lib/example-assets.mjs";
 import { exampleBundleText, loadExampleState } from "../scripts/lib/example-bundle.mjs";
 import { renderDemo } from "../scripts/lib/demo.mjs";
 import { extendedState, generateKaribikAssets } from "../scripts/lib/karibik-assets.mjs";
+import { readAdapter, readKaribikBundle, renderIntegration } from "../scripts/lib/integration.mjs";
 
 const dir = fileURLToPath(new URL("../examples/neutral-archipelago/", import.meta.url));
 
@@ -241,5 +242,18 @@ describe("karibik: stadt-port-royal", () => {
       .map("stadt-port-royal")
       .objects.query({ within: { circle: { center: tavern.geometry.coordinates as atlas.Vec2, radius: 1 } } });
     expect(hits.map((o) => o.metadata?.["gameId"])).toEqual(["tav_0001"]);
+  });
+});
+
+describe("integration example (ATLAS-023)", () => {
+  it("the committed page is up to date (run `npm run schemas`)", () => {
+    const expected = renderIntegration({
+      atlas: { src: "../../packages/atlas/dist/atlas.iife.min.js" },
+      adapter: readAdapter(),
+      bundle: readKaribikBundle(),
+    });
+    const file = fileURLToPath(new URL("../examples/integration/index.html", import.meta.url));
+    expect(readFileSync(file, "utf8")).toBe(expected);
+    expect(() => renderIntegration({ atlas: { src: "x" }, adapter: "</script>", bundle: "{}" })).toThrow(/script/);
   });
 });

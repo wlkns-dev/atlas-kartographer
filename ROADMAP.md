@@ -42,8 +42,9 @@ Diese Reihenfolge ersetzt die des Briefs (§24 erlaubt die begründete Anpassung
 | ATLAS-020 ✅ | 0.6 | Agenten-Skill & Workflow | `docs/mcp/SKILL.md`, E2E-Agentenworkflow, Beispieltranskript | 016 |
 | ATLAS-021 ✅ | 0.7 | Karibik-Referenz | Projekt `examples/karibik` mit Seekarte, 12 Orten, Gebieten, Routenbeispiel, Missionsmarker | 010, 012, Referenzbilder |
 | ATLAS-022 ✅ | 0.7 | Port-Royal-Stadtansicht | Stadtkarte mit Gebäuden, Verknüpfung zur Weltkarte | 021 |
-| ATLAS-023 | 0.7 | Integrationsbeispiel | eigenständige Offline-HTML, die den Adapter-Ansatz zeigt (ohne G&G-Repo zu ändern) | 021, 022 |
+| ATLAS-023 ✅ | 0.7 | Integrationsbeispiel | eigenständige Offline-HTML, die den Adapter-Ansatz zeigt (ohne G&G-Repo zu ändern) | 021, 022 |
 | ATLAS-027 | 0.7 | Steuerbild-Export | Landmaske und Linienbild je Karte oder Region als Vorlage für Bildgeneratoren (z. B. ControlNet): frei wählbare Pixelgröße und Seitenverhältnis, ohne Beschriftung und Marker, wählbare Gebietstypen; CLI, MCP und API (Anforderung des Projektinhabers, 2026-12-18) | 014, 021 |
+| ATLAS-028 | 0.7 | Dokumentation für Mensch und KI | Was Atlas kann (Überblick, Fähigkeiten, Grenzen), Einbindung der Bibliothek (Browser, Node, Spiele), CLI, Editor, MCP-Server und dessen Einbindung in Claude Code, Claude Desktop, Codex, Cursor, VS Code und weitere Clients; Einstieg für KI-Agenten (`llms.txt`, Skill); Beispiele geprüft (Anforderung des Projektinhabers, 2026-12-18) | 020, 023 |
 | ATLAS-024 | 0.8 | Integrationsauswertung | Feedback aus realem Einbau, Korrekturen | Einbau im Spiel |
 | ATLAS-025 | 0.9 | Konsolidierung | API-Report, Performance, Doku-Vollständigkeit, englische Verträge | alle |
 | ATLAS-026 | 1.0 | Release | Abnahmematrix §27 | 025 |

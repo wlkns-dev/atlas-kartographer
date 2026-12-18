@@ -15,6 +15,7 @@ import { exampleBundleText, loadExampleState } from "./lib/example-bundle.mjs";
 import { renderDemo } from "./lib/demo.mjs";
 import { guideModule } from "./lib/agent-guide.mjs";
 import { generateKaribikAssets } from "./lib/karibik-assets.mjs";
+import { readAdapter, readKaribikBundle, renderIntegration } from "./lib/integration.mjs";
 import {
   generateJsonSchemas,
   generateOperationsSchema,
@@ -81,6 +82,15 @@ const karibik = join(root, "examples", "karibik");
   }
   writeIfChanged(join(karibik, "exports", "karibik.bundle.json"), exampleBundleText(karibik, atlas));
 }
+// Integration example for Gold & Gischt (ATLAS-023), referencing the browser build.
+writeIfChanged(
+  join(root, "examples", "integration", "index.html"),
+  renderIntegration({
+    atlas: { src: "../../packages/atlas/dist/atlas.iife.min.js" },
+    adapter: readAdapter(),
+    bundle: readKaribikBundle(),
+  }),
+);
 // Template for `atlas project init --template neutral` (tools package) and the editor example, without $schema.
 {
   const bundle = JSON.parse(readFileSync(join(example, "exports", "neutral-archipelago.bundle.json"), "utf8"));

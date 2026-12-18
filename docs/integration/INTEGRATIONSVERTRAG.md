@@ -44,26 +44,39 @@ code = code.replace('ATLASDATEN', P('../daten/karibik.bundle.json').read_text())
 
 ## 4. Laufzeit-API, die das Spiel nutzt
 
-```js
-const atlas = Atlas.createAtlas({ random: pcgAdapter, logger: null });
-atlas.loadBundle(ATLASDATEN);
-const view = Atlas.renderer.createMapView(el, atlas, { map: 'karibik', style: ggStyle });
+Nachtrag ATLAS-023 (2026-12-18): Die Skizze war vor der Umsetzung entstanden und ist an die tatsächliche API angepasst. Eine lauffähige Fassung ist der Adapter `examples/integration/adapter.js` (Vorlage für das Spiel-Team, siehe `examples/integration/README.md`).
 
+```js
+const read = Atlas.readBundle(ATLASDATEN);                       // Karten und eingebettete Bilder
+const atlas = Atlas.createAtlas({ random: pcgAdapter, logger: null });
+atlas.loadProject(read.state.project, read.state.maps);
+const view = Atlas.renderer.createMapView(el, atlas.state(), {
+  map: 'karibik', theme: ggTheme, assets: (path) => read.assets[path] });
+Atlas.renderer.connectAtlas(view, atlas);                         // Ansicht folgt jeder Änderung
+
+const world = atlas.map('karibik');
 // aktueller Ort
-atlas.map('karibik').objects.setState(placeId(s.p), 'current');
+world.objects.setState(placeId(s.p), 'current');
 // geplante Reise (heute: Polyline) – dynamisch, wird bei jeder Planänderung ersetzt
-atlas.map('karibik').objects.upsert({ id: 'plan', type: 'route',
+world.objects.upsert({ id: 'plan', type: 'route', name: 'Geplante Reise',
   geometry: { type: 'LineString', coordinates: [s.p, ...s.plan].map(i => xy(i)) } });
 // Missionsmarker an zufälliger Stelle auf See
-const pos = atlas.map('karibik').positions.random({ notInAreaTypes: ['land'],
+const r = world.positions.random({ notInAreaTypes: ['land', 'reef'],
   minDistanceToObjects: { distance: 4, types: ['port'] } });
-// Ereignis → Spielaktion
-view.on('activate', e => { if (e.object.type === 'port') planTrip(e.object.metadata.slot); });
+if (r.ok) world.objects.upsert({ id: 'mission-1', type: 'mission', name: 'Mission',
+  geometry: { type: 'Point', coordinates: r.position } });
+// Ereignis → Spielaktion (das Ereignis trägt die Objekt-ID)
+view.on('activate', e => {
+  const o = world.objects.get(e.id);
+  if (o?.type === 'port' || o?.type === 'inland-town') planTrip(o.metadata.slot);
+});
+// Stadtansicht: Verknüpfung `detail` am Ort
+view.setMap('stadt-port-royal');
 // Spielstand
 s.atlas = atlas.runtime.snapshot();   // laden: atlas.runtime.restore(s.atlas)
 ```
 
-Ereignisnamen: `hover`, `focus`, `select` (Auswahl ändert sich), `activate` (Klick, Tap, Enter/Leertaste), `camera` (Zoom oder Verschiebung). Jedes Ereignis trägt das Objekt (zusammengeführte Sicht), Welt- und Bildschirmposition und das Originalereignis.
+Ereignisnamen der Ansicht: `hover`, `focus`, `select` (Auswahl ändert sich), `activate` (Klick, Tap, Enter/Leertaste) mit `{ id, via }`, `camera` (Zoom oder Verschiebung) mit der Kamera. Das Objekt selbst liefert `atlas.map(id).objects.get(e.id)` (zusammengeführte Sicht aus Definition und Laufzeit).
 
 ## 5. Kompatibilitätszusagen
 

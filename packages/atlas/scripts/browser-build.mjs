@@ -80,6 +80,12 @@ async function main() {
   const demoFile = join(pkgDir, "dist", "demo", "neutral-archipelago.html");
   mkdirSync(dirname(demoFile), { recursive: true });
   writeFileSync(demoFile, demo);
+  // Self-contained integration example for Gold & Gischt (ATLAS-023).
+  const { renderIntegration, readAdapter, readKaribikBundle } = await import("../../../scripts/lib/integration.mjs");
+  writeFileSync(
+    join(pkgDir, "dist", "demo", "karibik-integration.html"),
+    renderIntegration({ atlas: { inline: min }, adapter: readAdapter(), bundle: readKaribikBundle() }),
+  );
 
   const gz = manifest.files["atlas.iife.min.js"].gzip;
   const kb = (n) => `${(n / 1024).toFixed(1)} KB`;

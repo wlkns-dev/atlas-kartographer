@@ -351,3 +351,89 @@ describe("offline demo (self-contained, library inlined)", () => {
     expect(errors).toEqual([]);
   }, 60_000);
 });
+
+describe("integration example Gold & Gischt (adapter template, ATLAS-023)", () => {
+  it("plans trips by clicking places, places missions at sea, opens the town and saves/loads", async () => {
+    const { bundleBrowser } = await import("../scripts/browser-build.mjs");
+    const { renderIntegration, readAdapter, readKaribikBundle } = await import("../../../scripts/lib/integration.mjs");
+    const { min } = await bundleBrowser();
+    const html = renderIntegration({ atlas: { inline: min }, adapter: readAdapter(), bundle: readKaribikBundle() });
+    const errors: string[] = [];
+    const requests: string[] = [];
+    const p = page as Page & { on(e: string, fn: (x: { message: string; url(): string }) => void): void };
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("request", (r) => requests.push(r.url()));
+    const clickObject = async (id: string) => {
+      const c = await page.evaluate((oid) => {
+        const r = document.querySelector(`[data-atlas-id="${oid}"]`)!.getBoundingClientRect();
+        return [r.x + r.width / 2, r.y + r.height / 2] as const;
+      }, id);
+      await page.mouse.click(c[0], c[1]);
+    };
+    type Demo = {
+      map: {
+        atlas: Core.Atlas;
+        currentMap(): string;
+      };
+      game(): { p: number; plan: number[] };
+    };
+    const read = () =>
+      page.evaluate(() => {
+        const d = (window as unknown as { gameDemo: Demo }).gameDemo;
+        const world = d.map.atlas.map("karibik");
+        const mission = world.objects.get("mission-1");
+        return {
+          error: document.getElementById("error")!.textContent,
+          current: document.getElementById("current")!.textContent,
+          game: d.game(),
+          plan: world.objects.get("plan")?.geometry.coordinates ?? null,
+          currentState: world.objects.get("ort_port_royal")?.state ?? null,
+          mission: mission ? mission.geometry.coordinates : null,
+          missionOnLand: mission
+            ? world.areas.at(mission.geometry.coordinates as [number, number], { types: ["land", "reef"] }).length > 0
+            : null,
+          map: d.map.currentMap(),
+          log: document.getElementById("log")!.textContent,
+        };
+      });
+
+    await page.setContent(html);
+    expect(await read()).toMatchObject({ error: "", current: "Port Royal", currentState: "current", plan: null });
+    await clickObject("ort_tortuga");
+    expect(await read()).toMatchObject({
+      game: { p: 0, plan: [3] },
+      plan: [
+        [31, 46],
+        [58, 36],
+      ],
+    });
+    await page.evaluate(() => document.getElementById("mission")!.click());
+    const first = await read();
+    expect(first.missionOnLand).toBe(false);
+
+    // Save, travel, load: place, plan and marker come back.
+    await page.evaluate(() => document.getElementById("save")!.click());
+    await page.evaluate(() => document.getElementById("travel")!.click());
+    expect(await read()).toMatchObject({ current: "Tortuga", currentState: null, plan: null });
+    await page.evaluate(() => document.getElementById("load")!.click());
+    expect(await read()).toMatchObject({
+      current: "Port Royal",
+      currentState: "current",
+      game: { plan: [3] },
+      mission: first.mission,
+    });
+
+    // Town view: a building yields its game id.
+    await page.evaluate(() => document.getElementById("town")!.click());
+    expect((await read()).map).toBe("stadt-port-royal");
+    await clickObject("tav_0001");
+    expect((await read()).log).toContain("Gebäude geöffnet: tav_0001");
+
+    // Same seed → same mission position.
+    await page.setContent(html);
+    await page.evaluate(() => document.getElementById("mission")!.click());
+    expect((await read()).mission).toEqual(first.mission);
+    expect(errors).toEqual([]);
+    expect(requests.filter((u) => !u.startsWith("about:") && !u.startsWith("data:"))).toEqual([]);
+  }, 60_000);
+});

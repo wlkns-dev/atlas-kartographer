@@ -6,6 +6,7 @@ package-lock.json
 examples/**/*.json
 schemas/**/*.json
 examples/**/demo.html
+examples/integration/index.html
 packages/*/test/__golden__
 packages/tools/templates
 packages/editor/src/examples
