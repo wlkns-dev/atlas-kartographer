@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meine Karte</title>
+    <style>
+      #karte {
+        width: 100%;
+        height: 600px;
+      }
+    </style>
+    <script src="atlas.iife.min.js"></script>
+  </head>
+  <body>
+    <div id="karte"></div>
+    <!-- Kartendaten: Inhalt von karibik.bundle.json (so bleibt die Seite offline per file:// lauffähig) -->
+    <script type="application/json" id="kartendaten">
+      BUNDLE
+    </script>
+    <script>
+      const read = Atlas.readBundle(document.getElementById("kartendaten").textContent);
+      const atlas = Atlas.createAtlas({ random: Atlas.createSeededRandom("meine-karte") });
+      atlas.loadProject(read.state.project, read.state.maps);
+
+      const view = Atlas.renderer.createMapView(document.getElementById("karte"), atlas.state(), {
+        map: "karibik",
+        assets: (path) => read.assets[path], // eingebettete Bilder
+      });
+      Atlas.renderer.connectAtlas(view, atlas); // Ansicht folgt jeder Änderung am Atlas
+
+      const karte = atlas.map("karibik");
+      karte.objects.setState("ort_port_royal", "current");
+
+      // Klick, Tap, Enter oder Leertaste auf ein Objekt
+      view.on("activate", (e) => {
+        const o = karte.objects.get(e.id);
+        document.title = o.name;
+      });
+    </script>
+  </body>
+</html>

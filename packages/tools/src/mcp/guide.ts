@@ -11,13 +11,13 @@ Atlas stores 2D game maps as JSON: a project (types, styles, list of maps) and o
 
 ## Setup
 
-The server works on exactly one project directory:
+The server works on exactly one project directory, which must exist (it may be empty). Use absolute paths:
 
 \`\`\`json
 { "mcpServers": { "atlas": { "command": "atlas-mcp", "args": ["--project", "/path/to/project"] } } }
 \`\`\`
 
-Add \`--read-only\` to only look. The resource \`atlas://guide\` serves this text.
+Without a global install the command is \`node\` with \`/path/to/atlas-kartographer/packages/tools/bin/atlas-mcp.js\` as first argument. Setup for Claude Code, Claude Desktop, Codex, VS Code, Gemini CLI and Cursor: \`docs/handbuch/06-mcp.md\`. Add \`--read-only\` to only look. The resource \`atlas://guide\` serves this text.
 
 ## The model in one minute
 
