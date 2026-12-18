@@ -167,7 +167,8 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 ## Offene Aufgaben
 - OD-03 Lizenz (Projektinhaber). Bis dahin keine LICENSE-Datei und keine Veröffentlichung auf npm
 - Referenzbilder liefern (`references/README.md`). Die Karibik-Referenz nutzt bis dahin einen Platzhalter; ATLAS-022 (Stadtansicht) braucht `port-royal.webp` optional
-- Arbeitspakete ATLAS-022 ff.
+- Arbeitspakete ATLAS-022 ff., dazu ATLAS-027 Steuerbild-Export (neue Anforderung, v0.7)
+- Bei Bedarf eines Konsumenten: Darstellung mit unterschiedlichem Maßstab in x und y (gestreckte Karte wie heute im Spiel); bisher bewusst gleicher Maßstab
 - Objekttypen und Marker-Stile im Editor konfigurieren (Brief §15) ist noch offen; bisher nur über JSON, CLI oder MCP
 
 ## Bekannte Probleme / Einschränkungen
