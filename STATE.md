@@ -1,6 +1,6 @@
 # STATE
 
-**Stand:** 2026-12-18 · **Version:** 0.6.0 (Release `v0.6.0` auf `main`, nicht auf npm) · **Letztes Arbeitspaket:** ATLAS-027 abgeschlossen (Version 0.7 in Arbeit)
+**Stand:** 2026-12-18 · **Version:** 0.7.0 (Release `v0.7.0` auf `main`, nicht auf npm) · **Letztes Arbeitspaket:** ATLAS-027 abgeschlossen (Version 0.7 veröffentlicht)
 
 ## Tatsächlicher Projektstand
 Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollständiger Qualitätskette steht. Implementiert sind Fehler und Logging, die **Geometrie- und Koordinatenschicht** (ATLAS-003), **Datenmodell, Validierung, kanonische Serialisierung und Migrationsgerüst** (ATLAS-004), **Operationen** (ATLAS-005) **reproduzierbarer Zufall und Selbsttests** (ATLAS-006) sowie das **Bundle-Format und das vollständige neutrale Beispiel** (ATLAS-007). Damit ist Version 0.1 (Foundation + Operationen) inhaltlich vollständig. Version 0.2 (Renderer) ist mit **Szenenaufbau** (ATLAS-008), interaktiver **MapView** (ATLAS-009) und **Browser-Build mit Offline-Demo** (ATLAS-010) inhaltlich vollständig. Version 0.3 ist mit der **Atlas-Instanz und dem Laufzeit-Overlay** (ATLAS-011) sowie **Abfragen und Platzierung** (ATLAS-012) inhaltlich vollständig. Version 0.4 hat mit den **Projektdateien** (ATLAS-013), der **PNG-Vorschau** (ATLAS-014), der **CLI** (ATLAS-015) und dem **MCP-Server** (ATLAS-016) im Tools-Paket inhaltlich vollständig. Version 0.5 ist mit **Editor-Grundgerüst** (ATLAS-017), **Editor-Werkzeugen** (ATLAS-018) und **Testmodus mit Validierungsliste** (ATLAS-019) inhaltlich vollständig. Version 0.6 ist mit **Agenten-Skill und durchgehendem Agenten-Workflow** (ATLAS-020) inhaltlich vollständig. Version 0.7 hat mit der **Karibik-Referenz** (ATLAS-021) , der **Stadtansicht Port Royal** (ATLAS-022) dem **Integrationsbeispiel** (ATLAS-023) dem **Handbuch für Mensch und KI** (ATLAS-028) und dem **Steuerbild-Export** (ATLAS-027) fortgeschritten, die Bilder sind bis zur Lieferung der Referenzbilder Platzhalter.
@@ -194,7 +194,7 @@ Die Architektur ist freigegeben (2026-12-17). Das Monorepo-Gerüst mit vollstän
 - Der Pfad „Dokument wurde migriert“ (`migratedFrom`) in `readDocument` ist erst mit Schema-Version 2 testbar. Der Migrationsmechanismus selbst ist mit eingeschleusten Schritten getestet.
 - `ATLAS_OBJECT_OVERLAP` (Info-Diagnose) ist dokumentiert, aber bewusst noch nicht umgesetzt.
 - resvg stellt WebP-Bilder nicht dar (Vorschau zeigt Platzhalter und warnt; im Browser-Renderer und in der MapView funktioniert WebP).
-- Release `v0.6.0` (0.1 bis 0.6) liegt auf `main`. `develop` enthält zusätzlich ATLAS-021. Entschieden: Den Adapter im Spiel baut das Spiel-Team (OD-05).
+- Releases `v0.6.0` (0.1 bis 0.6) und `v0.7.0` (0.7) liegen auf `main`, `develop` ist auf demselben Stand. Die Tags legt der Projektinhaber an (Tag-Push ist aus der Arbeitsumgebung gesperrt). Entschieden: Den Adapter im Spiel baut das Spiel-Team (OD-05).
 
 ## Architekturentscheidungen
 ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (TypeScript-Version), ADR-0009 (ID-Bereich pro Karte, generierte Schemas, keine Rundung).
@@ -226,4 +226,4 @@ ADR-0001 bis ADR-0012 angenommen (`docs/adr/README.md`). Nachträge: ADR-0002 (T
 - Schwellen (aktiv): `core/geometry` 95 %, `core/coords` 95 %, `core/model` 90 % (ist 91,9 % Branches), `ops` 90 % (ist 92,3 % Branches), `renderer/scene` 90 % (ist über 90 % Branches), `renderer/view` 90 % (ist 100 %), `runtime` 90 % (ist 95,6 % Branches in `atlas.ts`, 97,6 % in `query.ts`), `tools/project` 90 %, `tools/preview` 90 % (ist 94,7 % Branches), `tools/cli` 80 % Branches / 90 % Zeilen (ist 83,4 % / 96 % in `commands.ts`), `tools/mcp` 85 % Branches / 90 % Zeilen (ist 91,1 % / 97,1 %), `editor/src` 90 % (ohne `ui/`, das in Chromium läuft)
 
 ## Nächster empfohlener Schritt
-Version 0.7 ist inhaltlich vollständig (ATLAS-021 bis 023, 027, 028). Nächster Schritt: Zusammenführen der Feature-Branches nach `develop` und auf Freigabe des Projektinhabers ein Release 0.7.0. ATLAS-024 folgt, sobald das Spiel-Team den Adapter eingebaut hat; bis dahin ist ATLAS-025 (Konsolidierung) möglich. Offen bleibt die Lizenz (OD-03).
+Version 0.7 ist inhaltlich vollständig (ATLAS-021 bis 023, 027, 028). Release 0.7.0 ist auf `main` (vom Projektinhaber freigegeben). ATLAS-024 folgt, sobald das Spiel-Team den Adapter eingebaut hat; bis dahin ist ATLAS-025 (Konsolidierung) möglich. Offen bleibt die Lizenz (OD-03).

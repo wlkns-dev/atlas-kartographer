@@ -1,6 +1,6 @@
 {
   "name": "atlas-kartographer-workspace",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Atlas – standalone, AI-ready 2D map framework for games (workspace root)",
   "type": "module",

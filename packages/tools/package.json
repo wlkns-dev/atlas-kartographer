@@ -1,6 +1,6 @@
 {
   "name": "atlas-kartographer-tools",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Node.js tooling for Atlas: project files, previews, CLI (atlas) and MCP server (atlas-mcp).",
   "type": "module",
   "exports": {
@@ -25,7 +25,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@resvg/resvg-js": "2.6.2",
-    "atlas-kartographer": "0.6.0",
+    "atlas-kartographer": "0.7.0",
     "zod": "4.6.7"
   },
   "peerDependencies": {

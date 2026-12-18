@@ -4,6 +4,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+## [0.7.0] – 2026-12-18
+
+Zweites Release, vom Projektinhaber freigegeben. Version 0.7 der Roadmap: Karibik-Referenz und Stadtansicht für Gold & Gischt (Bilder noch Platzhalter), Integrationsbeispiel mit Adapter-Vorlage, Handbuch für Mensch und KI, Steuerbild-Export (ATLAS-021 bis ATLAS-023, ATLAS-027, ATLAS-028). Nur als Git-Tag `v0.7.0` auf `main`, keine Veröffentlichung auf npm, solange die Lizenz offen ist (OD-03). Keine inkompatiblen Änderungen gegenüber 0.6.0: Datenformat (Schema-Version 1) und API sind nur erweitert.
+
 ### Changed
 - Integrationsvertrag §4: Die Code-Skizze entspricht jetzt der tatsächlichen API (`createMapView` mit Zustand und `connectAtlas`, `activate` liefert die Objekt-ID).
 

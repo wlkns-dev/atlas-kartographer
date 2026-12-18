@@ -21,7 +21,7 @@ Danach gibt es:
 | Kommandozeile und MCP-Server | `packages/tools/bin/atlas.js`, `packages/tools/bin/atlas-mcp.js` |
 | Editor als eine HTML-Datei | `packages/editor/dist/index.html` |
 
-Stabile Stände sind als Tags markiert (z. B. `v0.6.0` auf `main`).
+Stabile Stände sind als Tags markiert (z. B. `v0.7.0` auf `main`).
 
 ## `atlas` und `atlas-mcp` als Befehle installieren
 
@@ -32,7 +32,7 @@ npm run pack:local
 ```
 
 ```bash
-npm install -g local-packages/atlas-kartographer-0.6.0.tgz local-packages/atlas-kartographer-tools-0.6.0.tgz
+npm install -g local-packages/atlas-kartographer-0.7.0.tgz local-packages/atlas-kartographer-tools-0.7.0.tgz
 ```
 
 Prüfen:
@@ -49,7 +49,7 @@ Ohne globale Installation geht es mit dem vollen Pfad, z. B. `node /pfad/zu/atla
 - **Mit npm (Node, Vite, esbuild …):** das Paket aus `local-packages/` installieren:
 
 ```bash
-npm install /pfad/zu/atlas-kartographer/local-packages/atlas-kartographer-0.6.0.tgz
+npm install /pfad/zu/atlas-kartographer/local-packages/atlas-kartographer-0.7.0.tgz
 ```
 
 Nach der Veröffentlichung auf npm wird daraus `npm install atlas-kartographer`.
