@@ -15,6 +15,6 @@ Prüfung am 2026-12-17: **keine Datei vorhanden.** Auch im Repository `wlkns-dev
 
 Wünschenswert zu jeder Datei: Urheber, Werkzeug/KI-Beteiligung, Lizenz bzw. Freigabe (vgl. `ASSETS.md` im Spiel). Die Kartenassets sollten in der finalen Auflösung vorliegen (Empfehlung: lange Seite 2048–4096 px).
 
-Stand ATLAS-021 (2026-12-18): Weiterhin keine Datei vorhanden. `examples/karibik` nutzt einen aus den Landflächen erzeugten Platzhalter (`assets/seekarte.svg`). Wie das echte Bild eingesetzt wird, steht in `examples/karibik/README.md`.
+Stand ATLAS-021 (2026-12-18): Weiterhin keine Datei vorhanden. `examples/karibik` nutzt einen aus den Landflächen erzeugten Platzhalter (`assets/seekarte.svg`), die Stadtansicht ein aus den Gebäuden erzeugtes Panorama (`assets/port-royal.svg`, ATLAS-022). Wie das echte Bild eingesetzt wird, steht in `examples/karibik/README.md`.
 
 Bis dahin nutzt die Entwicklung das synthetische Beispiel `examples/neutral-archipelago`. Fehlende Referenzbilder blockieren Core, Runtime, CLI und MCP nicht.

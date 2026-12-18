@@ -1,0 +1,243 @@
+{
+  "$schema": "../../../schemas/map.schema.json",
+  "schemaVersion": 1,
+  "id": "stadt-port-royal",
+  "name": "Port Royal",
+  "description": "Stadtansicht im Raum der Spielszene (0,0,1200,360, Integrationsvertrag §3). Gebäude-ID = Spiel-ID, Typ = Gebäudetyp.",
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 1200,
+    "height": 360
+  },
+  "parent": {
+    "map": "karibik",
+    "object": "ort_port_royal"
+  },
+  "regions": [
+    {
+      "id": "stadt",
+      "name": "Port Royal",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 1200,
+        "height": 360
+      },
+      "background": {
+        "asset": "assets/port-royal.svg",
+        "width": 1200,
+        "height": 360,
+        "placement": {
+          "type": "rect",
+          "bounds": {
+            "x": 0,
+            "y": 0,
+            "width": 1200,
+            "height": 360
+          }
+        }
+      }
+    }
+  ],
+  "layers": [
+    {
+      "id": "areas",
+      "name": "Gebiete",
+      "order": 0,
+      "visible": true
+    },
+    {
+      "id": "buildings",
+      "name": "Gebäude",
+      "order": 1,
+      "visible": true
+    }
+  ],
+  "objects": [
+    {
+      "id": "haus_port_royal_b",
+      "type": "bank",
+      "name": "Bank · Port Royal",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [735, 172]
+      },
+      "region": "stadt",
+      "metadata": {
+        "gameId": "haus_port_royal_b",
+        "heroSlot": [65, 81],
+        "owner": "person_leitung_port_royal"
+      }
+    },
+    {
+      "id": "haus_port_royal_g",
+      "type": "stadttor",
+      "name": "Stadttor · Port Royal",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [1135, 205]
+      },
+      "region": "stadt",
+      "metadata": {
+        "gameId": "haus_port_royal_g",
+        "owner": "person_leitung_port_royal"
+      }
+    },
+    {
+      "id": "haus_port_royal_h",
+      "type": "kai",
+      "name": "Kai · Port Royal",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [250, 250],
+            [720, 250],
+            [720, 272],
+            [250, 272],
+            [250, 250]
+          ]
+        ]
+      },
+      "region": "stadt",
+      "metadata": {
+        "gameId": "haus_port_royal_h",
+        "heroSlot": [16, 78],
+        "owner": "person_leitung_port_royal"
+      }
+    },
+    {
+      "id": "haus_port_royal_k",
+      "type": "kirche",
+      "name": "Kirche · Port Royal",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [585, 130]
+      },
+      "region": "stadt",
+      "metadata": {
+        "gameId": "haus_port_royal_k",
+        "owner": "person_leitung_port_royal"
+      }
+    },
+    {
+      "id": "haus_port_royal_l",
+      "type": "lagerhaus",
+      "name": "Lagerhaus · Port Royal",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [900, 236]
+      },
+      "region": "stadt",
+      "metadata": {
+        "gameId": "haus_port_royal_l",
+        "heroSlot": [88, 75],
+        "owner": "person_leitung_port_royal"
+      }
+    },
+    {
+      "id": "haus_port_royal_m",
+      "type": "markt",
+      "name": "Markt · Port Royal",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [500, 205],
+            [660, 205],
+            [660, 240],
+            [500, 240],
+            [500, 205]
+          ]
+        ]
+      },
+      "region": "stadt",
+      "metadata": {
+        "gameId": "haus_port_royal_m",
+        "heroSlot": [47, 56],
+        "owner": "person_handel_port_royal"
+      }
+    },
+    {
+      "id": "haus_port_royal_w",
+      "type": "werft",
+      "name": "Werft von Port Royal",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [130, 238]
+      },
+      "region": "stadt",
+      "metadata": {
+        "gameId": "haus_port_royal_w",
+        "heroSlot": [31, 42],
+        "owner": "person_haus_port_royal_w"
+      }
+    },
+    {
+      "id": "tav_0001",
+      "type": "taverne",
+      "name": "Zum schiefen Mast",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [395, 228]
+      },
+      "region": "stadt",
+      "metadata": {
+        "gameId": "tav_0001",
+        "heroSlot": [80, 43],
+        "owner": "person_wirt_1"
+      }
+    },
+    {
+      "id": "tav_0013",
+      "type": "taverne",
+      "name": "Zum goldenen Anker",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [815, 226]
+      },
+      "region": "stadt",
+      "metadata": {
+        "gameId": "tav_0013",
+        "owner": "person_wirt_13"
+      }
+    }
+  ],
+  "areas": [
+    {
+      "id": "hafenbecken",
+      "type": "water",
+      "name": "Hafenbecken",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [0, 272],
+            [1200, 248],
+            [1200, 360],
+            [0, 360],
+            [0, 272]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hafenstrasse",
+      "type": "street",
+      "name": "Hafenstraße",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [60, 240],
+            [1180, 232],
+            [1180, 247],
+            [60, 256],
+            [60, 240]
+          ]
+        ]
+      }
+    }
+  ]
+}

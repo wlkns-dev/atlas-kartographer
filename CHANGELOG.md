@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 ## [Unreleased]
 
 ### Added
+- ATLAS-022: Stadtansicht `stadt-port-royal` im Karibik-Beispiel: Raum der Spielszene (0,0,1200,360), alle neun Gebäude von Port Royal mit Spiel-ID, elf Gebäudetypen des Spiels als Objekttypen, Kai und Markt als Flächen, Hafenbecken und Hafenstraße als Gebiete, Verknüpfung mit der Weltkarte (`links`/`parent`), Platzhalter-Panorama aus den Gebäuden erzeugt, Bundle enthält beide Karten. Die Positionen der sechs festen Plätze des Spiels bleiben in `metadata.heroSlot` erhalten.
 - ATLAS-021: Referenzprojekt `examples/karibik` nach dem Integrationsvertrag: zwölf Orte aus Gold & Gischt (Spiel-ID als Objekt-ID, Spielkoordinaten 0–100 unverändert, Slot), Typen `port`/`inland-town`/`route`/`mission`/`ship`, Land-, Riff- und Nebelgebiete, Landweg Port Royal – Spanish Town, Laufzeitstand mit aktuellem Ort, geplanter Reise und reproduzierbarem Missionsmarker, Erweiterungsregion als Operations-Batch, Bundle `karibik.bundle.json`. Das Kartenbild ist ein aus den Landflächen erzeugter Platzhalter, solange die Referenzbilder fehlen. Tests prüfen Spieldaten, Küstenlage der Häfen, Route auf See, Mission nicht an Land und unveränderte Koordinaten nach der Erweiterung.
 
 ## [0.6.0] – 2026-12-18
