@@ -1,0 +1,110 @@
+{
+  "method": "Grobe Plausibilitätskontrolle mit ungefähren Inselreferenzpunkten; 0.06 Grad Toleranz. Keine vollständige Inselinventur und keine Hafenvermessung.",
+  "results": {
+    "Kuba": {
+      "reference_lonlat": [-77.8, 21.5],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Jamaika": {
+      "reference_lonlat": [-77.3, 18.1],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Hispaniola": {
+      "reference_lonlat": [-71, 19],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Puerto Rico": {
+      "reference_lonlat": [-66.5, 18.2],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Andros / Bahamas": {
+      "reference_lonlat": [-77.9, 24.5],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Grand Turk": {
+      "reference_lonlat": [-71.14, 21.47],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Guadeloupe": {
+      "reference_lonlat": [-61.65, 16.2],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Martinique": {
+      "reference_lonlat": [-61, 14.65],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Barbados": {
+      "reference_lonlat": [-59.56, 13.16],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Grenada": {
+      "reference_lonlat": [-61.68, 12.12],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Trinidad": {
+      "reference_lonlat": [-61.3, 10.4],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Tobago": {
+      "reference_lonlat": [-60.68, 11.25],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Aruba": {
+      "reference_lonlat": [-69.97, 12.52],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Curacao": {
+      "reference_lonlat": [-68.96, 12.18],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Bonaire": {
+      "reference_lonlat": [-68.28, 12.18],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Margarita": {
+      "reference_lonlat": [-63.95, 10.99],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Grand Cayman": {
+      "reference_lonlat": [-81.25, 19.32],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Cozumel": {
+      "reference_lonlat": [-86.95, 20.45],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "San Andres": {
+      "reference_lonlat": [-81.7, 12.55],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Providencia": {
+      "reference_lonlat": [-81.37, 13.35],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    },
+    "Roatan": {
+      "reference_lonlat": [-86.53, 16.32],
+      "distance_to_land_degrees": 0.0,
+      "within_0_06_degrees": true
+    }
+  }
+}

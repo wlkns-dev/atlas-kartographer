@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "karibik-geografisch",
+  "name": "Gold & Gischt – gesamte Karibik",
+  "maps": [
+    {
+      "id": "karibik-geografisch",
+      "file": "maps/karibik-geografisch.map.json"
+    }
+  ],
+  "objectTypes": [
+    {
+      "id": "fictional-place",
+      "name": "Fiktiver Spielort",
+      "geometry": [
+        "Point"
+      ],
+      "defaultLayer": "fictional",
+      "style": {
+        "marker": {
+          "shape": "diamond",
+          "size": 12,
+          "fill": "#d8a9ed",
+          "stroke": "#253442",
+          "strokeWidth": 2
+        },
+        "label": {
+          "show": "always",
+          "size": 13,
+          "color": "#f6dfef",
+          "halo": "#172f3d",
+          "offset": [0, -16]
+        },
+        "states": {
+          "selected": {
+            "marker": {
+              "size": 17,
+              "fill": "#ffffff",
+              "stroke": "#b36d28",
+              "strokeWidth": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "graticule",
+      "name": "Gradnetz",
+      "geometry": [
+        "LineString"
+      ],
+      "defaultLayer": "grid",
+      "style": {
+        "line": {
+          "stroke": "#7197a5",
+          "width": 0.6,
+          "opacity": 0.4
+        }
+      }
+    },
+    {
+      "id": "island-reference",
+      "name": "Inselreferenz (ungefähr)",
+      "geometry": [
+        "Point"
+      ],
+      "defaultLayer": "references",
+      "style": {
+        "marker": {
+          "shape": "circle",
+          "size": 7,
+          "fill": "#d7a84c",
+          "stroke": "#172f3d",
+          "strokeWidth": 1.5
+        },
+        "label": {
+          "show": "hover",
+          "size": 13,
+          "color": "#172f3d",
+          "halo": "#fff4d8",
+          "offset": [0, -13]
+        },
+        "states": {
+          "selected": {
+            "marker": {
+              "size": 13,
+              "fill": "#fff4d8",
+              "stroke": "#b36d28",
+              "strokeWidth": 3
+            }
+          }
+        }
+      }
+    }
+  ],
+  "areaTypes": [
+    {
+      "id": "land",
+      "name": "Land",
+      "style": {
+        "line": {
+          "stroke": "#fff0cf",
+          "width": 0.5
+        },
+        "fill": {
+          "color": "#d8c8a4",
+          "opacity": 1
+        },
+        "label": {
+          "show": "never"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "displayCRS": "EPSG:3395",
+    "distances": "Use geodesic WGS84 distances, not projected lengths.",
+    "geographicCRS": "EPSG:4326",
+    "projectionOrigin": [-100, 33],
+    "source": "Natural Earth Land + Minor Islands",
+    "sourceBounds": [-100, 5, -55, 33],
+    "units": "projected-km-y-down"
+  }
+}

@@ -4,6 +4,14 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Changed
+- Entwicklungsumgebung und CI an die vorhandene Werkzeugkette angepasst: Node 22 ab 22.12 sowie Node 24, statt des nicht mehr von Vitest unterstützten Node 20. Der geografische Bundle-Vergleich erlaubt ausschließlich numerische Rundungsdifferenzen bis 1e-8 projizierte km zwischen V8-Versionen; Struktur und Inhalte bleiben strikt geprüft. Neue Regressionstests weisen größere Änderungen zurück.
+
+### Added
+- Geografische Vorschau v0.3: Cala Azul an Kubas Südküste und Nebelschlucht auf Dominica als separat schaltbare fiktive Spielorte, mit Original-Spiel-IDs und Herkunftsmetadaten. Bestehende Küsten bleiben unverändert. Regionssprung „Inseln über dem Winde“, Dominica als zusätzliche Inselreferenz. Suche, Auswahl und Küstennähe werden geprüft.
+- ATLAS-029: Separates geografisches Atlas-Projekt, validiertes Bundle und eigenständige Offline-HTML v0.2 mit Zoom/Pan, sechs Regionsausschnitten, echtem Gradnetz, Suche und 21 ungefähren Inselreferenzen. Reproduzierbarer Import über öffentliche Operationen, reversible EPSG:3395-Abbildung, Tests einschließlich echter `file://`-Nutzung. Keine zusätzliche Küstenvereinfachung und keine Spiellogik.
+- ATLAS-029: Geografische Karibikgrundlage v0.1 unter `references/karibik-geografie-v0.1/`: WGS84-Landpolygone aus Natural Earth Land und Minor Islands, PNG-Arbeitsvorschau, Quellenmanifest und Plausibilitätsprotokoll. Die Atlas-Konvertierung folgt separat (Issue #2).
+
 ## [0.7.0] – 2026-12-18
 
 Zweites Release, vom Projektinhaber freigegeben. Version 0.7 der Roadmap: Karibik-Referenz und Stadtansicht für Gold & Gischt (Bilder noch Platzhalter), Integrationsbeispiel mit Adapter-Vorlage, Handbuch für Mensch und KI, Steuerbild-Export (ATLAS-021 bis ATLAS-023, ATLAS-027, ATLAS-028). Nur als Git-Tag `v0.7.0` auf `main`, keine Veröffentlichung auf npm, solange die Lizenz offen ist (OD-03). Keine inkompatiblen Änderungen gegenüber 0.6.0: Datenformat (Schema-Version 1) und API sind nur erweitert.

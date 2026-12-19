@@ -52,3 +52,9 @@ Diese Reihenfolge ersetzt die des Briefs (§24 erlaubt die begründete Anpassung
 Grundsatz (Projektinhaber, 2026-12-18): Atlas ist nicht auf die Größen eines Konsumenten beschränkt. Kartenräume, Seitenverhältnisse und Bildgrößen sind frei, der Konsument legt fest, was er braucht. Feste Grenzen gibt es nur zum Schutz (Dateigröße, Vorschaugröße, Batchgröße).
 
 Pro Arbeitspaket gibt es einen Branch `feature/atlas-0xx-<kurz>`, einen PR nach `develop`, die Fortschreibung von STATE.md und einen CHANGELOG-Eintrag.
+
+## ATLAS-029 – Geografische Karibikgrundlage
+
+Referenzdatenlieferung v0.1 abgeschlossen: [`references/karibik-geografie-v0.1/README.md`](references/karibik-geografie-v0.1/README.md). Gesamter Ausschnitt 100°W–55°W / 5°N–33°N, einschließlich Golf von Mexiko und aller wesentlichen karibischen Inselgruppen. Ein separates Atlas-Projekt mit Bundle und interaktiver Einzeldatei liegt unter [`examples/karibik-geografisch/`](examples/karibik-geografisch/README.md). Historische Ortsdaten, Reiseplanung und Gestaltung werden in [Issue #2](https://github.com/wlkns-dev/atlas-kartographer/issues/2) weitergeführt. Keine feste Release-Zuordnung.
+
+ATLAS-029, Ergänzung v0.3: Die beiden fiktiven Spielorte sind an den freigegebenen Regionen platziert. Historische Häfen und echte Reiseplanung bleiben Gegenstand von Issue #2.
