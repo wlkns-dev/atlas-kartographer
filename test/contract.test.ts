@@ -1,4 +1,5 @@
 /**
+ * @version 0.1.1
  * Contract tests between the core validator and the published JSON Schemas:
  * 1. schemas/*.schema.json are exactly what the core generates (no drift),
  * 2. Ajv (independent implementation) and the core agree on valid/invalid for
@@ -147,7 +148,7 @@ describe("core validator and Ajv agree", () => {
     disagreements = disagreements.slice(0, 10);
     expect(disagreements).toEqual([]);
     expect(invalidSeen).toBeGreaterThan(300); // the mutations actually exercise failures
-  });
+  }, 60_000); // Includes the full geographic dataset; keep all 150 mutations per document.
 });
 
 describe("operation batches: core validator and Ajv agree", () => {

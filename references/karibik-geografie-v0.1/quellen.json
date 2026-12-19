@@ -3,12 +3,7 @@
   "date": "2026-12-19",
   "license": "Natural Earth public domain",
   "license_url": "https://www.naturalearthdata.com/about/terms-of-use/",
-  "bounds_wgs84": [
-    -100,
-    5,
-    -55,
-    33
-  ],
+  "bounds_wgs84": [-100, 5, -55, 33],
   "projection_preview": "EPSG:3395 World Mercator; Darstellung, kein Entfernungsmaßstab über die gesamte Karte",
   "sources": [
     {

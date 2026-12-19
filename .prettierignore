@@ -10,3 +10,9 @@ examples/integration/index.html
 packages/*/test/__golden__
 packages/tools/templates
 packages/editor/src/examples
+
+# Generated standalone geography preview (script template is the source).
+examples/karibik-geografisch/GG-Karibik-Offline-v0.2.html
+
+# Imported source geometry: keep the original reference bytes.
+references/karibik-geografie-v0.1/karibik-land-wgs84.geojson

@@ -5,6 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 ## [Unreleased]
 
 ### Added
+- ATLAS-029: Separates geografisches Atlas-Projekt, validiertes Bundle und eigenständige Offline-HTML v0.2 mit Zoom/Pan, sechs Regionsausschnitten, echtem Gradnetz, Suche und 21 ungefähren Inselreferenzen. Reproduzierbarer Import über öffentliche Operationen, reversible EPSG:3395-Abbildung, Tests einschließlich echter `file://`-Nutzung. Keine zusätzliche Küstenvereinfachung und keine Spiellogik.
 - ATLAS-029: Geografische Karibikgrundlage v0.1 unter `references/karibik-geografie-v0.1/`: WGS84-Landpolygone aus Natural Earth Land und Minor Islands, PNG-Arbeitsvorschau, Quellenmanifest und Plausibilitätsprotokoll. Die Atlas-Konvertierung folgt separat (Issue #2).
 
 ## [0.7.0] – 2026-12-18
