@@ -10,6 +10,40 @@
   ],
   "objectTypes": [
     {
+      "id": "fictional-place",
+      "name": "Fiktiver Spielort",
+      "geometry": [
+        "Point"
+      ],
+      "defaultLayer": "fictional",
+      "style": {
+        "marker": {
+          "shape": "diamond",
+          "size": 12,
+          "fill": "#d8a9ed",
+          "stroke": "#253442",
+          "strokeWidth": 2
+        },
+        "label": {
+          "show": "always",
+          "size": 13,
+          "color": "#f6dfef",
+          "halo": "#172f3d",
+          "offset": [0, -16]
+        },
+        "states": {
+          "selected": {
+            "marker": {
+              "size": 17,
+              "fill": "#ffffff",
+              "stroke": "#b36d28",
+              "strokeWidth": 3
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "graticule",
       "name": "Gradnetz",
       "geometry": [

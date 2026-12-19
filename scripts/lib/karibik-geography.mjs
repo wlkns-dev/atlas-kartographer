@@ -1,6 +1,6 @@
 /**
  * @module scripts/lib/karibik-geography
- * @version 0.1.1
+ * @version 0.1.2
  * Geographic reference importer for the full Caribbean; uses public Atlas
  * operations only. No game rules. WGS84 source coordinates remain metadata.
  * EPSG:3395 coordinates are translated to kilometres with y pointing down.
@@ -8,6 +8,7 @@
  */
 import assert from "node:assert/strict";
 import { applyOperations } from "atlas-kartographer";
+import { FICTIONAL_PLACES, GAME_SOURCE, selfTest as fictionalSelfTest } from "./karibik-fictional-places.mjs";
 
 export const MAP_ID = "karibik-geografisch";
 export const GEO_BOUNDS = [-100, 5, -55, 33];
@@ -46,12 +47,13 @@ export const REGIONS = [
   ["golf", "Golf von Mexiko & Florida", [-100, 18, -80, 33]],
   ["bahamas", "Bahamas, Turks & Caicos", [-81, 20, -69, 28]],
   ["grosse-antillen", "Große Antillen", [-86, 16, -64, 24]],
-  ["kleine-antillen", "Kleine Antillen & Trinidad", [-65, 9, -58, 20]],
+  ["kleine-antillen", "Inseln über dem Winde", [-66, 9, -58, 20]],
   ["mittelamerika", "Karibikküste Mittelamerikas", [-90, 7, -76, 22]],
   ["suedamerika", "Nordküste Südamerikas & ABC-Inseln", [-78, 5, -55, 14]],
 ].map(([id, name, bounds]) => ({ id, name, bounds: geographicRect(bounds) }));
 
 export function selfTest() {
+  fictionalSelfTest();
   // Control value from pyproj / EPSG:3395: Havana (-82.3666, 23.1136).
   const xy = project([-82.3666, 23.1136]);
   assert.ok(Math.abs(xy[0] - 1962.9411089541093) < 0.000001);
@@ -79,6 +81,20 @@ export function importGeography(geojson, references) {
     maps: [],
   };
   const operations = [
+    {
+      op: "objectType.upsert",
+      value: {
+        id: "fictional-place",
+        name: "Fiktiver Spielort",
+        geometry: ["Point"],
+        defaultLayer: "fictional",
+        style: {
+          marker: { shape: "diamond", size: 12, fill: "#d8a9ed", stroke: "#253442", strokeWidth: 2 },
+          label: { show: "always", size: 13, color: "#f6dfef", halo: "#172f3d", offset: [0, -16] },
+          states: { selected: { marker: { size: 17, fill: "#ffffff", stroke: "#b36d28", strokeWidth: 3 } } },
+        },
+      },
+    },
     {
       op: "project.update",
       set: {
@@ -139,6 +155,7 @@ export function importGeography(geojson, references) {
         layers: [
           { id: "grid", name: "Gradnetz", order: 0 },
           { id: "references", name: "Inselreferenzen", order: 1 },
+          { id: "fictional", name: "Fiktive Spielorte", order: 2 },
         ],
         metadata: { source: "references/karibik-geografie-v0.1/karibik-land-wgs84.geojson", simplification: "none" },
       },
@@ -175,6 +192,37 @@ export function importGeography(geojson, references) {
       },
     });
   });
+  operations.push({
+    op: "object.create",
+    map: MAP_ID,
+    value: {
+      id: "reference-dominica",
+      type: "island-reference",
+      name: "Dominica",
+      geometry: { type: "Point", coordinates: project([-61.36, 15.42]) },
+      metadata: { lonlat: [-61.36, 15.42], accuracy: "Approximate island reference, not a port or surveyed location." },
+    },
+  });
+  for (const place of FICTIONAL_PLACES) {
+    operations.push({
+      op: "object.create",
+      map: MAP_ID,
+      value: {
+        id: place.id,
+        type: "fictional-place",
+        name: place.name,
+        geometry: { type: "Point", coordinates: project(place.lonlat) },
+        metadata: {
+          ...place,
+          fictional: true,
+          gameId: place.id,
+          source: GAME_SOURCE,
+          placement:
+            "Owner-approved region; exact point is an illustrative coastal game placement, not a historical location.",
+        },
+      },
+    });
+  }
   for (let lon = -100; lon <= -55; lon += 5) {
     operations.push({
       op: "object.create",

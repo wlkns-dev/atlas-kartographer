@@ -1,6 +1,6 @@
 /**
  * @module scripts/build-karibik-geography
- * @version 0.1.1
+ * @version 0.1.2
  * Rebuild geographic Atlas project, bundle and standalone offline HTML from
  * the committed WGS84 reference. Run after npm run build; no network needed.
  * Logging: JSON lines on stdout. Self-tests run before importing.
@@ -31,7 +31,7 @@ export function buildGeography() {
   writeFileSync(out + "maps/karibik-geografisch.map.json", serializeDocument("map", state.maps[0]));
   writeFileSync(out + "exports/karibik-geografisch.bundle.json", serializeDocument("bundle", bundle));
   const library = readFileSync(root + "packages/atlas/dist/atlas.iife.min.js", "utf8");
-  writeFileSync(out + "GG-Karibik-Offline-v0.2.html", renderGeographyDemo(library, bundle));
+  writeFileSync(out + "GG-Karibik-Offline-v0.3.html", renderGeographyDemo(library, bundle));
   console.info(
     JSON.stringify({
       level: "info",

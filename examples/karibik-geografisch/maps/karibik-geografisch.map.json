@@ -42,11 +42,11 @@
     },
     {
       "id": "kleine-antillen",
-      "name": "Kleine Antillen & Trinidad",
+      "name": "Inseln über dem Winde",
       "bounds": {
-        "x": 3896.182177764575,
+        "x": 3784.862686971301,
         "y": 1613.6100838007978,
-        "width": 779.2364355529148,
+        "width": 890.5559263461887,
         "height": 1259.0823387115947
       }
     },
@@ -81,6 +81,11 @@
       "id": "references",
       "name": "Inselreferenzen",
       "order": 1
+    },
+    {
+      "id": "fictional",
+      "name": "Fiktive Spielorte",
+      "order": 2
     }
   ],
   "objects": [
@@ -291,6 +296,56 @@
         ]
       },
       "interactive": false
+    },
+    {
+      "id": "ort_cala_azul",
+      "type": "fictional-place",
+      "name": "Cala Azul",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [2092.2830804801633, 1369.3100951841961]
+      },
+      "metadata": {
+        "coast": "land-00005",
+        "description": "Fischer flicken Netze unter einer knorrigen Palme.",
+        "fictional": true,
+        "gameId": "ort_cala_azul",
+        "id": "ort_cala_azul",
+        "kind": "Fischerdorf",
+        "legacyCoordinates": [13, 43],
+        "location": "Kubas Südküste",
+        "lonlat": [-81.20470130099994, 22.060288804000038],
+        "name": "Cala Azul",
+        "placement": "Owner-approved region; exact point is an illustrative coastal game placement, not a historical location.",
+        "population": 350,
+        "slot": 10,
+        "source": "https://github.com/wlkns-dev/gold-gischt/blob/acff4a3e9e58b61c87c4fd1b71a9673920cd17fd/daten/welt18.json"
+      }
+    },
+    {
+      "id": "ort_nebelschlucht",
+      "type": "fictional-place",
+      "name": "Nebelschlucht",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [4289.324430653565, 2129.4073175253793]
+      },
+      "metadata": {
+        "coast": "land-00298",
+        "description": "Der Nebel gibt den Blick auf einen einzigen schiefen Steg frei.",
+        "fictional": true,
+        "gameId": "ort_nebelschlucht",
+        "id": "ort_nebelschlucht",
+        "kind": "Versteckte Bucht",
+        "legacyCoordinates": [87, 57],
+        "location": "Dominica · Inseln über dem Winde",
+        "lonlat": [-61.46834305396638, 15.562246411674302],
+        "name": "Nebelschlucht",
+        "placement": "Owner-approved region; exact point is an illustrative coastal game placement, not a historical location.",
+        "population": 120,
+        "slot": 11,
+        "source": "https://github.com/wlkns-dev/gold-gischt/blob/acff4a3e9e58b61c87c4fd1b71a9673920cd17fd/daten/welt18.json"
+      }
     },
     {
       "id": "reference-1",
@@ -563,6 +618,19 @@
       "metadata": {
         "accuracy": "Approximate island reference, not a port or surveyed location.",
         "lonlat": [-59.56, 13.16]
+      }
+    },
+    {
+      "id": "reference-dominica",
+      "type": "island-reference",
+      "name": "Dominica",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [4301.385124252091, 2145.736853042879]
+      },
+      "metadata": {
+        "accuracy": "Approximate island reference, not a port or surveyed location.",
+        "lonlat": [-61.36, 15.42]
       }
     }
   ],

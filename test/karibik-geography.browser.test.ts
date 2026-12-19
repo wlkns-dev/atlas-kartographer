@@ -1,6 +1,6 @@
 /**
  * @module test/karibik-geography.browser
- * @version 0.1.0
+ * @version 0.1.2
  * Real file:// acceptance: offline boot, selection, zoom/pan, regional fit,
  * layers, coordinate readout and narrow-screen layout. Runtime self-test checked.
  */
@@ -8,7 +8,10 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { chromium, type Browser, type Page } from "playwright";
 import type { MapView } from "atlas-kartographer/renderer";
 type PreviewWindow = Window & {
-  karibikPreview: { view: MapView; selfTest(): { ok: boolean; landPolygons: number; references: number } };
+  karibikPreview: {
+    view: MapView;
+    selfTest(): { ok: boolean; landPolygons: number; references: number; fictionalPlaces: number };
+  };
 };
 let browser: Browser;
 let page: Page;
@@ -19,7 +22,7 @@ beforeAll(async () => {
   page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (r) => requests.push(r.url()));
-  await page.goto(new URL("../examples/karibik-geografisch/GG-Karibik-Offline-v0.2.html", import.meta.url).href);
+  await page.goto(new URL("../examples/karibik-geografisch/GG-Karibik-Offline-v0.3.html", import.meta.url).href);
   await page.waitForFunction(() => Boolean((window as PreviewWindow).karibikPreview), undefined, { timeout: 60_000 });
 }, 60_000);
 afterAll(async () => browser?.close());
@@ -29,7 +32,8 @@ it("boots offline and supports the complete overview, region navigation and isla
   expect(await page.evaluate(() => (window as PreviewWindow).karibikPreview.selfTest())).toMatchObject({
     ok: true,
     landPolygons: 1061,
-    references: 21,
+    references: 22,
+    fictionalPlaces: 2,
   });
   const initial = await camera();
   await page.locator("#plus").click();
@@ -75,4 +79,34 @@ it("toggles layers, displays geographic coordinates and stays usable on a narrow
   expect(width.full).toBeLessThanOrEqual(width.viewport);
   expect(await page.locator("#map").isVisible()).toBe(true);
   expect(errors).toEqual([]);
+}, 60_000);
+
+it("finds both fictional places, labels their status and toggles them independently", async () => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.locator("#fit").click();
+  for (const [name, id, location] of [
+    ["Cala Azul", "ort_cala_azul", "Kubas Südküste"],
+    ["Nebelschlucht", "ort_nebelschlucht", "Dominica"],
+  ]) {
+    await page.locator("#search").fill(name);
+    await page.locator("#references button").click();
+    expect(await page.locator("#selection").textContent()).toContain("Fiktiver Spielort");
+    expect(await page.locator("#selection").textContent()).toContain(location);
+    expect(await page.evaluate(() => (window as PreviewWindow).karibikPreview.view.getSelection())).toBe(id);
+  }
+  await page.locator("#fictional").uncheck();
+  expect(await page.locator('[data-atlas-kind="object"][data-atlas-type="fictional-place"]').count()).toBe(0);
+  expect(await page.locator('[data-atlas-kind="object"][data-atlas-type="island-reference"]').count()).toBeGreaterThan(
+    0,
+  );
+  await page.locator("#fictional").check();
+  expect(await page.locator('[data-atlas-kind="object"][data-atlas-type="fictional-place"]').count()).toBeGreaterThan(
+    0,
+  );
+  await page.selectOption("#region", "kleine-antillen");
+  expect(await page.locator("#region option:checked").textContent()).toBe("Inseln über dem Winde");
+  await page.locator("#search").fill("Dominica");
+  expect(await page.locator("#references button").count()).toBe(1);
+  expect(errors).toEqual([]);
+  expect(requests.filter((u) => /^(https?|wss?):/.test(u))).toEqual([]);
 }, 60_000);
