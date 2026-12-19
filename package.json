@@ -5,7 +5,7 @@
   "description": "Atlas \u2013 standalone, AI-ready 2D map framework for games (workspace root)",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "build": "npm run build -w atlas-kartographer && npm run build -w atlas-kartographer-tools && npm run build -w atlas-kartographer-editor",

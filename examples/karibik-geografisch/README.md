@@ -51,3 +51,5 @@ Tests in `test/karibik-geography*.test.ts` prüfen unabhängige Projektionskontr
 Made with Natural Earth. Quelldaten Public Domain; siehe Quellenmanifest der geografischen Grundlage.
 
 Die vorherige Vorschau v0.2 bleibt als unveränderter Vergleichsstand erhalten; der Neubau erzeugt v0.3.
+
+Beim Vergleich eines Neubaus zwischen Node-Versionen gilt für numerische Projektionswerte eine Toleranz von 1e-8 projizierten Kilometern (10 Mikrometern); V8/libm kann in den letzten Stellen abweichen. Struktur, IDs und Texte müssen identisch bleiben. Die Geodaten und der produktive Import werden dafür nicht gerundet.

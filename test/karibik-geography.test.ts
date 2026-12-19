@@ -1,6 +1,6 @@
 /**
  * @module test/karibik-geography
- * @version 0.1.2
+ * @version 0.1.3
  * Geographic import correctness: independent projection controls, full source
  * preservation and reproducible export. Self-tests of both modules included.
  */
@@ -14,7 +14,31 @@ const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta
 const source = read("../references/karibik-geografie-v0.1/karibik-land-wgs84.geojson");
 const references = read("../references/karibik-geografie-v0.1/pruefung.json");
 
+// Different V8/libm versions vary by ~1e-12 projected km. Keep structure,
+// strings and all other data exact; allow at most 1e-8 km (10 micrometres).
+function firstDifference(a: unknown, b: unknown, path = "$", tolerance = 1e-8): string | null {
+  if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) <= tolerance ? null : path;
+  if (Object.is(a, b)) return null;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return path;
+  const left = a as Record<string, unknown>,
+    right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  if (keys.join("\0") !== Object.keys(right).join("\0")) return path;
+  for (const key of keys) {
+    const difference = firstDifference(left[key], right[key], path + "/" + key, tolerance);
+    if (difference) return difference;
+  }
+  return null;
+}
+
 describe("full Caribbean geographic import", () => {
+  it("tolerates engine roundoff while rejecting changed positions, names and structure", () => {
+    expect(firstDifference({ x: 1291.7688117178045 }, { x: 1291.7688117178036 })).toBeNull();
+    expect(firstDifference({ x: 1291 }, { x: 1291.001 })).toBe("$/x");
+    expect(firstDifference({ name: "Cala Azul" }, { name: "Other" })).toBe("$/name");
+    expect(firstDifference({ points: [1, 2] }, { points: [1] })).toBe("$/points");
+    expect(firstDifference([1], { 0: 1 })).toBe("$");
+  });
   it("matches independent EPSG:3395 controls and reverses the coordinate transform", () => {
     expect(selfTest().ok).toBe(true);
     expect(demoSelfTest().ok).toBe(true);
@@ -65,6 +89,11 @@ describe("full Caribbean geographic import", () => {
     const roundTrip = readBundle(bundle);
     expect(roundTrip.ok && roundTrip.diagnostics.length === 0).toBe(true);
     const committed = read("../examples/karibik-geografisch/exports/karibik-geografisch.bundle.json");
-    expect(serializeDocument("bundle", committed)).toBe(serializeDocument("bundle", bundle));
+    expect(
+      firstDifference(
+        JSON.parse(serializeDocument("bundle", committed)),
+        JSON.parse(serializeDocument("bundle", bundle)),
+      ),
+    ).toBeNull();
   }, 180_000); // Full geometry validation is substantially slower with V8 coverage.
 });

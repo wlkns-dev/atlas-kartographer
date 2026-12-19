@@ -1,6 +1,6 @@
 # 2. Installation
 
-Atlas ist noch nicht auf npm veröffentlicht (die Lizenz ist offen, OD-03). Bis dahin kommt es aus dem Git-Repository. Voraussetzung ist **Node.js 20 oder neuer**.
+Atlas ist noch nicht auf npm veröffentlicht (die Lizenz ist offen, OD-03). Bis dahin kommt es aus dem Git-Repository. Für Entwicklung, Build und Tests wird **Node.js 24 LTS empfohlen**; alternativ Node.js 22 ab Version 22.12. Die aktuelle Vitest-Werkzeugkette unterstützt Node.js 20 nicht mehr. Die gebaute Browserbibliothek benötigt kein Node.js.
 
 ## Aus dem Repository bauen
 

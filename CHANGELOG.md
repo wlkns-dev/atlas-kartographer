@@ -4,6 +4,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionier
 
 ## [Unreleased]
 
+### Changed
+- Entwicklungsumgebung und CI an die vorhandene Werkzeugkette angepasst: Node 22 ab 22.12 sowie Node 24, statt des nicht mehr von Vitest unterstützten Node 20. Der geografische Bundle-Vergleich erlaubt ausschließlich numerische Rundungsdifferenzen bis 1e-8 projizierte km zwischen V8-Versionen; Struktur und Inhalte bleiben strikt geprüft. Neue Regressionstests weisen größere Änderungen zurück.
+
 ### Added
 - Geografische Vorschau v0.3: Cala Azul an Kubas Südküste und Nebelschlucht auf Dominica als separat schaltbare fiktive Spielorte, mit Original-Spiel-IDs und Herkunftsmetadaten. Bestehende Küsten bleiben unverändert. Regionssprung „Inseln über dem Winde“, Dominica als zusätzliche Inselreferenz. Suche, Auswahl und Küstennähe werden geprüft.
 - ATLAS-029: Separates geografisches Atlas-Projekt, validiertes Bundle und eigenständige Offline-HTML v0.2 mit Zoom/Pan, sechs Regionsausschnitten, echtem Gradnetz, Suche und 21 ungefähren Inselreferenzen. Reproduzierbarer Import über öffentliche Operationen, reversible EPSG:3395-Abbildung, Tests einschließlich echter `file://`-Nutzung. Keine zusätzliche Küstenvereinfachung und keine Spiellogik.

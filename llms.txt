@@ -2,7 +2,7 @@
 
 > Atlas is a standalone framework for 2D game maps in TypeScript. Maps are validated JSON (projects, maps, regions with background images, layers, typed objects, typed areas). A dependency-free library loads, queries, places (seeded random positions with constraints), edits (atomic operations with undo) and renders them (SVG, interactive map view, offline). Tools: a CLI (`atlas`), a browser editor and an MCP server (`atlas-mcp`) for AI agents. Game logic (travel time, costs, rules) stays with the consuming game.
 
-Human documentation is in German (`docs/handbuch/`); the agent skill, schemas and code are in English. Atlas is not on npm yet: build it from the repository (`npm ci && npm run build`, Node 20+).
+Human documentation is in German (`docs/handbuch/`); the agent skill, schemas and code are in English. Atlas is not on npm yet: build it from the repository (`npm ci && npm run build`, Node 24 recommended; Node 22.12+ also supported).
 
 ## Agents working through MCP
 
