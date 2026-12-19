@@ -2,10 +2,10 @@
   "name": "atlas-kartographer-workspace",
   "version": "0.7.0",
   "private": true,
-  "description": "Atlas – standalone, AI-ready 2D map framework for games (workspace root)",
+  "description": "Atlas \u2013 standalone, AI-ready 2D map framework for games (workspace root)",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
     "build": "npm run build -w atlas-kartographer && npm run build -w atlas-kartographer-tools && npm run build -w atlas-kartographer-editor",
@@ -20,7 +20,8 @@
     "smoke": "node packages/tools/bin/atlas.js selftest && node packages/tools/bin/atlas.js -p examples/neutral-archipelago validate --strict && node packages/tools/bin/atlas.js -p examples/karibik validate --strict && node scripts/mcp-smoke.mjs && node scripts/agent-workflow.mjs",
     "schemas": "npm run build -w atlas-kartographer && node scripts/sync-data.mjs",
     "editor": "npm run dev -w atlas-kartographer-editor",
-    "pack:local": "npm run build && npm pack -w atlas-kartographer -w atlas-kartographer-tools --pack-destination local-packages"
+    "pack:local": "npm run build && npm pack -w atlas-kartographer -w atlas-kartographer-tools --pack-destination local-packages",
+    "karibik:build": "npm run build && node scripts/build-karibik-geography.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

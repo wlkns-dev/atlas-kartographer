@@ -20,12 +20,14 @@ Eigenständiges, KI-fähiges 2D-Kartenframework für Spiele: Kartenmodell, Koord
 | JSON-Schemas | [schemas/](schemas/) |
 | MCP-Vertrag | [docs/mcp/MCP-VERTRAG.md](docs/mcp/MCP-VERTRAG.md) |
 | Agenten-Skill und Beispieltranskript | [docs/mcp/SKILL.md](docs/mcp/SKILL.md), [docs/mcp/TRANSCRIPT.md](docs/mcp/TRANSCRIPT.md) |
+| Lokale CLI-Übergabe für Gold & Gischt | [docs/integration/CLI-UEBERGABE.md](docs/integration/CLI-UEBERGABE.md) |
 | Gold & Gischt: Analyse, Integrationsvertrag | [docs/integration/](docs/integration/) |
 | Roadmap, Arbeitspakete | [ROADMAP.md](ROADMAP.md) |
 | Tests, Quality Gates | [docs/testing/](docs/testing/) |
 | Risiken, offene Entscheidungen | [docs/RISIKEN-UND-ENTSCHEIDUNGEN.md](docs/RISIKEN-UND-ENTSCHEIDUNGEN.md) |
 | Beispiel | [examples/neutral-archipelago](examples/neutral-archipelago/README.md) |
 | Integrationsbeispiel (Vorlage für den Adapter im Spiel) | [examples/integration](examples/integration/README.md) |
+| Gesamte Karibik: geografische Offline-Vorschau | [examples/karibik-geografisch](examples/karibik-geografisch/README.md) |
 | Referenzbeispiel Karibik (Gold & Gischt) | [examples/karibik](examples/karibik/README.md) |
 
 ## Prüfen
